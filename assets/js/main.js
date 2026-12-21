@@ -17,6 +17,7 @@
   var parts = Array.prototype.slice.call(document.querySelectorAll("[data-part]"));
   var branches = [];   // { part, y, lit, len }
   var links = [];      // data lines between consecutive parts
+  var packets = window.boardPackets = []; // moving light on the copper: { el, rate }
   var top = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   top.setAttribute("class", "copper-top");
   top.setAttribute("aria-hidden", "true");
@@ -67,6 +68,15 @@
     svg.appendChild(cu);
     svg.appendChild(light);
 
+    packets.length = 0;
+    function packet(d, cls, rate, on) {
+      var pk = el("path", { d: d, class: "pk " + cls + (on ? " on" : "") });
+      pk.style.strokeDasharray = cls === "pk--pwr" ? "2 110" : "3 58";
+      light.appendChild(pk);
+      packets.push({ el: pk, rate: rate, off: Math.random() * 100 });
+      return pk;
+    }
+
     branches = parts.map(function (part) {
       var pad = offsetIn(part.querySelector(".part__pad"));
       var y = Math.round(pad.y + pad.h / 2);
@@ -79,7 +89,9 @@
       var len = lit.getTotalLength();
       lit.style.strokeDasharray = len;
       lit.style.strokeDashoffset = part.classList.contains("is-on") ? 0 : len;
-      return { part: part, y: y - j, lit: lit, len: len };
+      var on = part.classList.contains("is-on");
+      var pk = packet(d, "pk--sig", 1, on);
+      return { part: part, y: y - j, lit: lit, len: len, pk: pk };
     });
 
     // A data line leaves the bottom of each part and enters the top of the next,
@@ -109,7 +121,8 @@
       var pa = el("rect", { x: xa - 6, y: ya - 6, width: 12, height: 12, rx: 1, class: "epad" + (on ? " is-on" : "") });
       var pb = el("rect", { x: xb - 6, y: yb - 6, width: 12, height: 12, rx: 1, class: "epad" + (on ? " is-on" : "") });
       top.appendChild(pa); top.appendChild(pb);
-      links.push({ to: boxes[i + 1], lit: ll, pads: [pa, pb] });
+      var lpk = packet(ld, "pk--sig", 0.8, on);
+      links.push({ to: boxes[i + 1], lit: ll, pads: [pa, pb], pk: lpk });
     }
 
     var td = "M" + trunk.x + "," + trunk.top + " L" + trunk.x + "," + trunk.bottom;
@@ -120,6 +133,10 @@
       p.style.strokeDasharray = trunk.len + " " + trunk.len;
       light.appendChild(p);
     });
+    trunk.pk = packet(td, "pk--sig on", 1.4, true);
+    // Power rides the widest bus line, flowing down the whole board.
+    var px = b.x + 2.5;
+    packet("M" + px + "," + trunk.top + " L" + px + "," + trunk.bottom, "pk--pwr", 0.6, true);
 
     // The head: a short fading tail and a hot point, like a light cycle.
     head = el("g", { class: "head" });
@@ -150,6 +167,7 @@
     trunk.lit.style.strokeDashoffset = trunk.len - shown;
     trunk.glow.style.strokeDashoffset = trunk.len - shown;
     head.setAttribute("transform", "translate(" + trunk.x + "," + (trunk.top + shown) + ")");
+    trunk.pk.setAttribute("d", "M" + trunk.x + "," + trunk.top + " L" + trunk.x + "," + (trunk.top + shown));
     head.style.opacity = shown >= trunk.len - 1 ? 0 : 1;
     branches.forEach(function (br) {
       if (reached >= br.y && !br.part.classList.contains("is-on")) powerOn(br);
@@ -158,10 +176,12 @@
 
   function powerOn(br) {
     br.lit.style.strokeDashoffset = 0;
+    br.pk.classList.add("on");
     br.part.classList.add("is-on");
     links.forEach(function (l) {
       if (l.to !== br.part) return;
       l.lit.style.strokeDashoffset = 0;
+      l.pk.classList.add("on");
       l.pads.forEach(function (p) { p.classList.add("is-on"); });
     });
     br.part.dispatchEvent(new CustomEvent("poweron"));
@@ -251,7 +271,10 @@
    Jacksonville time, and the copy switch throws. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hero = document.querySelector('[data-part="hero"]');
+  var hero = document.querySelector('[data-part="PS1"]');
+  var bars = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
+  var loadTubes = document.querySelectorAll("[data-load] .nixie");
+  var lastLoad = 0;
   var blades = document.querySelector("[data-blades]");
   var blur = document.querySelector(".fan__blur");
   var needle = document.querySelector("[data-needle]");
@@ -300,6 +323,25 @@
     var p = Math.max(-0.02, Math.min(1.03, pos));
     if (needle) needle.setAttribute("transform", "rotate(" + (-50 + p * 100).toFixed(2) + " 110 150)");
 
+    // Load readout: LED bar and Nixie percentage follow the needle.
+    var load = Math.round(Math.max(0, Math.min(0.99, p)) * 100);
+    var lit = Math.round(Math.max(0, Math.min(1, p)) * bars.length);
+    bars.forEach(function (bar, i) { bar.classList.toggle("on", i < lit); });
+    if (loadTubes.length === 2 && now - lastLoad > 90) {
+      lastLoad = now;
+      var txt = (load < 10 ? "0" : "") + load;
+      loadTubes[0].textContent = txt[0]; loadTubes[1].textContent = txt[1];
+    }
+
+    // Packets run along the copper, faster while you scroll.
+    if (!reduce && window.boardPackets) {
+      var flow = (55 + speed * 0.35 + boost * 0.05) * dt;
+      window.boardPackets.forEach(function (pk) {
+        pk.off -= flow * pk.rate;
+        pk.el.style.strokeDashoffset = pk.off.toFixed(1);
+      });
+    }
+
     // Activity LEDs flicker with traffic.
     leds.forEach(function (l) { l.classList.toggle("on", powered && Math.random() < Math.min(0.85, 0.04 + speed / 1500 + boost / 4000)); });
 
@@ -307,6 +349,18 @@
     if (busy && !document.hidden) raf = requestAnimationFrame(loop);
   }
   if (hero) hero.addEventListener("poweron", wake);
+
+  // Work lamp follows the pointer across the board.
+  var board = document.querySelector("[data-board]");
+  var lamp = document.querySelector(".lamp");
+  if (board && lamp && window.matchMedia("(hover: hover)").matches) {
+    board.addEventListener("pointermove", function (e) {
+      var r = board.getBoundingClientRect();
+      lamp.style.setProperty("--lx", (e.clientX - r.left) + "px");
+      lamp.style.setProperty("--ly", (e.clientY - r.top) + "px");
+    });
+    board.addEventListener("pointerleave", function () { lamp.style.setProperty("--lx", "-999px"); });
+  }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
   wake();
 

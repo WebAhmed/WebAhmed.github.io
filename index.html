@@ -17,16 +17,30 @@ layout: default
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
   </p>
   </div>
-  <div class="rig">
-    <button class="rig__fan" type="button" data-fan aria-label="Boost the fan">
-      <span class="ref" aria-hidden="true">FAN1</span>
-      {% include fan.svg %}
-    </button>
-    <div class="rig__meter">
-      <span class="ref" aria-hidden="true">M1</span>
+</section>
+
+<section class="part part--psu" data-part="PS1" aria-labelledby="psu-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">PS1</span>
+  <h2 id="psu-title" class="psu__title">Power supply</h2>
+  <div class="psu">
+    <div class="psu__meter">
+      <span class="ref ref--small" aria-hidden="true">M1</span>
       {% include meter.svg %}
     </div>
-    <p class="rig__note">Scroll and the current rises. Tap the fan to spin it up.</p>
+    <div class="psu__load" aria-hidden="true">
+      <span class="ref ref--small">D9</span>
+      <span class="vbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
+    </div>
+    <div class="psu__fan">
+      <span class="ref ref--small" aria-hidden="true">FAN1</span>
+      <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
+    </div>
+    <div class="psu__read">
+      <span class="ref ref--small" aria-hidden="true">U8</span>
+      <span class="nixies" data-load aria-hidden="true"><span class="nixie">0</span><span class="nixie">0</span></span>
+      <p class="psu__note">Board load. Scroll to draw more current, or tap the fan.</p>
+    </div>
   </div>
 </section>
 
