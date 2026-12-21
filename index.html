@@ -5,23 +5,6 @@ layout: default
   <h1 class="hero__name"><span class="hero__first">Ahmed</span> <span class="hero__last">Abdelaal</span></h1>
   <p class="hero__arabic" lang="ar" dir="rtl">أحمد عبد العال</p>
 
-  <figure class="snapshot">
-    <span class="tape tape--left" aria-hidden="true"></span>
-    <span class="tape tape--right" aria-hidden="true"></span>
-    {% if site.photo %}
-      <img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720">
-    {% else %}
-      <svg class="snapshot__sketch" viewBox="0 0 300 360" role="img" aria-label="Placeholder sketch where a portrait photo will go">
-        <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <circle class="sk" cx="150" cy="132" r="56"/>
-          <path class="sk" d="M58 330 C66 250 104 214 150 212 C198 214 236 250 244 330"/>
-          <path class="sk sk--hatch" d="M70 330 L120 240 M95 330 L145 228 M120 330 L170 226 M145 330 L195 232 M170 330 L218 250 M195 330 L234 276"/>
-        </g>
-      </svg>
-      <figcaption class="hand snapshot__caption">photo coming soon</figcaption>
-    {% endif %}
-  </figure>
-
   <div class="hero__intro">
     <p class="hero__role">Technical support, hardware and networks, IoT and web development.</p>
     <p class="hero__lede">I find the root cause fast, fix it, and explain it in plain language. When I'm not fixing things, I'm building them: connected devices with Arduino and Raspberry Pi, and web apps with Rails and React.</p>
@@ -29,18 +12,127 @@ layout: default
       <a href="#contact">Get in touch</a>
       <a href="{{ site.resume | relative_url }}">Download my resume (PDF)</a>
     </p>
+    <ul class="hero__facts">
+      <li>Bilingual, Arabic and English</li>
+      <li>Eight years leading and training teams</li>
+      <li>Google IT Support Certificate, in progress</li>
+    </ul>
   </div>
 
-  <aside class="hero__note hand" aria-hidden="true">
-    <svg class="scribble" viewBox="0 0 120 80"><path filter="url(#ink)" d="M8 66 C 30 70, 70 60, 96 18" fill="none" marker-end="url(#arrow-pencil)"/></svg>
-    <span>that's me, in<br>Jacksonville, FL</span>
-  </aside>
+  <figure class="bench" data-board>
+    <svg class="board" viewBox="0 0 720 480" role="group" aria-label="An interactive circuit board. The power switch turns it on, and each of the three LEDs stands for one thing I do.">
+      <defs>
+        <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+        <pattern id="mask-grain" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--mask)"/><circle cx="1.5" cy="1.5" r=".6" fill="rgba(255,255,255,.035)"/><circle cx="4.5" cy="4.2" r=".5" fill="rgba(0,0,0,.12)"/></pattern>
+      </defs>
 
-  <ul class="hero__facts">
-    <li>Bilingual, Arabic and English</li>
-    <li>Eight years leading and training teams</li>
-    <li>Google IT Support Certificate, in progress</li>
-  </ul>
+      <!-- board -->
+      <path class="pcb" d="M28 10 H664 L710 56 V452 Q710 470 692 470 H28 Q10 470 10 452 V28 Q10 10 28 10 Z"/>
+      <g class="holes">
+        <circle cx="42" cy="42" r="10"/><circle cx="676" cy="452" r="9"/><circle cx="42" cy="452" r="9"/>
+      </g>
+
+      <!-- copper -->
+      <g class="cu">
+        <path d="M56 235 H160 V200 H250"/>
+        <path d="M110 235 V172"/>
+        <path d="M110 235 V304"/>
+        <path d="M160 235 V270 H250"/>
+        <path d="M400 190 H420 V140 L440 120 H462"/>
+        <path d="M400 235 H462"/>
+        <path d="M400 280 H420 V330 L440 350 H462"/>
+        <path d="M538 120 H588"/><path d="M538 235 H588"/><path d="M538 350 H588"/>
+        <path d="M632 120 H684 V428 H80 V272 H56"/>
+        <path d="M632 235 H684"/><path d="M632 350 H684"/>
+      </g>
+      <g class="cu cu--flow" aria-hidden="true">
+        <path d="M56 235 H160 V200 H250"/>
+        <path d="M160 235 V270 H250"/>
+        <path d="M400 190 H420 V140 L440 120 H462"/>
+        <path d="M400 235 H462"/>
+        <path d="M400 280 H420 V330 L440 350 H462"/>
+        <path d="M538 120 H588"/><path d="M538 235 H588"/><path d="M538 350 H588"/>
+        <path d="M632 120 H684 V428 H80 V272 H56"/>
+      </g>
+      <g class="vias"><circle cx="160" cy="235" r="6"/><circle cx="110" cy="235" r="6"/><circle cx="684" cy="235" r="6"/><circle cx="684" cy="350" r="6"/></g>
+
+      <!-- J1 power in -->
+      <rect class="metal" x="6" y="208" width="50" height="58" rx="6"/>
+      <rect class="metal-slot" x="16" y="226" width="30" height="22" rx="8"/>
+      <text class="silk" x="64" y="200">J1 5V</text>
+
+      <!-- C1 -->
+      <circle class="cap" cx="110" cy="150" r="22"/>
+      <path class="cap-stripe" d="M96 133 A22 22 0 0 0 96 167"/>
+      <text class="silk" x="140" y="126">C1</text>
+
+      <!-- SW1 -->
+      <g class="switch" data-power tabindex="0" role="button" aria-pressed="false" aria-label="Power switch">
+        <rect class="switch__body" x="82" y="304" width="56" height="56" rx="5"/>
+        <circle class="switch__leg" cx="88" cy="310" r="3"/><circle class="switch__leg" cx="132" cy="310" r="3"/><circle class="switch__leg" cx="88" cy="354" r="3"/><circle class="switch__leg" cx="132" cy="354" r="3"/>
+        <circle class="switch__cap" cx="110" cy="332" r="17"/>
+      </g>
+      <text class="silk" x="82" y="384">SW1 power</text>
+
+      <!-- U1 -->
+      <g class="pins">
+        {% for i in (0..6) %}<rect x="238" y="{{ i | times: 18 | plus: 178 }}" width="14" height="7" rx="1"/><rect x="398" y="{{ i | times: 18 | plus: 178 }}" width="14" height="7" rx="1"/>{% endfor %}
+      </g>
+      <rect class="chip" x="250" y="168" width="150" height="134" rx="4"/>
+      <circle class="chip-dot" cx="266" cy="184" r="4"/>
+      <text class="chip-text" x="325" y="232" text-anchor="middle">ESP32</text>
+      <text class="chip-text chip-text--small" x="325" y="254" text-anchor="middle">AA-2026</text>
+      <text class="silk" x="250" y="156">U1</text>
+
+      <!-- resistors -->
+      {% assign bands = "#7a4b2a,#1d1d1d,#c0392b|#c0392b,#1d1d1d,#e67e22|#e8c547,#6b3fa0,#c0392b" | split: "|" %}
+      {% assign ys = "120,235,350" | split: "," %}
+      {% for y in ys %}
+        {% assign yy = y | plus: 0 %}
+        {% assign b = bands[forloop.index0] | split: "," %}
+        <g class="resistor">
+          <path class="lead" d="M462 {{ yy }} H474 M526 {{ yy }} H538"/>
+          <rect class="resistor__body" x="472" y="{{ yy | minus: 11 }}" width="56" height="22" rx="10"/>
+          <rect x="484" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[0] }}"/>
+          <rect x="494" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[1] }}"/>
+          <rect x="504" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[2] }}"/>
+          <rect x="516" y="{{ yy | minus: 11 }}" width="4" height="22" fill="#b8963e"/>
+        </g>
+        <text class="silk" x="478" y="{{ yy | minus: 20 }}">R{{ forloop.index }}</text>
+      {% endfor %}
+
+      <!-- LEDs -->
+      {% for s in site.data.services %}
+        {% assign yy = ys[forloop.index0] | plus: 0 %}
+        <g class="led led--{{ s.node }}" data-led="{{ forloop.index0 }}" tabindex="0" role="button" aria-pressed="false" aria-label="LED {{ forloop.index }}: {{ s.title }}">
+          <circle class="led__hit" cx="610" cy="{{ yy }}" r="46"/>
+          <circle class="led__glow" cx="610" cy="{{ yy }}" r="34" filter="url(#glow)"/>
+          <path class="led__ring" d="M626 {{ yy | minus: 15 }} A22 22 0 1 0 626 {{ yy | plus: 15 }} Z"/>
+          <circle class="led__lens" cx="610" cy="{{ yy }}" r="15"/>
+          <circle class="led__shine" cx="604" cy="{{ yy | minus: 6 }}" r="4"/>
+        </g>
+        <text class="silk silk--label" x="610" y="{{ yy | plus: 44 }}" text-anchor="middle">D{{ forloop.index }} {% case s.node %}{% when 'support' %}Support{% when 'iot' %}Networks + IoT{% else %}Web{% endcase %}</text>
+      {% endfor %}
+
+      <text class="silk silk--title" x="236" y="384">Ahmed Abdelaal bench board</text>
+      <text class="silk" x="236" y="404">rev. 2026, Jacksonville, FL</text>
+      <text class="silk" x="640" y="420" text-anchor="end">GND</text>
+    </svg>
+
+    <p class="bench__note hand" aria-hidden="true">press SW1 to switch it on</p>
+
+    <div class="readout" aria-live="polite">
+      <p class="readout__title" data-readout-title>Board is off.</p>
+      <p class="readout__text" data-readout-text>Press the power switch, then pick an LED.</p>
+    </div>
+
+    <label class="dimmer">
+      <span>RV1 brightness</span>
+      <input type="range" min="15" max="100" value="85" data-dimmer>
+    </label>
+  </figure>
+
+  <script type="application/json" id="services-data">{{ site.data.services | jsonify }}</script>
 </section>
 
 <section class="practice" aria-labelledby="practice-title">
@@ -178,6 +270,22 @@ layout: default
     <p>I learned to code the same way, then went through Dev Bootcamp<sup><a href="#fn2" id="ref2" aria-describedby="fn-title">2</a></sup> and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
   </div>
   <aside class="about__notes">
+    <figure class="snapshot">
+      <span class="tape tape--left" aria-hidden="true"></span>
+      <span class="tape tape--right" aria-hidden="true"></span>
+      {% if site.photo %}
+        <img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720">
+      {% else %}
+        <svg class="snapshot__sketch" viewBox="0 0 300 360" role="img" aria-label="Placeholder sketch where a portrait photo will go">
+          <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle class="sk" cx="150" cy="132" r="56"/>
+            <path class="sk" d="M58 330 C66 250 104 214 150 212 C198 214 236 250 244 330"/>
+            <path class="sk sk--hatch" d="M70 330 L120 240 M95 330 L145 228 M120 330 L170 226 M145 330 L195 232 M170 330 L218 250 M195 330 L234 276"/>
+          </g>
+        </svg>
+        <figcaption class="hand snapshot__caption">photo coming soon</figcaption>
+      {% endif %}
+    </figure>
     <h3 id="fn-title" class="visually-hidden">Notes</h3>
     <ol class="footnotes">
       <li id="fn1">Around 2010 or 2011. <a href="#ref1" aria-label="Back to text">↩</a></li>
