@@ -802,10 +802,9 @@ html:not(.js) [data-nixie-clock] { display: none; }
 @media (prefers-reduced-motion: reduce) { .avail__led { animation: none; } }
 
 /* Copper etched all over the board, seen through the mask */
-.copper .etch__cu { fill: none; stroke: #143d2e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.copper .etch__via { fill: #061810; stroke: #1b4d39; stroke-width: 2; }
-.copper .etch__pad { fill: #1b4d39; }
+.copper .etch__cu { fill: none; stroke: #164434; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.copper .etch__via { fill: #04120c; stroke: #b8964c; stroke-width: 1.8; opacity: .55; }
+.copper .etch__pad { fill: #b8964c; opacity: .4; }
 
 /* Section mask is slightly translucent so the etched copper shows through */
 .part:not(.part--hero) { background: rgba(5, 25, 15, .8); }
-.copper .etch__cu { stroke: #164333; }

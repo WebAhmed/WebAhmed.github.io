@@ -63,37 +63,52 @@
     var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
     function free(x, y) { return x > 0 && y > 0 && x < gw - 1 && y < gh - 1 && !occ[y * gw + x]; }
     var d = "", vias = "", pads = "";
-    var walkers = Math.round(w * h / 700);
+    var trunkCells = [];   // cells of earlier traces, so later ones can branch off them
+    var walkers = Math.round(w * h / 5200);
     for (var n = 0; n < walkers; n++) {
-      var sx = 1 + Math.floor(rnd() * (gw - 2)), sy = 1 + Math.floor(rnd() * (gh - 2));
-      if (!free(sx, sy)) continue;
-      var dir = [0, 2, 4, 6, 1, 7][Math.floor(rnd() * 6)];
-      var plan = [], len = 8 + Math.floor(rnd() * 46);
+      var sx, sy, dir, branched = false;
+      if (trunkCells.length && rnd() < 0.55) {
+        // Branch off an existing trace at a 45 or 90 degree angle: the copper reads as one network.
+        var tc = trunkCells[Math.floor(rnd() * trunkCells.length)];
+        sx = tc[0]; sy = tc[1];
+        dir = (tc[2] + [1, 2, 6, 7][Math.floor(rnd() * 4)]) % 8;
+        branched = true;
+      } else {
+        sx = 1 + Math.floor(rnd() * (gw - 2)); sy = 1 + Math.floor(rnd() * (gh - 2));
+        if (!free(sx, sy)) continue;
+        dir = [0, 2, 4, 6, 1, 7][Math.floor(rnd() * 6)];
+      }
+      var plan = [], len = 14 + Math.floor(rnd() * 60);
       for (var k = 0; k < len; k++) {
-        if (rnd() < 0.12) dir = (dir + (rnd() < 0.5 ? 1 : 7)) % 8;
+        if (rnd() < 0.07) dir = (dir + (rnd() < 0.5 ? 1 : 7)) % 8;
         plan.push(dir);
       }
-      var lanes = rnd() < 0.3 ? 2 + Math.floor(rnd() * 3) : 1;   // sometimes a small bus of parallel traces
+      var lanes = !branched && rnd() < 0.4 ? 2 + Math.floor(rnd() * 3) : 1;   // small buses of parallel traces
       for (var l = 0; l < lanes; l++) {
         var perp = (plan[0] + 2) % 8;
         var x = sx + DX[perp] * 2 * l, y = sy + DY[perp] * 2 * l;
-        if (!free(x, y)) break;
-        var cells = [[x, y]], pts = [[x, y]], last = -1;
+        if (!branched && !free(x, y)) break;
+        var cells = [[x, y, plan[0]]], pts = [[x, y]], last = -1;
         for (var k2 = 0; k2 < plan.length; k2++) {
           var nx = x + DX[plan[k2]], ny = y + DY[plan[k2]];
-          if (!free(nx, ny) || !free(nx + DX[plan[k2]], ny + DY[plan[k2]])) break;
+          var skip = branched && k2 < 2;   // let a branch leave the trace it grows from
+          if (!skip && (!free(nx, ny) || !free(nx + DX[plan[k2]], ny + DY[plan[k2]]))) break;
+          if (skip && !(nx > 0 && ny > 0 && nx < gw - 1 && ny < gh - 1)) break;
           if (plan[k2] !== last && cells.length > 1) pts.push([x, y]);
-          x = nx; y = ny; last = plan[k2]; cells.push([x, y]);
+          x = nx; y = ny; last = plan[k2]; cells.push([x, y, plan[k2]]);
         }
-        if (cells.length < 4) continue;
+        if (cells.length < 10) continue;
         pts.push([x, y]);
-        cells.forEach(function (c) { block(c[0] * C - 6, c[1] * C - 6, c[0] * C + 6, c[1] * C + 6); });
-        d += "M" + pts.map(function (q) { return q[0] * C + "," + q[1] * C; }).join(" L");
-        [pts[0], pts[pts.length - 1]].forEach(function (q, i) {
-          var px = q[0] * C, py = q[1] * C;
-          if (i === 1 && rnd() < 0.35) pads += "M" + (px - 4) + "," + (py - 3) + "h8v6h-8z";
-          else vias += "M" + (px - 3.5) + "," + py + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0";
+        cells.forEach(function (c, i) {
+          block(c[0] * C - 6, c[1] * C - 6, c[0] * C + 6, c[1] * C + 6);
+          if (i > 3 && i < cells.length - 3 && i % 3 === 0) trunkCells.push(c);
         });
+        d += "M" + pts.map(function (q) { return q[0] * C + "," + q[1] * C; }).join(" L");
+        // Only the free end gets a via or pad, and not always.
+        var e = pts[pts.length - 1], ex = e[0] * C, ey = e[1] * C, r = rnd();
+        if (r < 0.28) vias += "M" + (ex - 3.5) + "," + ey + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0";
+        else if (r < 0.4) pads += "M" + (ex - 4) + "," + (ey - 3) + "h8v6h-8z";
+        if (!branched && rnd() < 0.15) { var st = pts[0]; vias += "M" + (st[0] * C - 3.5) + "," + st[1] * C + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0"; }
       }
     }
     var g = el("g", { class: "etch" });
