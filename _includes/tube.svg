@@ -1,0 +1,18 @@
+<svg class="tube" viewBox="0 0 90 190" role="img" aria-labelledby="tube-t">
+  <title id="tube-t">Vacuum tube that warms up when this section powers on</title>
+  <defs>
+    <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#9fd6cf" stop-opacity=".28"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#9fd6cf" stop-opacity=".1"/><stop offset="1" stop-color="#9fd6cf" stop-opacity=".25"/></linearGradient>
+    <radialGradient id="warm" cy=".55"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse class="tube__halo" cx="45" cy="88" rx="44" ry="60" fill="url(#warm)"/>
+  <rect x="26" y="38" width="38" height="96" fill="#3c403e" stroke="#6b716e"/>
+  <rect x="31" y="44" width="28" height="84" fill="#1a1c1b"/>
+  <path class="tube__filament" d="M40 128 V58 Q45 50 50 58 V128" fill="none" stroke="#5a2a10" stroke-width="2.4"/>
+  <path d="M30 30 H60 M30 140 H60" stroke="#8c918e" stroke-width="2"/>
+  <path d="M14 150 V40 Q14 6 45 4 Q76 6 76 40 V150 Z" fill="url(#glass)" stroke="#bfe6e0" stroke-opacity=".5" stroke-width="1.5"/>
+  <path d="M22 44 Q22 18 38 12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M41 4 L45 -2 L49 4" fill="#bfe6e0" opacity=".6"/>
+  <rect x="10" y="148" width="70" height="26" rx="4" fill="#1d1612" stroke="#4a3313" stroke-width="1.5"/>
+  <rect x="10" y="150" width="70" height="5" fill="#c9a052" opacity=".8"/>
+  <g stroke="#c9a052" stroke-width="3" stroke-linecap="round"><path d="M24 174 V186 M38 174 V188 M52 174 V188 M66 174 V186"/></g>
+</svg>

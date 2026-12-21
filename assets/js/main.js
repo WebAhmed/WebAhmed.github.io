@@ -164,6 +164,7 @@
       l.lit.style.strokeDashoffset = 0;
       l.pads.forEach(function (p) { p.classList.add("is-on"); });
     });
+    br.part.dispatchEvent(new CustomEvent("poweron"));
     var title = br.part.querySelector("[data-decode]");
     if (title && !reduce) decode(title);
   }
@@ -228,15 +229,6 @@
     });
   });
 
-  // Jacksonville time on the real-time clock.
-  var clock = document.querySelector("[data-clock]");
-  if (clock && window.Intl) {
-    var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
-    var setTime = function () { clock.textContent = fmt.format(new Date()) + " in Jacksonville"; };
-    setTime();
-    setInterval(setTime, 30000);
-  }
-
   var resizeTimer;
   function relayout() { route(); aim(); if (!raf) raf = requestAnimationFrame(tick); }
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 120); });
@@ -252,4 +244,125 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
   window.addEventListener("load", function () { route(); });
+})();
+
+/* Salvaged hardware that reacts to you: the fan and meter follow how fast
+   you scroll, the power-in LEDs flicker with traffic, the Nixie tubes keep
+   Jacksonville time, and the copy switch throws. */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero = document.querySelector('[data-part="hero"]');
+  var blades = document.querySelector("[data-blades]");
+  var blur = document.querySelector(".fan__blur");
+  var needle = document.querySelector("[data-needle]");
+  var fanBtn = document.querySelector("[data-fan]");
+  var leds = Array.prototype.slice.call(document.querySelectorAll("[data-act]"));
+
+  // Scroll speed, smoothed
+  var lastY = window.scrollY, lastT = performance.now(), speed = 0;
+  window.addEventListener("scroll", function () {
+    var now = performance.now(), dt = Math.max(8, now - lastT);
+    var inst = Math.abs(window.scrollY - lastY) / dt * 1000; // px per second
+    speed += (Math.min(inst, 6000) - speed) * 0.35;
+    lastY = window.scrollY; lastT = now;
+    wake();
+  }, { passive: true });
+
+  var angle = 0, rpm = 0, boost = 0;
+  var pos = 0, vel = 0; // needle, 0..1
+  if (fanBtn) fanBtn.addEventListener("click", function () { boost = Math.min(boost + 1400, 2400); wake(); });
+
+  var raf = 0, prev = performance.now(), idleFrames = 0;
+  function wake() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now) {
+    raf = 0;
+    var dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    var powered = hero && hero.classList.contains("is-on");
+    speed *= Math.pow(0.12, dt);   // scroll speed fades out
+    boost *= Math.pow(0.35, dt);   // a tap spins down over a few seconds
+
+    // Fan: idle spin once powered, plus scroll and taps, with inertia.
+    var want = (powered ? 160 : 0) + speed * 0.55 + boost;
+    rpm += (want - rpm) * Math.min(1, dt * 2.2);
+    if (blades && !reduce) {
+      angle = (angle + rpm * dt) % 360;
+      blades.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 100 100)");
+      var b = Math.max(0, Math.min(0.4, (rpm - 700) / 2500));
+      blur.setAttribute("opacity", b.toFixed(3));
+      blades.setAttribute("opacity", (1 - b * 0.9).toFixed(3));
+    }
+
+    // Meter: a sprung needle that overshoots, with a little noise when live.
+    var target = powered ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) : 0;
+    if (powered) target += (Math.random() - 0.5) * 0.012;
+    if (reduce) { pos = target; }
+    else { vel += ((target - pos) * 70 - vel * 7.5) * dt; pos += vel * dt; }
+    var p = Math.max(-0.02, Math.min(1.03, pos));
+    if (needle) needle.setAttribute("transform", "rotate(" + (-50 + p * 100).toFixed(2) + " 110 150)");
+
+    // Activity LEDs flicker with traffic.
+    leds.forEach(function (l) { l.classList.toggle("on", powered && Math.random() < Math.min(0.85, 0.04 + speed / 1500 + boost / 4000)); });
+
+    var busy = speed > 2 || boost > 2 || Math.abs(want - rpm) > 1 || Math.abs(vel) > 0.002 || (powered && !reduce);
+    if (busy && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+  if (hero) hero.addEventListener("poweron", wake);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+  wake();
+
+  // Nixie clock in the header
+  var tubes = document.querySelectorAll("[data-nixie-clock] .nixie");
+  var colon = document.querySelector("[data-nixie-clock] .nixie-colon");
+  var where = document.querySelector("[data-clock]");
+  if (tubes.length === 4 && window.Intl) {
+    var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+    var spoken = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+    var tickClock = function () {
+      var d = new Date();
+      var t = fmt.format(d).replace(/[^0-9]/g, "").replace(/^24/, "00");
+      for (var i = 0; i < 4; i++) tubes[i].textContent = t[i] || "0";
+      if (where) where.textContent = spoken.format(d) + " in Jacksonville";
+      if (colon && !reduce) colon.classList.toggle("off", d.getSeconds() % 2 === 1);
+    };
+    tickClock();
+    setInterval(tickClock, 1000);
+  }
+
+  // Nixie counter: cathodes cycle, then settle on the real number.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count]"), function (box) {
+    var digits = String(box.getAttribute("data-count")).split("");
+    var tubes = box.querySelectorAll(".nixie");
+    var part = box.closest("[data-part]");
+    function settle() { digits.forEach(function (d, i) { if (tubes[i]) tubes[i].textContent = d; }); }
+    if (reduce || !part) { settle(); return; }
+    part.addEventListener("poweron", function () {
+      var start = performance.now();
+      (function roll(now) {
+        var t = now - start;
+        Array.prototype.forEach.call(tubes, function (tb, i) {
+          tb.textContent = t > 500 + i * 350 ? digits[i] : String((Math.random() * 10) | 0);
+        });
+        if (t < 500 + tubes.length * 350) setTimeout(function () { requestAnimationFrame(roll); }, 55);
+      })(start);
+    });
+  });
+
+  // Copy switch on the contact connector
+  var sw = document.querySelector("[data-copy]");
+  if (sw) {
+    var label = sw.querySelector("[data-copy-label]");
+    var timer;
+    sw.addEventListener("click", function () {
+      var text = sw.getAttribute("data-copy");
+      sw.setAttribute("aria-pressed", "true");
+      var done = function (msg) {
+        label.textContent = msg;
+        clearTimeout(timer);
+        timer = setTimeout(function () { sw.setAttribute("aria-pressed", "false"); label.textContent = "Copy email"; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { done("Couldn't copy"); });
+      } else { done("Couldn't copy"); }
+    });
+  }
 })();

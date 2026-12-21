@@ -494,10 +494,10 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .job__pad { left: -30px; }
   .bom thead { display: none; }
   .bom, .bom tbody, .bom tr { display: block; }
-  .bom tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid rgba(238, 242, 234, .16); }
+  .bom tr { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid rgba(238, 242, 234, .16); }
   .bom th, .bom td { border: 0; padding: 0 !important; }
   .bom tbody td:nth-child(3) { grid-column: 1 / -1; }
-  .bom tbody td:nth-child(4) { grid-row: 1; grid-column: 3; }
+  .bom tbody td:nth-child(4) { grid-column: 1 / -1; text-align: left !important; }
   .bom__qty { width: auto; }
 }
 
@@ -505,3 +505,158 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ==========================================================
+   Salvaged hardware: brass, rust and glass mounted on the board
+   ========================================================== */
+
+:root { --brass: #c9a052; --rust: #8d4a24; --nixie: #ff8a3d; }
+
+/* Hero rig: fan and meter */
+.rig { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 32px; margin-top: 56px; }
+.rig .ref { display: block; margin-bottom: 10px; }
+.rig__fan {
+  background: none; border: 0; padding: 0; cursor: pointer; color: inherit;
+  width: clamp(130px, 30vw, 220px); text-align: left;
+}
+.rig__fan:active svg { transform: scale(.985); }
+.rig__meter { width: clamp(170px, 40vw, 280px); }
+.fan, .meter { display: block; width: 100%; height: auto; }
+.fan__label { font: 600 13px var(--f-display); fill: var(--brass); }
+.fan__label--small { font-size: 9px; fill: #8c918e; }
+.meter__nums text, .meter__nums { font: 600 12px var(--f-display); text-anchor: middle; }
+.meter__unit { font: 600 14px var(--f-display); text-anchor: middle; }
+.rig__note { flex-basis: 100%; font-size: .875rem; color: var(--muted); max-width: 30ch; }
+
+@media (min-width: 1100px) {
+  .part--hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; max-width: none; }
+  .rig { flex-direction: column; align-items: flex-end; margin-top: 8px; gap: 36px; }
+  .rig__fan { width: 220px; margin-right: 56px; }
+  .rig__meter { width: 290px; position: relative; }
+  .rig__meter::before { /* the fan's supply runs through the meter */
+    content: ""; position: absolute; top: -42px; right: 164px; width: 3px; height: 70px;
+    background: var(--trace); z-index: -1;
+  }
+  .rig__note { text-align: right; flex-basis: auto; }
+}
+
+/* Activity LEDs on the power input */
+.act { position: absolute; left: 4px; top: 46px; display: flex; gap: 6px; }
+.act__led { width: 8px; height: 5px; border-radius: 1px; background: #3a2617; }
+.act__led.on { background: var(--nixie); box-shadow: 0 0 8px var(--nixie); }
+
+/* Nixie tubes */
+.nixies { display: inline-flex; gap: 3px; vertical-align: middle; }
+.nixie {
+  position: relative; display: grid; place-items: center;
+  width: 1.15em; height: 1.6em;
+  font: 400 16px/1 var(--f-display); font-variation-settings: "wdth" 75;
+  color: #ffb070;
+  text-shadow: 0 0 3px #ff6a1a, 0 0 9px rgba(255, 106, 26, .8), 0 0 18px rgba(255, 106, 26, .35);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 120, 40, .2), transparent 70%),
+    linear-gradient(90deg, rgba(255, 255, 255, .08), transparent 30%, transparent 75%, rgba(255, 255, 255, .05)),
+    #140d09;
+  border: 1px solid rgba(191, 230, 224, .3);
+  border-radius: .55em .55em .15em .15em;
+}
+.nixie::before { /* the unlit cathodes behind the lit one */
+  content: "8"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: rgba(255, 150, 80, .08); text-shadow: none;
+}
+.nixie::after { /* anode mesh */
+  content: ""; position: absolute; inset: 2px; border-radius: inherit;
+  background:
+    repeating-linear-gradient(60deg, rgba(180, 180, 170, .13) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-60deg, rgba(180, 180, 170, .13) 0 1px, transparent 1px 4px);
+}
+.nixie-colon { width: 6px; display: grid; align-content: center; gap: 6px; }
+.nixie-colon::before, .nixie-colon::after {
+  content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--nixie);
+  box-shadow: 0 0 6px var(--nixie);
+}
+.nixie-colon.off::before, .nixie-colon.off::after { background: #3a2617; box-shadow: none; }
+.nixies--big .nixie { font-size: clamp(44px, 6vw, 64px); }
+.rtc { display: flex; align-items: center; gap: 10px; }
+.rtc__where { font-size: .8125rem; }
+
+/* U2 tenure counter */
+.tenure { display: flex; align-items: center; gap: 16px; margin: -12px 0 44px; }
+.tenure__label { max-width: 14ch; font-size: .875rem; line-height: 1.35; color: var(--muted); }
+@media (min-width: 900px) {
+  .tenure { position: absolute; top: 40px; right: clamp(22px, 4vw, 60px); margin: 0; flex-direction: row-reverse; text-align: right; }
+}
+
+/* U4 LED bar graphs for quantity */
+.bom__qty { width: auto; white-space: nowrap; }
+.bar { display: inline-flex; gap: 2px; margin-right: 12px; vertical-align: -1px; }
+.bar i { width: 5px; height: 13px; border-radius: 1px; background: #1f3229; transition: background-color .2s, box-shadow .2s; transition-delay: calc(var(--i) * 70ms); }
+.part.is-on .bar i.lit { background: var(--signal); box-shadow: 0 0 6px rgba(140, 247, 255, .8); }
+.part.is-on .bar i.lit:nth-child(n+8) { background: var(--nixie); box-shadow: 0 0 6px rgba(255, 138, 61, .8); }
+
+/* U5 vacuum tube */
+.about__side { display: grid; grid-template-columns: minmax(0, 260px) 84px; column-gap: 28px; align-items: end; }
+.about__side .photo { grid-column: 1; grid-row: 1; }
+.valve { grid-column: 2; grid-row: 1; }
+.valve .ref { display: block; margin-bottom: 8px; }
+.tube { display: block; width: 100%; height: auto; overflow: visible; }
+.about__side .sub-title, .about__side .edu { grid-column: 1 / -1; }
+.tube__halo { opacity: 0; transition: opacity 2.8s ease-in .4s; }
+.tube__filament { transition: stroke 2.4s ease-in .4s; }
+.part.is-on .tube__halo { opacity: 1; animation: hum 4.3s 3.4s infinite; }
+.part.is-on .tube__filament { stroke: #ffc07a; }
+@keyframes hum {
+  0%, 46%, 50%, 78%, 100% { opacity: 1; }
+  47% { opacity: .72; } 48% { opacity: .95; } 49% { opacity: .8; } 80% { opacity: .9; }
+}
+
+/* J3 hazard band and the copy switch */
+.hazard {
+  position: absolute; top: -1px; right: -1px; width: 38%; height: 14px;
+  background:
+    radial-gradient(circle at 18% 70%, rgba(92, 45, 22, .9) 0 3px, transparent 6px),
+    radial-gradient(circle at 63% 20%, rgba(92, 45, 22, .8) 0 2px, transparent 5px),
+    radial-gradient(circle at 88% 80%, rgba(92, 45, 22, .9) 0 4px, transparent 7px),
+    repeating-linear-gradient(-45deg, #d9a92a 0 12px, #15120e 12px 24px);
+  opacity: .9;
+}
+.tx { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 28px; }
+.tx .email { margin-top: 0; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 8px 16px 8px 10px; min-height: 52px;
+  background: none; border: 1.5px solid rgba(238, 242, 234, .5);
+  color: var(--silk); font: 700 .9375rem var(--f-body); cursor: pointer;
+}
+.toggle:hover { border-color: var(--nixie); }
+.toggle__body {
+  position: relative; width: 24px; height: 34px; border-radius: 4px;
+  background: linear-gradient(135deg, #d9b86a, #8a6428 55%, #c9a052);
+  box-shadow: inset 0 0 0 1px #4a3313;
+}
+.toggle__body::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #3b2a12; }
+.toggle__lever {
+  position: absolute; left: 50%; bottom: 50%; width: 6px; height: 22px; margin-left: -3px; z-index: 1;
+  border-radius: 3px; background: linear-gradient(90deg, #8f9592, #f0f2ef 45%, #7b817e);
+  transform-origin: 50% 100%; transform: rotate(-30deg); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1);
+}
+.toggle[aria-pressed="true"] .toggle__lever { transform: rotate(30deg); }
+.toggle__lamp { width: 12px; height: 12px; border-radius: 50%; background: #3a1d0d; box-shadow: inset 0 0 0 1px #5c2d16; transition: background-color .1s, box-shadow .1s; }
+.toggle[aria-pressed="true"] .toggle__lamp { background: var(--nixie); box-shadow: 0 0 10px var(--nixie), 0 0 2px #fff; }
+
+@media (max-width: 640px) {
+  .about__side { grid-template-columns: minmax(0, 1fr) 64px; column-gap: 18px; }
+  .rig { gap: 20px; margin-top: 44px; }
+  .rig__fan { width: 120px; }
+  .rig__meter { width: calc(100% - 140px); max-width: 220px; }
+  .rtc { display: flex; }
+  .rtc .ref, .rtc__where { display: none; }
+  .site-header { position: relative; }
+  .rtc { position: absolute; right: 34px; top: 30px; }
+  .hazard { width: 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part.is-on .tube__halo { animation: none; }
+}
+html:not(.js) [data-nixie-clock] { display: none; }

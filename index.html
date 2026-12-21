@@ -4,6 +4,7 @@ layout: default
 
 <section class="part part--hero" data-part="hero" aria-labelledby="name">
   <span class="part__pad" aria-hidden="true"></span>
+  <div class="hero__text">
   <h1 id="name" class="name" data-decode>
     <span class="name__line">Ahmed</span>
     <span class="name__line">Abdelaal</span>
@@ -15,6 +16,18 @@ layout: default
     <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
   </p>
+  </div>
+  <div class="rig">
+    <button class="rig__fan" type="button" data-fan aria-label="Boost the fan">
+      <span class="ref" aria-hidden="true">FAN1</span>
+      {% include fan.svg %}
+    </button>
+    <div class="rig__meter">
+      <span class="ref" aria-hidden="true">M1</span>
+      {% include meter.svg %}
+    </div>
+    <p class="rig__note">Scroll and the current rises. Tap the fan to spin it up.</p>
+  </div>
 </section>
 
 <section class="part" data-part="U1" aria-labelledby="do-title">
@@ -36,6 +49,11 @@ layout: default
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U2</span>
   <h2 id="experience-title" class="part__title" data-decode>Experience</h2>
+  <div class="tenure">
+    {% assign years = site.time | date: '%Y' | minus: 2007 %}
+    <span class="nixies nixies--big" data-count="{{ years }}" aria-hidden="true">{% assign ds = years | append: '' | split: '' %}{% for d in ds %}<span class="nixie">{{ d }}</span>{% endfor %}</span>
+    <p class="tenure__label"><span class="visually-hidden">{{ years }} </span>Years since my first tech job in 2007</p>
+  </div>
   <ol class="jobs">
     {% for job in site.data.experience.technical %}
       <li class="job">
@@ -96,7 +114,7 @@ layout: default
     <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
     <tbody>
       {% for g in site.data.skills %}
-        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty">{{ g.items | size }}</td></tr>
+        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty"><span class="bar" aria-hidden="true">{% for n in (1..10) %}<i style="--i:{{ n }}"{% if n <= g.items.size %} class="lit"{% endif %}></i>{% endfor %}</span>{{ g.items | size }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -113,6 +131,10 @@ layout: default
       <p>I learned to code the same way, then went through Dev Bootcamp and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
     </div>
     <div class="about__side">
+      <div class="valve">
+        <span class="ref ref--small" aria-hidden="true">V1</span>
+        {% include tube.svg %}
+      </div>
       {% if site.photo %}
         <figure class="photo"><img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720"></figure>
       {% else %}
@@ -133,10 +155,18 @@ layout: default
 
 <section class="part part--out" id="contact" data-part="J3" aria-labelledby="contact-title">
   <span class="part__pad" aria-hidden="true"></span>
+  <span class="hazard" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">J3</span>
   <h2 id="contact-title" class="part__title" data-decode>Say hello</h2>
   <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email works best.</p>
-  <p><a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <div class="tx">
+    <a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    <button class="toggle" type="button" data-copy="{{ site.email }}" aria-pressed="false">
+      <span class="toggle__body" aria-hidden="true"><span class="toggle__lever"></span></span>
+      <span class="toggle__lamp" aria-hidden="true"></span>
+      <span class="toggle__text" data-copy-label>Copy email</span>
+    </button>
+  </div>
   <p class="actions">
     <a class="testpoint" href="https://github.com/{{ site.github_username }}"><span class="tp" aria-hidden="true"></span>GitHub</a>
     <a class="testpoint{% if site.linkedin_url contains 'placeholder' %} is-placeholder{% endif %}" href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} title="LinkedIn link coming soon"{% endif %}><span class="tp" aria-hidden="true"></span>LinkedIn</a>
