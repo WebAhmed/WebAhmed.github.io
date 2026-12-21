@@ -273,6 +273,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hero = document.querySelector('[data-part="U1"]');     // FAN1 lives here
   var meterPart = document.querySelector('[data-part="U3"]'); // M1 lives here
+  var barPart = document.querySelector('[data-part="U5"]');   // D9 lives here
   var bars = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
   var loadTubes = document.querySelectorAll("[data-load] .nixie");
   var lastLoad = 0;
@@ -327,7 +328,9 @@
 
     // Load readout: LED bar and Nixie percentage follow the needle.
     var load = Math.round(Math.max(0, Math.min(0.99, p)) * 100);
-    var lit = Math.round(Math.max(0, Math.min(1, p)) * bars.length);
+    var barOn = barPart && barPart.classList.contains("is-on");
+    var bp = barOn ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) + (Math.random() - 0.5) * 0.03 : 0;
+    var lit = Math.round(Math.max(0, Math.min(1, bp)) * bars.length);
     bars.forEach(function (bar, i) { bar.classList.toggle("on", i < lit); });
     if (loadTubes.length === 2 && now - lastLoad > 90) {
       lastLoad = now;
@@ -352,6 +355,7 @@
   }
   if (hero) hero.addEventListener("poweron", wake);
   if (meterPart) meterPart.addEventListener("poweron", wake);
+  if (barPart) barPart.addEventListener("poweron", wake);
 
   // The Experience trace fills as you read down it, and never drains.
   var jobs = document.querySelector(".jobs");

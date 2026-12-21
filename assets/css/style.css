@@ -524,9 +524,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .fan-btn:active svg { transform: scale(.985); }
 .vbar { display: flex; flex-direction: column-reverse; gap: 3px; width: 26px; margin: 0 auto; }
 .vbar i { height: 10px; border-radius: 1px; background: #1f3229; }
-.vbar i.on { background: var(--signal); box-shadow: 0 0 7px rgba(140, 247, 255, .8); }
-.vbar i.on:nth-child(n+9) { background: var(--nixie); box-shadow: 0 0 7px rgba(255, 138, 61, .8); }
-.vbar i.on:nth-child(n+11) { background: #ff4a3a; box-shadow: 0 0 8px rgba(255, 74, 58, .9); }
+.vbar i.on, .hbar i.on { background: var(--signal); box-shadow: 0 0 7px rgba(140, 247, 255, .8); }
+.vbar i.on:nth-child(n+9), .hbar i.on:nth-child(n+9) { background: var(--nixie); box-shadow: 0 0 7px rgba(255, 138, 61, .8); }
+.vbar i.on:nth-child(n+11), .hbar i.on:nth-child(n+11) { background: #ff4a3a; box-shadow: 0 0 8px rgba(255, 74, 58, .9); }
 /* Gadgets mounted beside a part's title: FAN1 on U1, M1 and its load bar on U3 */
 .part__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 32px; margin-bottom: 40px; }
 .part__head .part__title { margin-bottom: 0; }
@@ -534,6 +534,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .gadget--fan { width: 150px; margin-right: 20px; }
 .gadget--meter { display: flex; align-items: flex-end; gap: 18px; margin-right: 12px; }
 .gadget__meter { width: 230px; }
+.hbar { display: flex; gap: 3px; }
+.hbar i { width: 11px; height: 18px; border-radius: 1px; background: #1f3229; }
+.gadget--bar { margin-right: 12px; }
 @media (max-width: 640px) {
   .part__head { flex-wrap: nowrap; gap: 12px; }
   .part__head .part__title { min-width: 0; }
@@ -542,8 +545,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .gadget__meter { width: 92px; }
   .gadget--meter { gap: 8px; margin-right: 0; }
   .gadget .ref { font-size: .6875rem; margin-bottom: 4px; }
-  .vbar { width: 14px; gap: 2px; }
-  .vbar i { height: 4px; }
+  .hbar { gap: 2px; }
+  .hbar i { width: 6px; height: 14px; }
 }
 
 /* Activity LEDs on the power input */
