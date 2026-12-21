@@ -271,7 +271,8 @@
    Jacksonville time, and the copy switch throws. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hero = document.querySelector('[data-part="PS1"]');
+  var hero = document.querySelector('[data-part="U1"]');     // FAN1 lives here
+  var meterPart = document.querySelector('[data-part="U3"]'); // M1 lives here
   var bars = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
   var loadTubes = document.querySelectorAll("[data-load] .nixie");
   var lastLoad = 0;
@@ -316,8 +317,9 @@
     }
 
     // Meter: a sprung needle that overshoots, with a little noise when live.
-    var target = powered ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) : 0;
-    if (powered) target += (Math.random() - 0.5) * 0.012;
+    var mOn = meterPart && meterPart.classList.contains("is-on");
+    var target = mOn ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) : 0;
+    if (mOn) target += (Math.random() - 0.5) * 0.012;
     if (reduce) { pos = target; }
     else { vel += ((target - pos) * 70 - vel * 7.5) * dt; pos += vel * dt; }
     var p = Math.max(-0.02, Math.min(1.03, pos));
@@ -349,6 +351,22 @@
     if (busy && !document.hidden) raf = requestAnimationFrame(loop);
   }
   if (hero) hero.addEventListener("poweron", wake);
+  if (meterPart) meterPart.addEventListener("poweron", wake);
+
+  // The Experience trace fills as you read down it, and never drains.
+  var jobs = document.querySelector(".jobs");
+  if (jobs) {
+    var fill = 0, fillRaf = 0;
+    var measure = function () {
+      fillRaf = 0;
+      var r = jobs.getBoundingClientRect();
+      var f = reduce ? 1 : (window.innerHeight * 0.62 - r.top) / r.height;
+      f = Math.max(0, Math.min(1, f));
+      if (f > fill) { fill = f; jobs.style.setProperty("--fill", fill.toFixed(4)); }
+    };
+    window.addEventListener("scroll", function () { if (!fillRaf) fillRaf = requestAnimationFrame(measure); }, { passive: true });
+    measure();
+  }
 
   // Work lamp follows the pointer across the board.
   var board = document.querySelector("[data-board]");

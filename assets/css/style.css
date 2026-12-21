@@ -321,10 +321,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 .jobs::after {
   background: var(--signal);
-  transform: scaleY(0); transform-origin: top;
-  transition: transform 1.4s cubic-bezier(.5, 0, .2, 1) .3s;
+  transform: scaleY(var(--fill, 0)); transform-origin: top;
+  transition: transform .15s linear;
 }
-.part.is-on .jobs::after { transform: scaleY(1); }
 .job { position: relative; max-width: 44em; }
 .job__pad {
   position: absolute; left: -44px; top: 4px;
@@ -351,8 +350,10 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .stack { margin-top: 14px; font-size: .9375rem; color: var(--muted); }
 
 .chain {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 40px 0 8px; counter-reset: none;
+  display: grid;
+  /* Sensor to Arduino is half the run of Pi to dashboard */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr);
+  margin: 40px 0 8px;
 }
 .chain li {
   position: relative; padding: 30px 18px 0 0;
@@ -461,6 +462,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .about { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr 1fr; row-gap: 28px; }
   .chain li:nth-child(2)::after { display: none; }
+  .chain li:nth-child(1)::after { right: calc(50% - 9px); }
 }
 
 @media (max-width: 640px) {
@@ -518,28 +520,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .meter__nums text, .meter__nums { font: 600 12px var(--f-display); text-anchor: middle; }
 .meter__unit { font: 600 14px var(--f-display); text-anchor: middle; }
 
-/* PS1: the power supply part. Meter, load bar, fan and readout sit on one
-   footprint and are joined by copper, like a real supply section. */
-.part--psu { max-width: 1000px; margin-left: clamp(0px, 6vw, 96px); padding-top: 40px; padding-bottom: 44px; }
-.psu__title { font: 500 1rem/1 var(--f-display); color: var(--silk); opacity: .8; margin-bottom: 28px; }
-.psu {
-  position: relative;
-  display: grid; grid-template-columns: minmax(0, 260px) 40px minmax(0, 190px) minmax(0, 1fr);
-  align-items: end; gap: 0 36px;
-}
-.psu .ref { display: block; margin-bottom: 10px; }
-.psu__meter::before, .psu__load::before { /* the supply rail, centre to centre */
-  content: ""; position: absolute; left: 50%; bottom: -22px; height: 4px;
-  width: calc(50% + 36px + 21px); background: var(--trace);
-}
-.psu__load::before { width: calc(50% + 36px + 96px); }
-.psu__read::after { display: none; }
-.psu > div { position: relative; }
-.psu > div::after { /* each part's lead down to the rail */
-  content: ""; position: absolute; left: 50%; bottom: -22px; width: 3px; height: 22px; margin-left: -1px;
-  background: var(--trace);
-}
-.part.is-on .psu__meter::before, .part.is-on .psu__load::before, .part.is-on .psu > div::after { background: #2d6b52; }
 .fan-btn { display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
 .fan-btn:active svg { transform: scale(.985); }
 .vbar { display: flex; flex-direction: column-reverse; gap: 3px; width: 26px; margin: 0 auto; }
@@ -547,17 +527,23 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .vbar i.on { background: var(--signal); box-shadow: 0 0 7px rgba(140, 247, 255, .8); }
 .vbar i.on:nth-child(n+9) { background: var(--nixie); box-shadow: 0 0 7px rgba(255, 138, 61, .8); }
 .vbar i.on:nth-child(n+11) { background: #ff4a3a; box-shadow: 0 0 8px rgba(255, 74, 58, .9); }
-.psu__read .nixies .nixie { font-size: 40px; }
-.psu__note { margin-top: 14px; font-size: .875rem; color: var(--muted); max-width: 24ch; }
-
-@media (max-width: 760px) {
-  .psu { grid-template-columns: minmax(0, 1fr) 34px; gap: 28px 20px; align-items: end; }
-  .psu__meter { grid-column: 1; grid-row: 1; }
-  .psu__load { grid-column: 2; grid-row: 1; }
-  .psu__fan { grid-column: 1; grid-row: 2; max-width: 150px; }
-  .psu__read { grid-column: 1 / -1; grid-row: 3; }
-  .psu__meter::before, .psu__load::before, .psu > div::after { display: none; }
-  .psu__read .nixies .nixie { font-size: 32px; }
+/* Gadgets mounted beside a part's title: FAN1 on U1, M1 and its load bar on U3 */
+.part__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 32px; margin-bottom: 40px; }
+.part__head .part__title { margin-bottom: 0; }
+.gadget .ref { display: block; margin-bottom: 8px; }
+.gadget--fan { width: 150px; margin-right: 20px; }
+.gadget--meter { display: flex; align-items: flex-end; gap: 18px; margin-right: 12px; }
+.gadget__meter { width: 230px; }
+@media (max-width: 640px) {
+  .part__head { flex-wrap: nowrap; gap: 12px; }
+  .part__head .part__title { min-width: 0; }
+  .gadget { flex: none; }
+  .gadget--fan { width: 72px; margin-right: 0; }
+  .gadget__meter { width: 92px; }
+  .gadget--meter { gap: 8px; margin-right: 0; }
+  .gadget .ref { font-size: .6875rem; margin-bottom: 4px; }
+  .vbar { width: 14px; gap: 2px; }
+  .vbar i { height: 4px; }
 }
 
 /* Activity LEDs on the power input */
@@ -614,22 +600,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part.is-on .bar i.lit { background: var(--signal); box-shadow: 0 0 6px rgba(140, 247, 255, .8); }
 .part.is-on .bar i.lit:nth-child(n+8) { background: var(--nixie); box-shadow: 0 0 6px rgba(255, 138, 61, .8); }
 
-/* U5 vacuum tube */
-.about__side { display: grid; grid-template-columns: minmax(0, 260px) 84px; column-gap: 28px; align-items: end; }
-.about__side .photo { grid-column: 1; grid-row: 1; }
-.valve { grid-column: 2; grid-row: 1; }
-.valve .ref { display: block; margin-bottom: 8px; }
-.tube { display: block; width: 100%; height: auto; overflow: visible; }
-.about__side .sub-title, .about__side .edu { grid-column: 1 / -1; }
-.tube__halo { opacity: 0; transition: opacity 2.8s ease-in .4s; }
-.tube__filament { transition: stroke 2.4s ease-in .4s; }
-.part.is-on .tube__halo { opacity: 1; animation: hum 4.3s 3.4s infinite; }
-.part.is-on .tube__filament { stroke: #ffc07a; }
-@keyframes hum {
-  0%, 46%, 50%, 78%, 100% { opacity: 1; }
-  47% { opacity: .72; } 48% { opacity: .95; } 49% { opacity: .8; } 80% { opacity: .9; }
-}
-
 /* J3 hazard band and the copy switch */
 .hazard {
   position: absolute; top: -1px; right: -1px; width: 38%; height: 14px;
@@ -665,7 +635,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .toggle[aria-pressed="true"] .toggle__lamp { background: var(--nixie); box-shadow: 0 0 10px var(--nixie), 0 0 2px #fff; }
 
 @media (max-width: 640px) {
-  .about__side { grid-template-columns: minmax(0, 1fr) 64px; column-gap: 18px; }
   .rtc { display: flex; }
   .rtc .ref, .rtc__where { display: none; }
   .site-header { position: relative; }
@@ -673,9 +642,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .hazard { width: 50%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .part.is-on .tube__halo { animation: none; }
-}
 html:not(.js) [data-nixie-clock] { display: none; }
 
 /* ==========================================================

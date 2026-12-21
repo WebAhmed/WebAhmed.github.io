@@ -19,35 +19,16 @@ layout: default
   </div>
 </section>
 
-<section class="part part--psu" data-part="PS1" aria-labelledby="psu-title">
-  <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">PS1</span>
-  <h2 id="psu-title" class="psu__title">Power supply</h2>
-  <div class="psu">
-    <div class="psu__meter">
-      <span class="ref ref--small" aria-hidden="true">M1</span>
-      {% include meter.svg %}
-    </div>
-    <div class="psu__load" aria-hidden="true">
-      <span class="ref ref--small">D9</span>
-      <span class="vbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
-    </div>
-    <div class="psu__fan">
-      <span class="ref ref--small" aria-hidden="true">FAN1</span>
-      <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
-    </div>
-    <div class="psu__read">
-      <span class="ref ref--small" aria-hidden="true">U8</span>
-      <span class="nixies" data-load aria-hidden="true"><span class="nixie">0</span><span class="nixie">0</span></span>
-      <p class="psu__note">Board load. Scroll to draw more current, or tap the fan.</p>
-    </div>
-  </div>
-</section>
-
 <section class="part" data-part="U1" aria-labelledby="do-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U1</span>
-  <h2 id="do-title" class="part__title" data-decode>What I do</h2>
+  <div class="part__head">
+    <h2 id="do-title" class="part__title" data-decode>What I do</h2>
+    <div class="gadget gadget--fan">
+      <span class="ref ref--small" aria-hidden="true">FAN1</span>
+      <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
+    </div>
+  </div>
   <ul class="services">
     {% for s in site.data.services %}
       <li class="service">
@@ -96,7 +77,19 @@ layout: default
 <section class="part" id="projects" data-part="U3" aria-labelledby="projects-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U3</span>
-  <h2 id="projects-title" class="part__title" data-decode>Projects</h2>
+  <div class="part__head">
+    <h2 id="projects-title" class="part__title" data-decode>Projects</h2>
+    <div class="gadget gadget--meter">
+      <div class="gadget__meter">
+        <span class="ref ref--small" aria-hidden="true">M1</span>
+        {% include meter.svg %}
+      </div>
+      <div class="gadget__bar" aria-hidden="true">
+        <span class="ref ref--small">D9</span>
+        <span class="vbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
+      </div>
+    </div>
+  </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
   <article class="feature">
     <p class="job__when">{{ hero_project.year }}</p>
@@ -145,10 +138,6 @@ layout: default
       <p>I learned to code the same way, then went through Dev Bootcamp and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
     </div>
     <div class="about__side">
-      <div class="valve">
-        <span class="ref ref--small" aria-hidden="true">V1</span>
-        {% include tube.svg %}
-      </div>
       {% if site.photo %}
         <figure class="photo"><img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720"></figure>
       {% else %}
