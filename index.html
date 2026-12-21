@@ -2,188 +2,208 @@
 layout: default
 ---
 <section class="hero">
-  <div class="wrap hero__grid">
-    <div class="hero__text">
-      <p class="hero__arabic" lang="ar" dir="rtl">أحمد عبد العال</p>
-      <h1 class="hero__name">Ahmed Abdelaal</h1>
-      <p class="hero__role">Technical support, hardware and networks, IoT and web development in {{ site.location }}.</p>
-      <p class="hero__lede">I find the root cause fast, fix it, and explain it in plain language. I also build connected devices and web apps.</p>
-      <div class="hero__actions">
-        <a class="btn" href="#contact">Get in touch</a>
-        <a class="btn btn--ghost" href="{{ site.resume | relative_url }}">Download resume (PDF)</a>
-      </div>
-      <ul class="hero__facts">
-        <li>Bilingual in Arabic and English</li>
-        <li>8+ years leading and training teams</li>
-        <li>Google IT Support Certificate in progress</li>
-      </ul>
-    </div>
+  <h1 class="hero__name"><span class="hero__first">Ahmed</span> <span class="hero__last">Abdelaal</span></h1>
+  <p class="hero__arabic" lang="ar" dir="rtl">أحمد عبد العال</p>
 
-    <figure class="schematic" aria-hidden="true">
-      <svg viewBox="0 0 520 470" role="presentation">
-        <defs>
-          <clipPath id="photo-clip"><circle cx="260" cy="150" r="104"/></clipPath>
-        </defs>
-        <g class="schematic__traces">
-          <path class="trace" style="--d:0s" d="M260 262 V290 L232 318 H122 L94 346 V378"/>
-          <path class="trace" style="--d:.15s" d="M260 262 V378"/>
-          <path class="trace" style="--d:.3s" d="M260 262 V290 L288 318 H398 L426 346 V378"/>
-          <path class="trace trace--thin" style="--d:.45s" d="M164 150 H70 L40 180 V250"/>
-          <path class="trace trace--thin" style="--d:.55s" d="M356 150 H450 L480 120 V60"/>
+  <figure class="snapshot">
+    <span class="tape tape--left" aria-hidden="true"></span>
+    <span class="tape tape--right" aria-hidden="true"></span>
+    {% if site.photo %}
+      <img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720">
+    {% else %}
+      <svg class="snapshot__sketch" viewBox="0 0 300 360" role="img" aria-label="Placeholder sketch where a portrait photo will go">
+        <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle class="sk" cx="150" cy="132" r="56"/>
+          <path class="sk" d="M58 330 C66 250 104 214 150 212 C198 214 236 250 244 330"/>
+          <path class="sk sk--hatch" d="M70 330 L120 240 M95 330 L145 228 M120 330 L170 226 M145 330 L195 232 M170 330 L218 250 M195 330 L234 276"/>
         </g>
-        <circle class="via" cx="260" cy="290" r="7"/>
-        <circle class="via" cx="40" cy="250" r="6"/>
-        <circle class="via" cx="480" cy="60" r="6"/>
-
-        <circle class="photo-ring" cx="260" cy="150" r="112"/>
-        {% if site.photo %}
-          <image href="{{ site.photo | relative_url }}" x="156" y="46" width="208" height="208" clip-path="url(#photo-clip)" preserveAspectRatio="xMidYMid slice"/>
-        {% else %}
-          <circle class="photo-placeholder" cx="260" cy="150" r="104"/>
-          <text class="photo-initials" x="260" y="168" text-anchor="middle">AA</text>
-          <text class="photo-note" x="260" y="204" text-anchor="middle">Photo coming soon</text>
-        {% endif %}
-
-        {% for s in site.data.services %}
-          {% assign x = forloop.index0 | times: 166 | plus: 94 %}
-          <g class="pad pad--{{ s.node }}" style="--d:{{ forloop.index0 | times: 0.15 | plus: 0.9 }}s">
-            <rect x="{{ x | minus: 70 }}" y="378" width="140" height="52" rx="10"/>
-            <circle class="led" cx="{{ x }}" cy="378" r="6"/>
-            <text x="{{ x }}" y="411" text-anchor="middle">{% case s.node %}{% when 'support' %}Support{% when 'iot' %}Networks + IoT{% else %}Web{% endcase %}</text>
-          </g>
-        {% endfor %}
       </svg>
-    </figure>
+      <figcaption class="hand snapshot__caption">photo coming soon</figcaption>
+    {% endif %}
+  </figure>
+
+  <div class="hero__intro">
+    <p class="hero__role">Technical support, hardware and networks, IoT and web development.</p>
+    <p class="hero__lede">I find the root cause fast, fix it, and explain it in plain language. When I'm not fixing things, I'm building them: connected devices with Arduino and Raspberry Pi, and web apps with Rails and React.</p>
+    <p class="hero__links">
+      <a href="#contact">Get in touch</a>
+      <a href="{{ site.resume | relative_url }}">Download my resume (PDF)</a>
+    </p>
+  </div>
+
+  <aside class="hero__note hand" aria-hidden="true">
+    <svg class="scribble" viewBox="0 0 120 80"><path filter="url(#ink)" d="M8 66 C 30 70, 70 60, 96 18" fill="none" marker-end="url(#arrow-pencil)"/></svg>
+    <span>that's me, in<br>Jacksonville, FL</span>
+  </aside>
+
+  <ul class="hero__facts">
+    <li>Bilingual, Arabic and English</li>
+    <li>Eight years leading and training teams</li>
+    <li>Google IT Support Certificate, in progress</li>
+  </ul>
+</section>
+
+<section class="practice" aria-labelledby="practice-title">
+  <h2 id="practice-title" class="rail-label">What I do</h2>
+  <ul class="practice__list">
+    {% for s in site.data.services %}
+      <li class="practice__item practice__item--{{ forloop.index }}">
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="experience" id="experience" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="section-title">Experience</h2>
+  <ol class="jobs">
+    {% for job in site.data.experience.technical %}
+      <li class="job">
+        <p class="job__dates">{{ job.dates }}<br><span>{{ job.place }}</span></p>
+        <div class="job__body">
+          <h3>{{ job.role }}</h3>
+          <p class="job__org">{{ job.org }}</p>
+          <ul>{% for p in job.points %}<li>{{ p }}</li>{% endfor %}</ul>
+        </div>
+        {% if forloop.first %}
+          <p class="job__note hand" aria-hidden="true">same company where I started fixing computers in 2007</p>
+        {% elsif job.org == 'APTED' %}
+          <p class="job__note hand" aria-hidden="true">I built the search</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+
+  <div class="leadership">
+    <h3 class="rail-label">Leading teams</h3>
+    {% for job in site.data.experience.leadership %}
+      <div class="leadership__item">
+        <p class="leadership__head"><strong>{{ job.role }}</strong>, {{ job.org }}, {{ job.place }} <span class="job__dates-inline">{{ job.dates }}</span></p>
+        <p>{{ job.text }}</p>
+      </div>
+    {% endfor %}
   </div>
 </section>
 
-<section class="section services" aria-labelledby="services-title">
-  <div class="wrap">
-    <h2 id="services-title" class="visually-hidden">What I do</h2>
-    <ul class="services__list">
-      {% for s in site.data.services %}
-        <li class="service service--{{ s.node }}">
-          <h3>{{ s.title }}</h3>
-          <p>{{ s.text }}</p>
+<blockquote class="pullquote">
+  <p>Find the real cause of the problem, then explain the fix so it makes sense.</p>
+</blockquote>
+
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title" class="section-title">Projects</h2>
+
+  {% assign hero_project = site.data.projects | where: "featured", true | first %}
+  <article class="spread">
+    <div class="spread__drawing">
+      <svg viewBox="0 0 660 330" role="img" aria-labelledby="ha-title ha-desc">
+        <title id="ha-title">Sketch of the home automation system</title>
+        <desc id="ha-desc">A temperature sensor feeds an Arduino, which switches the heater and lights. The Arduino talks to a Raspberry Pi running a Rails API, which serves a web dashboard.</desc>
+        <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- sensor -->
+          <rect class="sk" x="34" y="62" width="26" height="78" rx="13"/>
+          <circle class="sk" cx="47" cy="152" r="20"/>
+          <path class="sk" d="M47 80 V146"/>
+          <!-- arduino -->
+          <rect class="sk" x="150" y="70" width="140" height="90" rx="6"/>
+          <path class="sk" d="M164 82 H276" stroke-dasharray="4 6"/>
+          <rect class="sk" x="196" y="104" width="44" height="32"/>
+          <!-- pi -->
+          <rect class="sk" x="360" y="70" width="140" height="90" rx="6"/>
+          <rect class="sk" x="380" y="94" width="38" height="38"/>
+          <circle class="sk" cx="474" cy="96" r="7"/><circle class="sk" cx="474" cy="124" r="7"/>
+          <!-- laptop -->
+          <rect class="sk" x="560" y="62" width="88" height="62" rx="4"/>
+          <path class="sk" d="M548 136 H660 L650 124 H558 Z"/>
+          <path class="sk" d="M574 110 V98 M590 110 V86 M606 110 V92 M622 110 V80"/>
+          <!-- wires -->
+          <path class="sk" d="M70 112 H140" marker-end="url(#arrow-ink)"/>
+          <path class="sk" d="M300 115 H350" marker-end="url(#arrow-ink)" marker-start="url(#arrow-ink)"/>
+          <path class="sk" d="M510 105 H548" marker-end="url(#arrow-ink)"/>
+          <!-- outputs -->
+          <path class="pk" d="M220 168 C 218 200, 205 222, 180 238" marker-end="url(#arrow-pencil)"/>
+          <path class="pk" d="M150 250 C 150 236, 172 236, 172 250 C 172 260, 166 262, 166 270 H156 C156 262, 150 260, 150 250 Z"/>
+          <path class="pk" d="M156 276 H166"/>
+          <path class="pk" d="M232 238 q8 -10 0 -20 q-8 -10 0 -20 M248 238 q8 -10 0 -20 q-8 -10 0 -20 M264 238 q8 -10 0 -20 q-8 -10 0 -20"/>
+          <path class="pk" d="M226 246 H272"/>
+        </g>
+        <g class="labels">
+          <text x="47" y="200" text-anchor="middle">temp sensor</text>
+          <text x="220" y="60" text-anchor="middle">Arduino</text>
+          <text x="430" y="60" text-anchor="middle">Raspberry Pi + Rails API</text>
+          <text x="604" y="162" text-anchor="middle">web dashboard</text>
+          <text class="labels__pencil" x="212" y="300" text-anchor="middle">lights + heating</text>
+        </g>
+      </svg>
+    </div>
+    <div class="spread__text">
+      <p class="spread__year">{{ hero_project.year }}</p>
+      <h3>Home automation system</h3>
+      <p>I wanted to control the heating and lights at home from a browser, so I built the whole thing myself, from the wiring up.</p>
+      <p>An Arduino reads a temperature sensor and switches the devices. A Raspberry Pi running a small Rails API talks to the Arduino and serves a web dashboard, so the whole system can be watched and controlled from any phone or laptop on the network.</p>
+      <p class="spread__stack">{{ hero_project.stack | join: ", " }}</p>
+    </div>
+  </article>
+
+  <div class="also">
+    <h3 class="rail-label">Also</h3>
+    <ul class="also__list">
+      {% for p in site.data.projects %}{% unless p.featured %}
+        <li>
+          <p class="also__year">{{ p.year }}</p>
+          <div>
+            <h4>{{ p.title }}</h4>
+            <p>{{ p.text }}</p>
+            <p class="spread__stack">{{ p.stack | join: ", " }}</p>
+          </div>
         </li>
-      {% endfor %}
+      {% endunless %}{% endfor %}
     </ul>
   </div>
 </section>
 
-<section class="section" id="experience" aria-labelledby="experience-title">
-  <div class="wrap">
-    <h2 id="experience-title" class="section__title">Experience</h2>
-    <ol class="timeline">
-      {% for job in site.data.experience.technical %}
-        <li class="timeline__item">
-          <div class="timeline__meta">
-            <p class="timeline__dates">{{ job.dates }}</p>
-            <p class="timeline__place">{{ job.place }}</p>
-          </div>
-          <div class="timeline__body">
-            <h3>{{ job.role }} <span class="timeline__org">at {{ job.org }}</span></h3>
-            <ul>
-              {% for p in job.points %}<li>{{ p }}</li>{% endfor %}
-            </ul>
-          </div>
-        </li>
-      {% endfor %}
+<section class="toolkit" id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title" class="section-title">Toolkit</h2>
+  <dl class="toolkit__list">
+    {% for g in site.data.skills %}
+      <div><dt>{{ g.group }}</dt><dd>{{ g.items | join: ", " }}</dd></div>
+    {% endfor %}
+    <div><dt>Languages</dt><dd>English, and Arabic (Egyptian), fluent spoken and written</dd></div>
+  </dl>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <h2 id="about-title" class="section-title">About</h2>
+  <div class="about__story">
+    <p class="about__first">I grew up in Egypt and moved to the US with my family in 2007. My first job in tech was fixing computers and setting up home networks at Staples in Columbus, Ohio.<sup><a href="#fn1" id="ref1" aria-describedby="fn-title">1</a></sup> That's where I learned the part of the work I still enjoy most: finding the real cause of a problem and explaining the fix so it makes sense.</p>
+    <p>Along the way I taught myself to code, went through Dev Bootcamp in San Francisco,<sup><a href="#fn2" id="ref2" aria-describedby="fn-title">2</a></sup> and spent two years helping build a React and Rails app that connects people with eating disorders to mental health professionals.</p>
+    <p>Today I'm back at Staples, this time in Jacksonville, supervising the technology team. At home I build things with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
+  </div>
+  <aside class="about__notes">
+    <h3 id="fn-title" class="visually-hidden">Notes</h3>
+    <ol class="footnotes">
+      <li id="fn1">Same company, sixteen years apart: technician in Columbus from 2007, supervisor in Jacksonville since 2023. <a href="#ref1" aria-label="Back to text">↩</a></li>
+      <li id="fn2">A 19-week, 1,000-plus-hour full-stack program, October 2014 to January 2015. <a href="#ref2" aria-label="Back to text">↩</a></li>
     </ol>
-
-    <h3 class="subhead">Leadership</h3>
-    <div class="leadership">
-      {% for job in site.data.experience.leadership %}
-        <div class="leadership__item">
-          <h4>{{ job.role }} <span class="timeline__org">at {{ job.org }}</span></h4>
-          <p class="timeline__dates">{{ job.dates }}, {{ job.place }}</p>
-          <p>{{ job.text }}</p>
-        </div>
+    <h3 class="rail-label">Certifications and education</h3>
+    <ul class="edu">
+      {% for e in site.data.education %}
+        <li><strong>{{ e.title }}</strong><br>{{ e.org }}<br>{{ e.dates }}</li>
       {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section section--tinted" id="projects" aria-labelledby="projects-title">
-  <div class="wrap">
-    <h2 id="projects-title" class="section__title">Projects</h2>
-    <div class="projects">
-      {% for p in site.data.projects %}
-        <article class="project{% if p.featured %} project--featured{% endif %}">
-          <div class="project__head">
-            <h3>{{ p.title }}</h3>
-            <p class="project__year">{{ p.year }}</p>
-          </div>
-          <p>{{ p.text }}</p>
-          {% if p.steps %}
-            <ol class="flow" aria-label="How it fits together">
-              {% for step in p.steps %}<li>{{ step }}</li>{% endfor %}
-            </ol>
-          {% endif %}
-          <ul class="tags" aria-label="Built with">
-            {% for t in p.stack %}<li>{{ t }}</li>{% endfor %}
-          </ul>
-        </article>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section" id="skills" aria-labelledby="skills-title">
-  <div class="wrap">
-    <h2 id="skills-title" class="section__title">Skills</h2>
-    <div class="skills">
-      {% for g in site.data.skills %}
-        <div class="skills__group">
-          <h3>{{ g.group }}</h3>
-          <ul class="tags">
-            {% for s in g.items %}<li>{{ s }}</li>{% endfor %}
-          </ul>
-        </div>
-      {% endfor %}
-      <div class="skills__group">
-        <h3>Languages</h3>
-        <ul class="tags">
-          <li>English</li>
-          <li>Arabic (Egyptian), fluent spoken and written</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section--tinted" id="about" aria-labelledby="about-title">
-  <div class="wrap about">
-    <div class="about__story">
-      <h2 id="about-title" class="section__title">About</h2>
-      <p>I grew up in Egypt and moved to the US with my family in 2007. My first job in tech was fixing computers and setting up home networks at Staples in Columbus, Ohio. That's where I learned the part of the work I still enjoy most: finding the real cause of a problem and explaining the fix so it makes sense.</p>
-      <p>Along the way I taught myself to code, went through Dev Bootcamp in San Francisco, and spent two years helping build a React and Rails app that connects people with eating disorders to mental health professionals.</p>
-      <p>Today I'm back at Staples in Jacksonville, supervising the technology team, and at home I build things with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
-    </div>
-    <aside class="about__edu" aria-labelledby="edu-title">
-      <h3 id="edu-title">Certifications and education</h3>
-      <ul>
-        {% for e in site.data.education %}
-          <li>
-            <strong>{{ e.title }}</strong>
-            <span>{{ e.org }}</span>
-            <span class="timeline__dates">{{ e.dates }}</span>
-          </li>
-        {% endfor %}
-      </ul>
-    </aside>
-  </div>
+    </ul>
+  </aside>
 </section>
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
-  <div class="wrap contact__inner">
-    <h2 id="contact-title" class="contact__title">Let's talk.</h2>
-    <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email is the fastest way to reach me.</p>
-    <p><a class="contact__email" href="mailto:{{ site.email }}">{{ site.email }}</a></p>
-    <ul class="contact__links">
-      <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
-      <li><a href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} class="is-placeholder" title="LinkedIn link coming soon"{% endif %}>LinkedIn</a></li>
-      <li><a href="{{ site.resume | relative_url }}">Resume (PDF)</a></li>
-    </ul>
-  </div>
+  <h2 id="contact-title" class="contact__title">Say hello.</h2>
+  <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email works best.</p>
+  <p class="contact__email-wrap">
+    <a class="contact__email" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    <svg class="squiggle" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#ink)" d="M4 11 C 60 3, 110 16, 170 9 S 290 4, 396 10" fill="none"/></svg>
+  </p>
+  <p class="contact__links">
+    <a href="https://github.com/{{ site.github_username }}">GitHub</a>
+    <a href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} class="is-placeholder" title="LinkedIn link coming soon"{% endif %}>LinkedIn</a>
+    <a href="{{ site.resume | relative_url }}">Resume (PDF)</a>
+  </p>
 </section>
