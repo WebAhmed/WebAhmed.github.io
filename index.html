@@ -66,9 +66,7 @@ layout: default
           <p class="job__org">{{ job.org }}</p>
           <ul>{% for p in job.points %}<li>{{ p }}</li>{% endfor %}</ul>
         </div>
-        {% if forloop.first %}
-          <p class="job__note hand" aria-hidden="true">same company where I started fixing computers in 2007</p>
-        {% elsif job.org == 'APTED' %}
+        {% if job.org == 'APTED' %}
           <p class="job__note hand" aria-hidden="true">I built the search</p>
         {% endif %}
       </li>
@@ -175,16 +173,17 @@ layout: default
 <section class="about" id="about" aria-labelledby="about-title">
   <h2 id="about-title" class="section-title">About</h2>
   <div class="about__story">
-    <p class="about__first">I grew up in Egypt and moved to the US with my family in 2007. My first job in tech was fixing computers and setting up home networks at Staples in Columbus, Ohio.<sup><a href="#fn1" id="ref1" aria-describedby="fn-title">1</a></sup> That's where I learned the part of the work I still enjoy most: finding the real cause of a problem and explaining the fix so it makes sense.</p>
-    <p>Along the way I taught myself to code, went through Dev Bootcamp in San Francisco,<sup><a href="#fn2" id="ref2" aria-describedby="fn-title">2</a></sup> and spent two years helping build a React and Rails app that connects people with eating disorders to mental health professionals.</p>
-    <p>Today I'm back at Staples, this time in Jacksonville, supervising the technology team. At home I build things with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
+    <p>The spark goes back to Egypt, long before I knew anything about electronics. A few years after my family moved to the US in 2007, a RadioShack book on circuits<sup><a href="#fn1" id="ref1" aria-describedby="fn-title">1</a></sup> turned it into a real passion.</p>
+    <p>Since then I've mostly taught myself: a soldering station, old devices to take apart, and YouTube for whatever I didn't know yet. My mom made a lot of it possible. She trusted me with tools, took me to the library and kept me in books.</p>
+    <p>I learned to code the same way, then went through Dev Bootcamp<sup><a href="#fn2" id="ref2" aria-describedby="fn-title">2</a></sup> and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
   </div>
   <aside class="about__notes">
     <h3 id="fn-title" class="visually-hidden">Notes</h3>
     <ol class="footnotes">
-      <li id="fn1">Same company, sixteen years apart: technician in Columbus from 2007, supervisor in Jacksonville since 2023. <a href="#ref1" aria-label="Back to text">↩</a></li>
-      <li id="fn2">A 19-week, 1,000-plus-hour full-stack program, October 2014 to January 2015. <a href="#ref2" aria-label="Back to text">↩</a></li>
+      <li id="fn1">Around 2010 or 2011. <a href="#ref1" aria-label="Back to text">↩</a></li>
+      <li id="fn2">San Francisco, October 2014 to January 2015: 19 weeks and over 1,000 hours of full-stack web development. <a href="#ref2" aria-label="Back to text">↩</a></li>
     </ol>
+    <p class="hand about__margin" aria-hidden="true">self-taught, mostly</p>
     <h3 class="rail-label">Certifications and education</h3>
     <ul class="edu">
       {% for e in site.data.education %}

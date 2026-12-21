@@ -224,6 +224,7 @@ img { max-width: 100%; display: block; }
 .footnotes li::marker { color: var(--pencil); font-weight: 600; }
 .footnotes a { text-decoration: none; color: var(--pencil); }
 sup a { color: var(--pencil); text-decoration: none; font-family: var(--sans); font-weight: 600; padding: 0 .1em; }
+.about__margin { transform: rotate(-4deg); margin: 0 0 2.5rem; }
 .about__notes .rail-label { margin-bottom: .8rem; }
 .edu { list-style: none; display: grid; gap: .9rem; }
 .edu strong { color: var(--ink); font-weight: 500; }
