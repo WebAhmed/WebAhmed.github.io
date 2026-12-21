@@ -162,7 +162,13 @@ layout: default
   <span class="part__pad" aria-hidden="true"></span>
   <span class="hazard" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">J3</span>
-  <h2 id="contact-title" class="part__title" data-decode>Say hello</h2>
+  <div class="part__head">
+    <h2 id="contact-title" class="part__title" data-decode>Say hello</h2>
+    <div class="gadget gadget--scope">
+      <span class="ref ref--small" aria-hidden="true">OSC1</span>
+      {% include scope.svg %}
+    </div>
+  </div>
   <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email works best.</p>
   <div class="tx">
     <a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a>

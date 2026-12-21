@@ -274,6 +274,11 @@
   var hero = document.querySelector('[data-part="U1"]');     // FAN1 lives here
   var meterPart = document.querySelector('[data-part="U3"]'); // M1 lives here
   var barPart = document.querySelector('[data-part="U5"]');   // D9 lives here
+  var scopePart = document.querySelector('[data-part="J3"]'); // OSC1 lives here
+  var trace = document.querySelector("[data-scope]");
+  var traceGlow = document.querySelector("[data-scope-glow]");
+  var scopeLamp = document.querySelector("[data-scope-lamp]");
+  var phase = 0;
   var bars = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
   var loadTubes = document.querySelectorAll("[data-load] .nixie");
   var lastLoad = 0;
@@ -347,6 +352,27 @@
       });
     }
 
+    // Oscilloscope: the outgoing signal, taller and busier while you scroll.
+    if (trace) {
+      var sOn = scopePart && scopePart.classList.contains("is-on");
+      if (scopeLamp) scopeLamp.classList.toggle("on", !!sOn);
+      if (sOn) {
+        var amp = 7 + Math.min(36, speed / 90 + boost / 120);
+        var freq = 2 + Math.min(4, speed / 1200);
+        if (!reduce) phase += dt * (5 + speed / 300);
+        var d = "";
+        for (var k = 0; k <= 60; k++) {
+          var x = 20 + k * 2.5, u = k / 60;
+          var y = 68 - amp * Math.sin(u * freq * Math.PI * 2 - phase) * (0.8 + 0.2 * Math.sin(u * 9 + phase * 0.7))
+                  + (reduce ? 0 : (Math.random() - 0.5) * (1 + speed / 900));
+          y = Math.max(20, Math.min(116, y));
+          d += (k ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        }
+        trace.setAttribute("d", d);
+        traceGlow.setAttribute("d", d);
+      }
+    }
+
     // Activity LEDs flicker with traffic.
     leds.forEach(function (l) { l.classList.toggle("on", powered && Math.random() < Math.min(0.85, 0.04 + speed / 1500 + boost / 4000)); });
 
@@ -356,6 +382,7 @@
   if (hero) hero.addEventListener("poweron", wake);
   if (meterPart) meterPart.addEventListener("poweron", wake);
   if (barPart) barPart.addEventListener("poweron", wake);
+  if (scopePart) scopePart.addEventListener("poweron", wake);
 
   // The Experience trace fills as you read down it, and never drains.
   var jobs = document.querySelector(".jobs");
