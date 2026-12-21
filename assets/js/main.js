@@ -40,6 +40,69 @@
     return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
   }
 
+
+  // ---------- Copper etched across the whole board ----------
+  // A seeded router: short traces wander in 45 degree steps on an 8px grid,
+  // keep clear of each other and of everything on the page, and end in vias
+  // or pads. Same seed, same board, every time.
+  function etch(w, h, keep, lines) {
+    var C = 8, gw = Math.ceil(w / C), gh = Math.ceil(h / C);
+    var occ = new Uint8Array(gw * gh);
+    function block(x0, y0, x1, y1) {
+      var a = Math.max(0, Math.floor(x0 / C)), b = Math.min(gw - 1, Math.ceil(x1 / C));
+      var c = Math.max(0, Math.floor(y0 / C)), d = Math.min(gh - 1, Math.ceil(y1 / C));
+      for (var y = c; y <= d; y++) for (var x = a; x <= b; x++) occ[y * gw + x] = 1;
+    }
+    keep.forEach(function (r) { block(r.x - 10, r.y - 10, r.x + r.w + 10, r.y + r.h + 10); });
+    lines.forEach(function (path) {
+      var L = path.getTotalLength();
+      for (var t = 0; t <= L; t += 6) { var pt = path.getPointAtLength(t); block(pt.x - 10, pt.y - 10, pt.x + 10, pt.y + 10); }
+    });
+    var seed = 20261221;
+    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
+    function free(x, y) { return x > 0 && y > 0 && x < gw - 1 && y < gh - 1 && !occ[y * gw + x]; }
+    var d = "", vias = "", pads = "";
+    var walkers = Math.round(w * h / 700);
+    for (var n = 0; n < walkers; n++) {
+      var sx = 1 + Math.floor(rnd() * (gw - 2)), sy = 1 + Math.floor(rnd() * (gh - 2));
+      if (!free(sx, sy)) continue;
+      var dir = [0, 2, 4, 6, 1, 7][Math.floor(rnd() * 6)];
+      var plan = [], len = 8 + Math.floor(rnd() * 46);
+      for (var k = 0; k < len; k++) {
+        if (rnd() < 0.12) dir = (dir + (rnd() < 0.5 ? 1 : 7)) % 8;
+        plan.push(dir);
+      }
+      var lanes = rnd() < 0.3 ? 2 + Math.floor(rnd() * 3) : 1;   // sometimes a small bus of parallel traces
+      for (var l = 0; l < lanes; l++) {
+        var perp = (plan[0] + 2) % 8;
+        var x = sx + DX[perp] * 2 * l, y = sy + DY[perp] * 2 * l;
+        if (!free(x, y)) break;
+        var cells = [[x, y]], pts = [[x, y]], last = -1;
+        for (var k2 = 0; k2 < plan.length; k2++) {
+          var nx = x + DX[plan[k2]], ny = y + DY[plan[k2]];
+          if (!free(nx, ny) || !free(nx + DX[plan[k2]], ny + DY[plan[k2]])) break;
+          if (plan[k2] !== last && cells.length > 1) pts.push([x, y]);
+          x = nx; y = ny; last = plan[k2]; cells.push([x, y]);
+        }
+        if (cells.length < 4) continue;
+        pts.push([x, y]);
+        cells.forEach(function (c) { block(c[0] * C - 6, c[1] * C - 6, c[0] * C + 6, c[1] * C + 6); });
+        d += "M" + pts.map(function (q) { return q[0] * C + "," + q[1] * C; }).join(" L");
+        [pts[0], pts[pts.length - 1]].forEach(function (q, i) {
+          var px = q[0] * C, py = q[1] * C;
+          if (i === 1 && rnd() < 0.35) pads += "M" + (px - 4) + "," + (py - 3) + "h8v6h-8z";
+          else vias += "M" + (px - 3.5) + "," + py + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0";
+        });
+      }
+    }
+    var g = el("g", { class: "etch" });
+    g.appendChild(el("path", { d: d, class: "etch__cu" }));
+    g.appendChild(el("path", { d: pads, class: "etch__pad" }));
+    g.appendChild(el("path", { d: vias, class: "etch__via" }));
+    return g;
+  }
+
   function route() {
     var w = board.offsetWidth, h = board.offsetHeight;
     svg.setAttribute("width", w);
@@ -124,6 +187,17 @@
       var lpk = packet(ld, "pk--sig", 0.8, on);
       links.push({ to: boxes[i + 1], lit: ll, pads: [pa, pb], pk: lpk });
     }
+
+    // Etch the rest of the board around everything that is already placed.
+    var keep = [];   // the copper runs behind the sections too; their mask is translucent
+    ["[data-part=hero] .hero__text", ".site-header", ".site-footer", ".rework", ".pins", ".rtc"].forEach(function (sel) {
+      var n = board.querySelector(sel); if (n) keep.push(offsetIn(n));
+    });
+    keep.push({ x: b.x - 8, y: 0, w: b.w + 16, h: h });           // the bus lane
+    keep.push({ x: 0, y: 0, w: 30, h: h }, { x: w - 30, y: 0, w: 30, h: h }); // edge vias
+    keep.push({ x: 0, y: 0, w: w, h: 22 }, { x: 0, y: h - 22, w: w, h: 22 });
+    var routed = Array.prototype.slice.call(cu.querySelectorAll("path"));
+    cu.insertBefore(etch(w, h, keep, routed), cu.firstChild);
 
     var td = "M" + trunk.x + "," + trunk.top + " L" + trunk.x + "," + trunk.bottom;
     trunk.len = trunk.bottom - trunk.top;
