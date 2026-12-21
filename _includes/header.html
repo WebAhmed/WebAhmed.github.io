@@ -1,14 +1,13 @@
 <header class="site-header">
-  <div class="site-header__inner">
-    <a class="brand" href="{{ '/' | relative_url }}">Ahmed Abdelaal</a>
-    <p class="clock" aria-live="off"><span data-clock>Jacksonville, FL</span></p>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main">
-      <a href="{{ '/#experience' | relative_url }}">Experience</a>
-      <a href="{{ '/#projects' | relative_url }}">Projects</a>
-      <a href="{{ '/#about' | relative_url }}">About</a>
-      <a href="{{ '/#contact' | relative_url }}">Contact</a>
-      <a class="site-nav__resume" href="{{ site.resume | relative_url }}">Resume</a>
-    </nav>
-  </div>
+  <div class="usb" aria-hidden="true"><span class="ref">J1</span><span class="usb__shell"></span><span class="usb__label">5V in</span></div>
+  <a class="brand" href="{{ '/' | relative_url }}">Ahmed Abdelaal</a>
+  <nav class="pins" aria-label="Main">
+    <span class="ref" aria-hidden="true">J2</span>
+    <a href="{{ '/#experience' | relative_url }}" data-route="U2"><span class="pin" aria-hidden="true"></span>Experience</a>
+    <a href="{{ '/#projects' | relative_url }}" data-route="U3"><span class="pin" aria-hidden="true"></span>Projects</a>
+    <a href="{{ '/#about' | relative_url }}" data-route="U5"><span class="pin" aria-hidden="true"></span>About</a>
+    <a href="{{ '/#contact' | relative_url }}" data-route="J3"><span class="pin" aria-hidden="true"></span>Contact</a>
+    <a href="{{ site.resume | relative_url }}"><span class="pin" aria-hidden="true"></span>Resume</a>
+  </nav>
+  <p class="rtc"><span class="ref" aria-hidden="true">U9</span> <span data-clock>Jacksonville, FL</span></p>
 </header>

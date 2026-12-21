@@ -1,145 +1,30 @@
 ---
 layout: default
 ---
-<section class="hero">
-  <h1 class="hero__name"><span class="hero__first">Ahmed</span> <span class="hero__last">Abdelaal</span></h1>
-  <p class="hero__arabic" lang="ar" dir="rtl">أحمد عبد العال</p>
 
-  <div class="hero__intro">
-    <p class="hero__role">Technical support, hardware and networks, IoT and web development.</p>
-    <p class="hero__lede">I find the root cause fast, fix it, and explain it in plain language. When I'm not fixing things, I'm building them: connected devices with Arduino and Raspberry Pi, and web apps with Rails and React.</p>
-    <p class="hero__links">
-      <a href="#contact">Get in touch</a>
-      <a href="{{ site.resume | relative_url }}">Download my resume (PDF)</a>
-    </p>
-    <ul class="hero__facts">
-      <li>Bilingual, Arabic and English</li>
-      <li>Eight years leading and training teams</li>
-      <li>Google IT Support Certificate, in progress</li>
-    </ul>
-  </div>
-
-  <figure class="bench" data-board>
-    <svg class="board" viewBox="0 0 720 480" role="group" aria-label="An interactive circuit board. The power switch turns it on, and each of the three LEDs stands for one thing I do.">
-      <defs>
-        <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
-        <pattern id="mask-grain" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--mask)"/><circle cx="1.5" cy="1.5" r=".6" fill="rgba(255,255,255,.035)"/><circle cx="4.5" cy="4.2" r=".5" fill="rgba(0,0,0,.12)"/></pattern>
-      </defs>
-
-      <!-- board -->
-      <path class="pcb" d="M28 10 H664 L710 56 V452 Q710 470 692 470 H28 Q10 470 10 452 V28 Q10 10 28 10 Z"/>
-      <g class="holes">
-        <circle cx="42" cy="42" r="10"/><circle cx="676" cy="452" r="9"/><circle cx="42" cy="452" r="9"/>
-      </g>
-
-      <!-- copper -->
-      <g class="cu">
-        <path d="M56 235 H160 V200 H250"/>
-        <path d="M110 235 V172"/>
-        <path d="M110 235 V304"/>
-        <path d="M160 235 V270 H250"/>
-        <path d="M400 190 H420 V140 L440 120 H462"/>
-        <path d="M400 235 H462"/>
-        <path d="M400 280 H420 V330 L440 350 H462"/>
-        <path d="M538 120 H588"/><path d="M538 235 H588"/><path d="M538 350 H588"/>
-        <path d="M632 120 H684 V428 H80 V272 H56"/>
-        <path d="M632 235 H684"/><path d="M632 350 H684"/>
-      </g>
-      <g class="cu cu--flow" aria-hidden="true">
-        <path d="M56 235 H160 V200 H250"/>
-        <path d="M160 235 V270 H250"/>
-        <path d="M400 190 H420 V140 L440 120 H462"/>
-        <path d="M400 235 H462"/>
-        <path d="M400 280 H420 V330 L440 350 H462"/>
-        <path d="M538 120 H588"/><path d="M538 235 H588"/><path d="M538 350 H588"/>
-        <path d="M632 120 H684 V428 H80 V272 H56"/>
-      </g>
-      <g class="vias"><circle cx="160" cy="235" r="6"/><circle cx="110" cy="235" r="6"/><circle cx="684" cy="235" r="6"/><circle cx="684" cy="350" r="6"/></g>
-
-      <!-- J1 power in -->
-      <rect class="metal" x="6" y="208" width="50" height="58" rx="6"/>
-      <rect class="metal-slot" x="16" y="226" width="30" height="22" rx="8"/>
-      <text class="silk" x="64" y="200">J1 5V</text>
-
-      <!-- C1 -->
-      <circle class="cap" cx="110" cy="150" r="22"/>
-      <path class="cap-stripe" d="M96 133 A22 22 0 0 0 96 167"/>
-      <text class="silk" x="140" y="126">C1</text>
-
-      <!-- SW1 -->
-      <g class="switch" data-power tabindex="0" role="button" aria-pressed="false" aria-label="Power switch">
-        <rect class="switch__body" x="82" y="304" width="56" height="56" rx="5"/>
-        <circle class="switch__leg" cx="88" cy="310" r="3"/><circle class="switch__leg" cx="132" cy="310" r="3"/><circle class="switch__leg" cx="88" cy="354" r="3"/><circle class="switch__leg" cx="132" cy="354" r="3"/>
-        <circle class="switch__cap" cx="110" cy="332" r="17"/>
-      </g>
-      <text class="silk" x="82" y="384">SW1 power</text>
-
-      <!-- U1 -->
-      <g class="pins">
-        {% for i in (0..6) %}<rect x="238" y="{{ i | times: 18 | plus: 178 }}" width="14" height="7" rx="1"/><rect x="398" y="{{ i | times: 18 | plus: 178 }}" width="14" height="7" rx="1"/>{% endfor %}
-      </g>
-      <rect class="chip" x="250" y="168" width="150" height="134" rx="4"/>
-      <circle class="chip-dot" cx="266" cy="184" r="4"/>
-      <text class="chip-text" x="325" y="232" text-anchor="middle">ESP32</text>
-      <text class="chip-text chip-text--small" x="325" y="254" text-anchor="middle">AA-2026</text>
-      <text class="silk" x="250" y="156">U1</text>
-
-      <!-- resistors -->
-      {% assign bands = "#7a4b2a,#1d1d1d,#c0392b|#c0392b,#1d1d1d,#e67e22|#e8c547,#6b3fa0,#c0392b" | split: "|" %}
-      {% assign ys = "120,235,350" | split: "," %}
-      {% for y in ys %}
-        {% assign yy = y | plus: 0 %}
-        {% assign b = bands[forloop.index0] | split: "," %}
-        <g class="resistor">
-          <path class="lead" d="M462 {{ yy }} H474 M526 {{ yy }} H538"/>
-          <rect class="resistor__body" x="472" y="{{ yy | minus: 11 }}" width="56" height="22" rx="10"/>
-          <rect x="484" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[0] }}"/>
-          <rect x="494" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[1] }}"/>
-          <rect x="504" y="{{ yy | minus: 11 }}" width="5" height="22" fill="{{ b[2] }}"/>
-          <rect x="516" y="{{ yy | minus: 11 }}" width="4" height="22" fill="#b8963e"/>
-        </g>
-        <text class="silk" x="478" y="{{ yy | minus: 20 }}">R{{ forloop.index }}</text>
-      {% endfor %}
-
-      <!-- LEDs -->
-      {% for s in site.data.services %}
-        {% assign yy = ys[forloop.index0] | plus: 0 %}
-        <g class="led led--{{ s.node }}" data-led="{{ forloop.index0 }}" tabindex="0" role="button" aria-pressed="false" aria-label="LED {{ forloop.index }}: {{ s.title }}">
-          <circle class="led__hit" cx="610" cy="{{ yy }}" r="46"/>
-          <circle class="led__glow" cx="610" cy="{{ yy }}" r="34" filter="url(#glow)"/>
-          <path class="led__ring" d="M626 {{ yy | minus: 15 }} A22 22 0 1 0 626 {{ yy | plus: 15 }} Z"/>
-          <circle class="led__lens" cx="610" cy="{{ yy }}" r="15"/>
-          <circle class="led__shine" cx="604" cy="{{ yy | minus: 6 }}" r="4"/>
-        </g>
-        <text class="silk silk--label" x="610" y="{{ yy | plus: 44 }}" text-anchor="middle">D{{ forloop.index }} {% case s.node %}{% when 'support' %}Support{% when 'iot' %}Networks + IoT{% else %}Web{% endcase %}</text>
-      {% endfor %}
-
-      <text class="silk silk--title" x="236" y="384">Ahmed Abdelaal bench board</text>
-      <text class="silk" x="236" y="404">rev. 2026, Jacksonville, FL</text>
-      <text class="silk" x="640" y="420" text-anchor="end">GND</text>
-    </svg>
-
-    <p class="bench__note hand" aria-hidden="true">press SW1 to switch it on</p>
-
-    <div class="readout" aria-live="polite">
-      <p class="readout__title" data-readout-title>Board is off.</p>
-      <p class="readout__text" data-readout-text>Press the power switch, then pick an LED.</p>
-    </div>
-
-    <label class="dimmer">
-      <span>RV1 brightness</span>
-      <input type="range" min="15" max="100" value="85" data-dimmer>
-    </label>
-  </figure>
-
-  <script type="application/json" id="services-data">{{ site.data.services | jsonify }}</script>
+<section class="part part--hero" data-part="hero" aria-labelledby="name">
+  <span class="part__pad" aria-hidden="true"></span>
+  <h1 id="name" class="name" data-decode>
+    <span class="name__line">Ahmed</span>
+    <span class="name__line">Abdelaal</span>
+  </h1>
+  <p class="name-ar" lang="ar" dir="rtl">أحمد عبد العال</p>
+  <p class="lede">I diagnose and repair computers, phones and networks, and I build connected devices with Arduino, ESP32 and Raspberry Pi. When a device needs a web page to talk to, I write that too.</p>
+  <p class="lede lede--quiet">Jacksonville, FL. Open to technical support, IT and IoT roles.</p>
+  <p class="actions">
+    <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
+    <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
+  </p>
 </section>
 
-<section class="practice" aria-labelledby="practice-title">
-  <h2 id="practice-title" class="rail-label">What I do</h2>
-  <ul class="practice__list">
+<section class="part" data-part="U1" aria-labelledby="do-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U1</span>
+  <h2 id="do-title" class="part__title" data-decode>What I do</h2>
+  <ul class="services">
     {% for s in site.data.services %}
-      <li class="practice__item practice__item--{{ forloop.index }}">
+      <li class="service">
+        <span class="led" aria-hidden="true"></span><span class="ref ref--small" aria-hidden="true">D{{ forloop.index }}</span>
         <h3>{{ s.title }}</h3>
         <p>{{ s.text }}</p>
       </li>
@@ -147,170 +32,114 @@ layout: default
   </ul>
 </section>
 
-<section class="experience" id="experience" aria-labelledby="experience-title">
-  <h2 id="experience-title" class="section-title">Experience</h2>
+<section class="part" id="experience" data-part="U2" aria-labelledby="experience-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U2</span>
+  <h2 id="experience-title" class="part__title" data-decode>Experience</h2>
   <ol class="jobs">
     {% for job in site.data.experience.technical %}
       <li class="job">
-        <p class="job__dates">{{ job.dates }}<br><span>{{ job.place }}</span></p>
-        <div class="job__body">
-          <h3>{{ job.role }}</h3>
-          <p class="job__org">{{ job.org }}</p>
-          <ul>{% for p in job.points %}<li>{{ p }}</li>{% endfor %}</ul>
-        </div>
-        {% if job.org == 'APTED' %}
-          <p class="job__note hand" aria-hidden="true">I built the search</p>
-        {% endif %}
+        <span class="job__pad" aria-hidden="true"></span>
+        <p class="job__when">{{ job.dates }}</p>
+        <h3 class="job__role">{{ job.role }}</h3>
+        <p class="job__org">{{ job.org }}, {{ job.place }}</p>
+        <ul class="job__points">
+          {% for point in job.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
       </li>
     {% endfor %}
   </ol>
-
-  <div class="leadership">
-    <h3 class="rail-label">Leading teams</h3>
+  <h3 class="sub-title">Leading teams</h3>
+  <ul class="leads">
     {% for job in site.data.experience.leadership %}
-      <div class="leadership__item">
-        <p class="leadership__head"><strong>{{ job.role }}</strong>, {{ job.org }}, {{ job.place }} <span class="job__dates-inline">{{ job.dates }}</span></p>
-        <p>{{ job.text }}</p>
-      </div>
+      <li>
+        <p class="job__when">{{ job.dates }}</p>
+        <p><strong>{{ job.role }}</strong>, {{ job.org }}, {{ job.place }}</p>
+        <p class="leads__text">{{ job.text }}</p>
+      </li>
     {% endfor %}
-  </div>
+  </ul>
 </section>
 
-<blockquote class="pullquote">
-  <p>Find the real cause of the problem, then explain the fix so it makes sense.</p>
-</blockquote>
-
-<section class="projects" id="projects" aria-labelledby="projects-title">
-  <h2 id="projects-title" class="section-title">Projects</h2>
-
+<section class="part" id="projects" data-part="U3" aria-labelledby="projects-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U3</span>
+  <h2 id="projects-title" class="part__title" data-decode>Projects</h2>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
-  <article class="spread">
-    <div class="spread__drawing">
-      <svg viewBox="0 0 660 330" role="img" aria-labelledby="ha-title ha-desc">
-        <title id="ha-title">Sketch of the home automation system</title>
-        <desc id="ha-desc">A temperature sensor feeds an Arduino, which switches the heater and lights. The Arduino talks to a Raspberry Pi running a Rails API, which serves a web dashboard.</desc>
-        <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <!-- sensor -->
-          <rect class="sk" x="34" y="62" width="26" height="78" rx="13"/>
-          <circle class="sk" cx="47" cy="152" r="20"/>
-          <path class="sk" d="M47 80 V146"/>
-          <!-- arduino -->
-          <rect class="sk" x="150" y="70" width="140" height="90" rx="6"/>
-          <path class="sk" d="M164 82 H276" stroke-dasharray="4 6"/>
-          <rect class="sk" x="196" y="104" width="44" height="32"/>
-          <!-- pi -->
-          <rect class="sk" x="360" y="70" width="140" height="90" rx="6"/>
-          <rect class="sk" x="380" y="94" width="38" height="38"/>
-          <circle class="sk" cx="474" cy="96" r="7"/><circle class="sk" cx="474" cy="124" r="7"/>
-          <!-- laptop -->
-          <rect class="sk" x="560" y="62" width="88" height="62" rx="4"/>
-          <path class="sk" d="M548 136 H660 L650 124 H558 Z"/>
-          <path class="sk" d="M574 110 V98 M590 110 V86 M606 110 V92 M622 110 V80"/>
-          <!-- wires -->
-          <path class="sk" d="M70 112 H140" marker-end="url(#arrow-ink)"/>
-          <path class="sk" d="M300 115 H350" marker-end="url(#arrow-ink)" marker-start="url(#arrow-ink)"/>
-          <path class="sk" d="M510 105 H548" marker-end="url(#arrow-ink)"/>
-          <!-- outputs -->
-          <path class="pk" d="M220 168 C 218 200, 205 222, 180 238" marker-end="url(#arrow-pencil)"/>
-          <path class="pk" d="M150 250 C 150 236, 172 236, 172 250 C 172 260, 166 262, 166 270 H156 C156 262, 150 260, 150 250 Z"/>
-          <path class="pk" d="M156 276 H166"/>
-          <path class="pk" d="M232 238 q8 -10 0 -20 q-8 -10 0 -20 M248 238 q8 -10 0 -20 q-8 -10 0 -20 M264 238 q8 -10 0 -20 q-8 -10 0 -20"/>
-          <path class="pk" d="M226 246 H272"/>
-        </g>
-        <g class="labels">
-          <text x="47" y="200" text-anchor="middle">temp sensor</text>
-          <text x="220" y="60" text-anchor="middle">Arduino</text>
-          <text x="430" y="60" text-anchor="middle">Raspberry Pi + Rails API</text>
-          <text x="604" y="162" text-anchor="middle">web dashboard</text>
-          <text class="labels__pencil" x="212" y="300" text-anchor="middle">lights + heating</text>
-        </g>
-      </svg>
-    </div>
-    <div class="spread__text">
-      <p class="spread__year">{{ hero_project.year }}</p>
-      <h3>Home automation system</h3>
-      <p>I wanted to control the heating and lights at home from a browser, so I built the whole thing myself, from the wiring up.</p>
-      <p>An Arduino reads a temperature sensor and switches the devices. A Raspberry Pi running a small Rails API talks to the Arduino and serves a web dashboard, so the whole system can be watched and controlled from any phone or laptop on the network.</p>
-      <p class="spread__stack">{{ hero_project.stack | join: ", " }}</p>
-    </div>
-  </article>
-
-  <div class="also">
-    <h3 class="rail-label">Also</h3>
-    <ul class="also__list">
-      {% for p in site.data.projects %}{% unless p.featured %}
-        <li>
-          <p class="also__year">{{ p.year }}</p>
-          <div>
-            <h4>{{ p.title }}</h4>
-            <p>{{ p.text }}</p>
-            <p class="spread__stack">{{ p.stack | join: ", " }}</p>
-          </div>
-        </li>
-      {% endunless %}{% endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="toolkit" id="skills" aria-labelledby="skills-title">
-  <h2 id="skills-title" class="section-title">Toolkit</h2>
-  <dl class="toolkit__list">
-    {% for g in site.data.skills %}
-      <div><dt>{{ g.group }}</dt><dd>{{ g.items | join: ", " }}</dd></div>
-    {% endfor %}
-    <div><dt>Languages</dt><dd>English, and Arabic (Egyptian), fluent spoken and written</dd></div>
-  </dl>
-</section>
-
-<section class="about" id="about" aria-labelledby="about-title">
-  <h2 id="about-title" class="section-title">About</h2>
-  <div class="about__story">
-    <p>The spark goes back to Egypt, long before I knew anything about electronics. A few years after my family moved to the US in 2007, a RadioShack book on circuits<sup><a href="#fn1" id="ref1" aria-describedby="fn-title">1</a></sup> turned it into a real passion.</p>
-    <p>Since then I've mostly taught myself: a soldering station, old devices to take apart, and YouTube for whatever I didn't know yet. My mom made a lot of it possible. She trusted me with tools, took me to the library and kept me in books.</p>
-    <p>I learned to code the same way, then went through Dev Bootcamp<sup><a href="#fn2" id="ref2" aria-describedby="fn-title">2</a></sup> and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
-  </div>
-  <aside class="about__notes">
-    <figure class="snapshot">
-      <span class="tape tape--left" aria-hidden="true"></span>
-      <span class="tape tape--right" aria-hidden="true"></span>
-      {% if site.photo %}
-        <img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720">
-      {% else %}
-        <svg class="snapshot__sketch" viewBox="0 0 300 360" role="img" aria-label="Placeholder sketch where a portrait photo will go">
-          <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <circle class="sk" cx="150" cy="132" r="56"/>
-            <path class="sk" d="M58 330 C66 250 104 214 150 212 C198 214 236 250 244 330"/>
-            <path class="sk sk--hatch" d="M70 330 L120 240 M95 330 L145 228 M120 330 L170 226 M145 330 L195 232 M170 330 L218 250 M195 330 L234 276"/>
-          </g>
-        </svg>
-        <figcaption class="hand snapshot__caption">photo coming soon</figcaption>
-      {% endif %}
-    </figure>
-    <h3 id="fn-title" class="visually-hidden">Notes</h3>
-    <ol class="footnotes">
-      <li id="fn1">Around 2010 or 2011. <a href="#ref1" aria-label="Back to text">↩</a></li>
-      <li id="fn2">San Francisco, October 2014 to January 2015: 19 weeks and over 1,000 hours of full-stack web development. <a href="#ref2" aria-label="Back to text">↩</a></li>
+  <article class="feature">
+    <p class="job__when">{{ hero_project.year }}</p>
+    <h3 class="feature__title">{{ hero_project.title }}</h3>
+    <p class="feature__text">{{ hero_project.text }}</p>
+    <ol class="chain" aria-label="How the signal travels">
+      {% for step in hero_project.steps %}<li><span class="chain__pad" aria-hidden="true"></span>{{ step }}</li>{% endfor %}
     </ol>
-    <p class="hand about__margin" aria-hidden="true">self-taught, mostly</p>
-    <h3 class="rail-label">Certifications and education</h3>
-    <ul class="edu">
-      {% for e in site.data.education %}
-        <li><strong>{{ e.title }}</strong><br>{{ e.org }}<br>{{ e.dates }}</li>
-      {% endfor %}
-    </ul>
-  </aside>
+    <p class="stack">Built with {{ hero_project.stack | join: ", " }}</p>
+  </article>
+  <ul class="others">
+    {% for p in site.data.projects %}{% unless p.featured %}
+      <li>
+        <p class="job__when">{{ p.year }}</p>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.text }}</p>
+        <p class="stack">Built with {{ p.stack | join: ", " }}</p>
+      </li>
+    {% endunless %}{% endfor %}
+  </ul>
 </section>
 
-<section class="contact" id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title" class="contact__title">Say hello.</h2>
+<section class="part" id="skills" data-part="U4" aria-labelledby="skills-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U4</span>
+  <h2 id="skills-title" class="part__title" data-decode>Bill of materials</h2>
+  <p class="part__note">The tools and skills this board is built from.</p>
+  <table class="bom">
+    <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
+    <tbody>
+      {% for g in site.data.skills %}
+        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty">{{ g.items | size }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="part" id="about" data-part="U5" aria-labelledby="about-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U5</span>
+  <h2 id="about-title" class="part__title" data-decode>About</h2>
+  <div class="about">
+    <div class="about__story">
+      <p>The spark goes back to Egypt, long before I knew anything about electronics. A few years after my family moved to the US in 2007, a RadioShack book on circuits turned it into a real passion.</p>
+      <p>Since then I've mostly taught myself: a soldering station, old devices to take apart, and YouTube for whatever I didn't know yet. My mom made a lot of it possible. She trusted me with tools, took me to the library and kept me in books.</p>
+      <p>I learned to code the same way, then went through Dev Bootcamp and spent two years building web apps. Today I supervise the technology team at Staples in Jacksonville, and at home I'm still at the bench with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
+    </div>
+    <div class="about__side">
+      {% if site.photo %}
+        <figure class="photo"><img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720"></figure>
+      {% else %}
+        <figure class="photo photo--dnp">
+          <span class="ref ref--small" aria-hidden="true">P1</span>
+          <figcaption>Photo coming soon</figcaption>
+        </figure>
+      {% endif %}
+      <h3 class="sub-title">Certifications and education</h3>
+      <ul class="edu">
+        {% for e in site.data.education %}
+          <li><strong>{{ e.title }}</strong><br>{{ e.org }}<br><span class="job__when">{{ e.dates }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="part part--out" id="contact" data-part="J3" aria-labelledby="contact-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">J3</span>
+  <h2 id="contact-title" class="part__title" data-decode>Say hello</h2>
   <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email works best.</p>
-  <p class="contact__email-wrap">
-    <a class="contact__email" href="mailto:{{ site.email }}">{{ site.email }}</a>
-    <svg class="squiggle" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#ink)" d="M4 11 C 60 3, 110 16, 170 9 S 290 4, 396 10" fill="none"/></svg>
-  </p>
-  <p class="contact__links">
-    <a href="https://github.com/{{ site.github_username }}">GitHub</a>
-    <a href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} class="is-placeholder" title="LinkedIn link coming soon"{% endif %}>LinkedIn</a>
-    <a href="{{ site.resume | relative_url }}">Resume (PDF)</a>
+  <p><a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p class="actions">
+    <a class="testpoint" href="https://github.com/{{ site.github_username }}"><span class="tp" aria-hidden="true"></span>GitHub</a>
+    <a class="testpoint{% if site.linkedin_url contains 'placeholder' %} is-placeholder{% endif %}" href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} title="LinkedIn link coming soon"{% endif %}><span class="tp" aria-hidden="true"></span>LinkedIn</a>
+    <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Resume (PDF)</a>
   </p>
 </section>

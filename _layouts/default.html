@@ -3,12 +3,21 @@
   {% include head.html %}
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {% include filters.svg %}
-    {% include header.html %}
-    <main id="main">
-      {{ content }}
-    </main>
-    {% include footer.html %}
+    <div class="board" data-board>
+      <div class="bus" aria-hidden="true"></div>
+      <svg class="copper" data-copper aria-hidden="true" focusable="false"></svg>
+      <span class="hole hole--tl" aria-hidden="true"></span>
+      <span class="hole hole--tr" aria-hidden="true"></span>
+      <span class="hole hole--bl" aria-hidden="true"></span>
+      <span class="hole hole--br" aria-hidden="true"></span>
+      <span class="fiducial fiducial--a" aria-hidden="true"></span>
+      <span class="fiducial fiducial--b" aria-hidden="true"></span>
+      {% include header.html %}
+      <main id="main">
+        {{ content }}
+      </main>
+      {% include footer.html %}
+    </div>
     <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
   </body>
 </html>
