@@ -1,0 +1,8 @@
+- group: Support and IT
+  items: [Hardware repair and diagnostics, Windows support, macOS support, Mobile device setup, Wireless networking]
+- group: Systems and tools
+  items: [Linux, SSH, Python, Git and GitHub, Docker, VirtualBox, Vagrant]
+- group: Hardware and IoT
+  items: [Arduino, ESP32, Raspberry Pi, Sensors, Soldering, Microcontroller programming]
+- group: Web development
+  items: [Ruby on Rails, Sinatra, JavaScript, React, Vue.js, Node.js, HTML, CSS and Sass, REST APIs, PostgreSQL]

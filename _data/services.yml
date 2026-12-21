@@ -1,0 +1,9 @@
+- title: Tech support and repair
+  text: Diagnosing and fixing computers, phones and tablets on Windows and macOS, then explaining the fix in plain language.
+  node: support
+- title: Networks and IoT
+  text: Setting up and securing home and small-business Wi-Fi, and building connected devices with Arduino, ESP32 and Raspberry Pi.
+  node: iot
+- title: Web development
+  text: Full-stack web apps with Ruby on Rails, React and PostgreSQL, from the database to the page.
+  node: web

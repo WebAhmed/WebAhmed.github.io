@@ -1,0 +1,23 @@
+- title: Home automation system
+  year: 2021
+  featured: true
+  stack: [Arduino, Raspberry Pi, Ruby on Rails]
+  text: >-
+    A web-controlled system for home heating and lighting, built from the wiring up.
+    An Arduino reads a temperature sensor and switches devices, and a Raspberry Pi
+    running a Rails API connects it to a web dashboard.
+  steps:
+    - Temperature sensor
+    - Arduino
+    - Raspberry Pi + Rails API
+    - Web dashboard
+- title: Finding the right professional
+  year: 2016–2018
+  stack: [React, Ruby on Rails]
+  text: >-
+    At APTED I built the search feature of a web app that connects people with
+    eating disorders to mental health professionals.
+- title: Spaghetti Text
+  year: 2015
+  stack: [Sinatra, Twilio API]
+  text: An SMS alert app with its own web front end and back end, built on the Twilio API.

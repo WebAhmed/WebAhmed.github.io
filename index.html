@@ -1,176 +1,189 @@
 ---
 layout: default
 ---
-<div id="homePage">
-  <header class="text-center" id="parallax-header">
-    <hgroup id="homeParallaxInfo">
-      <h1 class="intro">Ahmed Abdelaal</h1>
-      <p class="intro">Full Stack Web Developer</p>
-      <a class="resume btn btn-primary" href="/assets/ahmed-abdelaal.pdf">View Resume</a>
-    </hgroup>
-  </header>
-  <div class="container">
-    <section id="about-me">
-      <div class="col-xs-12">
-        <div class="row text-center">
-          <h2 class="figure header">About Me</h2>
-          <p class="figure" >My name is Ahmed. I love food, fitness and techology.</p> 
-          <img class="figure" src="assets/img/me.png">
-        </div>
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="hero__arabic" lang="ar" dir="rtl">أحمد عبد العال</p>
+      <h1 class="hero__name">Ahmed Abdelaal</h1>
+      <p class="hero__role">Technical support, hardware and networks, IoT and web development in {{ site.location }}.</p>
+      <p class="hero__lede">I find the root cause fast, fix it, and explain it in plain language. I also build connected devices and web apps.</p>
+      <div class="hero__actions">
+        <a class="btn" href="#contact">Get in touch</a>
+        <a class="btn btn--ghost" href="{{ site.resume | relative_url }}">Download resume (PDF)</a>
+      </div>
+      <ul class="hero__facts">
+        <li>Bilingual in Arabic and English</li>
+        <li>8+ years leading and training teams</li>
+        <li>Google IT Support Certificate in progress</li>
+      </ul>
+    </div>
 
-        <div class="row">
-          <article class="figure">
-            <p>
-              I was born and raised in Egypt until 2007, when I relocated with my family to the United States. 
-            </p>
-            <p>
-              During my college years, I found my love for Fitness, Bodybuilding, and healthy cooking.<br> 
-              Around 2012 I started teaching myself how to build a simple website to raise awareness about exercising and healthy nutrition, and found something that interested me more … programming!
-            </p>
-            <p>
-              In 2014, roughly two years later, I moved to the bay area and immersed myself in the community. I attended some meet-ups, read a few programming books, and practiced through various web tutorials until I got accepted to Dev Bootcamp.
-            </p>
-            <p>
-              DBC is a four-phase program spread out over 19 weeks. During that time I worked over 1,000+ hours learning agile development processes and multiple skills such as how to implement programming languages into development frameworks, Git workflow, how to work well in team and independent settings, as well as how to be productive in a stressful, demanding, and time-constrictive work environments.
-            </p>
-            <p>
-              Now I have a lot more tricks under my sleeves, and I’m eager to continue learning and working on different projects.
-            </p>
-          </article>
-        </div>
-      </section>
-    </div>  
+    <figure class="schematic" aria-hidden="true">
+      <svg viewBox="0 0 520 470" role="presentation">
+        <defs>
+          <clipPath id="photo-clip"><circle cx="260" cy="150" r="104"/></clipPath>
+        </defs>
+        <g class="schematic__traces">
+          <path class="trace" style="--d:0s" d="M260 262 V290 L232 318 H122 L94 346 V378"/>
+          <path class="trace" style="--d:.15s" d="M260 262 V378"/>
+          <path class="trace" style="--d:.3s" d="M260 262 V290 L288 318 H398 L426 346 V378"/>
+          <path class="trace trace--thin" style="--d:.45s" d="M164 150 H70 L40 180 V250"/>
+          <path class="trace trace--thin" style="--d:.55s" d="M356 150 H450 L480 120 V60"/>
+        </g>
+        <circle class="via" cx="260" cy="290" r="7"/>
+        <circle class="via" cx="40" cy="250" r="6"/>
+        <circle class="via" cx="480" cy="60" r="6"/>
+
+        <circle class="photo-ring" cx="260" cy="150" r="112"/>
+        {% if site.photo %}
+          <image href="{{ site.photo | relative_url }}" x="156" y="46" width="208" height="208" clip-path="url(#photo-clip)" preserveAspectRatio="xMidYMid slice"/>
+        {% else %}
+          <circle class="photo-placeholder" cx="260" cy="150" r="104"/>
+          <text class="photo-initials" x="260" y="168" text-anchor="middle">AA</text>
+          <text class="photo-note" x="260" y="204" text-anchor="middle">Photo coming soon</text>
+        {% endif %}
+
+        {% for s in site.data.services %}
+          {% assign x = forloop.index0 | times: 166 | plus: 94 %}
+          <g class="pad pad--{{ s.node }}" style="--d:{{ forloop.index0 | times: 0.15 | plus: 0.9 }}s">
+            <rect x="{{ x | minus: 70 }}" y="378" width="140" height="52" rx="10"/>
+            <circle class="led" cx="{{ x }}" cy="378" r="6"/>
+            <text x="{{ x }}" y="411" text-anchor="middle">{% case s.node %}{% when 'support' %}Support{% when 'iot' %}Networks + IoT{% else %}Web{% endcase %}</text>
+          </g>
+        {% endfor %}
+      </svg>
+    </figure>
   </div>
-  <div id="skills-section">
-    <div class="col-xs-8 col-xs-offset-2">
-      <div id="skills">
-        <div class="row">
-          <h2 class="header">Skills</h2>
+</section>
+
+<section class="section services" aria-labelledby="services-title">
+  <div class="wrap">
+    <h2 id="services-title" class="visually-hidden">What I do</h2>
+    <ul class="services__list">
+      {% for s in site.data.services %}
+        <li class="service service--{{ s.node }}">
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="experience" aria-labelledby="experience-title">
+  <div class="wrap">
+    <h2 id="experience-title" class="section__title">Experience</h2>
+    <ol class="timeline">
+      {% for job in site.data.experience.technical %}
+        <li class="timeline__item">
+          <div class="timeline__meta">
+            <p class="timeline__dates">{{ job.dates }}</p>
+            <p class="timeline__place">{{ job.place }}</p>
+          </div>
+          <div class="timeline__body">
+            <h3>{{ job.role }} <span class="timeline__org">at {{ job.org }}</span></h3>
+            <ul>
+              {% for p in job.points %}<li>{{ p }}</li>{% endfor %}
+            </ul>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <h3 class="subhead">Leadership</h3>
+    <div class="leadership">
+      {% for job in site.data.experience.leadership %}
+        <div class="leadership__item">
+          <h4>{{ job.role }} <span class="timeline__org">at {{ job.org }}</span></h4>
+          <p class="timeline__dates">{{ job.dates }}, {{ job.place }}</p>
+          <p>{{ job.text }}</p>
         </div>
-        <div class="row">
-          <h3>Front End:</h3>
-          <ul>
-            <div class="col-sm-4">
-              <li class="skill">HTML</li>
-              <li class="skill">CSS</li>
-              <li class="skill">JavaScript</li>
-              <li class="skill">JQuery</li>
-            </div>
-            <div class="col-sm-4">
-              <a href="http://sass-lang.com/">
-                <li class="skill">Sass</li>
-              </a>
-              <a href="http://bourbon.io/">
-                <li class="skill">Bourbon</li>
-              </a>
-              <a href="http://neat.bourbon.io/">
-                <li class="skill">Neat</li>
-              </a>
-              <a href="http://bitters.bourbon.io/">
-                <li class="skill">Bitters</li>
-              </a>
-              <a href="http://refills.bourbon.io/">
-                <li class="skill">Refills</li>
-              </a>
-            </div>
-            <div class="col-sm-4">
-              <a href="http://getbootstrap.com/">
-                <li class="skill">Bootstrap</li>
-              </a>
-              <a href="http://foundation.zurb.com/">
-                <li class="skill">Foundation</li>
-              </a>
-              <a href="http://gruntjs.com/">
-                <li class="skill">GruntJS</li>
-              </a>
-              <a href="http://yeoman.io/">
-                <li class="skill">Yeoman</li>
-              </a>
-            </div>  
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tinted" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <h2 id="projects-title" class="section__title">Projects</h2>
+    <div class="projects">
+      {% for p in site.data.projects %}
+        <article class="project{% if p.featured %} project--featured{% endif %}">
+          <div class="project__head">
+            <h3>{{ p.title }}</h3>
+            <p class="project__year">{{ p.year }}</p>
+          </div>
+          <p>{{ p.text }}</p>
+          {% if p.steps %}
+            <ol class="flow" aria-label="How it fits together">
+              {% for step in p.steps %}<li>{{ step }}</li>{% endfor %}
+            </ol>
+          {% endif %}
+          <ul class="tags" aria-label="Built with">
+            {% for t in p.stack %}<li>{{ t }}</li>{% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="wrap">
+    <h2 id="skills-title" class="section__title">Skills</h2>
+    <div class="skills">
+      {% for g in site.data.skills %}
+        <div class="skills__group">
+          <h3>{{ g.group }}</h3>
+          <ul class="tags">
+            {% for s in g.items %}<li>{{ s }}</li>{% endfor %}
           </ul>
         </div>
-        <div class="row">
-          <h3>Back End:</h3>
-          <ul>
-            <div class="col-sm-4">
-              <li class="skill">Ruby</li>
-              <li class="skill">Rails</li>
-            </div>
-            <div class="col-sm-4">
-              <li class="skill">Sinatra</li>
-              <li class="skill">Jekyll</li>
-            </div>
-            <div class="col-sm-4">
-              <li class="skill">SQlite</li>
-              <li class="skill">Git</li>
-            </div>
-          </ul>
-        </div>
+      {% endfor %}
+      <div class="skills__group">
+        <h3>Languages</h3>
+        <ul class="tags">
+          <li>English</li>
+          <li>Arabic (Egyptian), fluent spoken and written</li>
+        </ul>
       </div>
     </div>
   </div>
-  <footer >
-    <div id="contact-links">
-      <div class="container">
-        <div class="col-xs-12">
-          <div class="row">
-            <h2 class="header" >Contact</h2>
-            <p>I'm currently available for work. If you're interested in working with me get in touch and let’s grab a coffee.</p>
-          </div>
-          
-          
-          <div class="row">
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="mailto:ahmed1500@gmail.com">
-                <i class="fa fa-envelope-o"></i>
-              </a>
-            </div>
+</section>
 
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.linkedin.com/in/webahmed">
-                <i class="fa fa-linkedin"></i>
-              </a>
-            </div>
+<section class="section section--tinted" id="about" aria-labelledby="about-title">
+  <div class="wrap about">
+    <div class="about__story">
+      <h2 id="about-title" class="section__title">About</h2>
+      <p>I grew up in Egypt and moved to the US with my family in 2007. My first job in tech was fixing computers and setting up home networks at Staples in Columbus, Ohio. That's where I learned the part of the work I still enjoy most: finding the real cause of a problem and explaining the fix so it makes sense.</p>
+      <p>Along the way I taught myself to code, went through Dev Bootcamp in San Francisco, and spent two years helping build a React and Rails app that connects people with eating disorders to mental health professionals.</p>
+      <p>Today I'm back at Staples in Jacksonville, supervising the technology team, and at home I build things with Arduino, ESP32 and Raspberry Pi. Outside of tech, I'm into fitness and cooking.</p>
+    </div>
+    <aside class="about__edu" aria-labelledby="edu-title">
+      <h3 id="edu-title">Certifications and education</h3>
+      <ul>
+        {% for e in site.data.education %}
+          <li>
+            <strong>{{ e.title }}</strong>
+            <span>{{ e.org }}</span>
+            <span class="timeline__dates">{{ e.dates }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+</section>
 
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://github.com/WebAhmed">
-                <i class="fa fa-github-alt"></i>
-              </a>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.facebook.com/Ahmed1500">
-                <i class="fa fa-facebook"></i>
-              </a>
-            </div>
-
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://twitter.com/Z1Ahmed">
-                <i class="fa fa-twitter"></i>
-              </a>
-            </div>
-
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.google.com/+ahmedabdelaalweb">
-                <i class="fa fa-google-plus"></i>
-              </a>
-            </div>
-          </div>
-
-          <div class="row">
-            <a class="resume btn btn-primary" href="/assets/ahmed-abdelaal.pdf">View Resume</a>
-          </div>
-        </div>
-      </div>
-    </div> 
-  </footer>
-</div>
-
-
-
-
-
-
-  
-
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact__inner">
+    <h2 id="contact-title" class="contact__title">Let's talk.</h2>
+    <p class="contact__text">I'm open to technical support, IT and help desk roles, and to IoT or web projects. Email is the fastest way to reach me.</p>
+    <p><a class="contact__email" href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    <ul class="contact__links">
+      <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
+      <li><a href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} class="is-placeholder" title="LinkedIn link coming soon"{% endif %}>LinkedIn</a></li>
+      <li><a href="{{ site.resume | relative_url }}">Resume (PDF)</a></li>
+    </ul>
+  </div>
+</section>

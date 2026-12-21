@@ -1,0 +1,35 @@
+technical:
+  - role: Supervisor, Technology, Sales & Merchandising
+    org: Staples
+    place: Jacksonville, FL
+    dates: Dec 2023 – Present
+    points:
+      - Diagnose, set up and repair customer computers, mobile devices and other technology in store.
+      - Run the store from open to close as Manager on Duty and resolve escalated issues.
+      - Train and coach staff on technology, product knowledge and customer service.
+  - role: Web Developer / Consultant
+    org: APTED
+    place: San Francisco, CA
+    dates: Jan 2016 – May 2018
+    points:
+      - Contributed to a React and Rails web app connecting people with eating disorders to mental health professionals.
+      - Built the app's search feature, helping people find the right professional.
+  - role: Software / Hardware Technician
+    org: Staples
+    place: Columbus, OH
+    dates: Jul 2007 – Jul 2011
+    points:
+      - Diagnosed and repaired hardware and software problems on customer desktops and laptops.
+      - Installed, configured and secured home and small-business wireless networks.
+      - Explained problems and fixes to non-technical customers, building trust and repeat business.
+leadership:
+  - role: Specialty Team Lead
+    org: Target
+    place: Oakland, CA
+    dates: Sep 2021 – Jul 2022
+    text: Led the Electronics, Style and Beauty departments and trained staff on products, device troubleshooting and service.
+  - role: Shift Lead
+    org: Starbucks
+    place: Oakland, CA
+    dates: Apr 2014 – Jul 2018
+    text: Led shifts and trained new team members in a high-volume, fast-paced store.
