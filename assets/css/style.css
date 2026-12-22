@@ -14,6 +14,7 @@
   --text: #cfe0d5;
   --muted: #92b0a1;
   --signal: #8cf7ff;
+  --ok: #7dffb0;        /* a status LED that means running */
   --silk-rgb: 238, 242, 234;
   --keep-rgb: 5, 25, 15;
   --led-off: #2b3d34;
@@ -751,7 +752,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .part.part--out.is-on:not(.part--hero)::after { animation: tx .35s steps(2) infinite; }
 @keyframes beat {
   0%, 100% { background: var(--led-off); box-shadow: none; }
-  6%, 14% { background: #7dffb0; box-shadow: 0 0 8px #7dffb0, 0 0 2px #fff; }
+  6%, 14% { background: var(--ok); box-shadow: 0 0 8px var(--ok), 0 0 2px #fff; }
   10% { background: var(--led-off); box-shadow: none; }
 }
 @keyframes tx {
@@ -772,7 +773,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .part.is-on::after { animation: none !important; background: #7dffb0 !important; }
+  .part.is-on::after { animation: none !important; background: var(--ok) !important; }
 }
 
 /* ==========================================================
@@ -783,10 +784,10 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .avail { display: inline-flex; align-items: baseline; gap: 10px; }
 .avail__led {
   flex: none; width: 9px; height: 9px; border-radius: 50%; align-self: center;
-  background: #7dffb0; box-shadow: 0 0 8px #7dffb0, 0 0 2px #fff;
+  background: var(--ok); box-shadow: 0 0 8px var(--ok), 0 0 2px #fff;
   animation: breathe 2.8s ease-in-out infinite;
 }
-@keyframes breathe { 50% { opacity: .45; box-shadow: 0 0 3px #7dffb0; } }
+@keyframes breathe { 50% { opacity: .45; box-shadow: 0 0 3px var(--ok); } }
 
 /* A bodge wire and an inspection sticker: rework done by hand after the board came back */
 @media (min-width: 641px) and (max-width: 1099px) { .rework { display: none; } }
@@ -916,49 +917,53 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .pins a:hover, .pins a.is-current { color: var(--pin-lit); }
 .pins a:hover .pin, .pins a.is-current .pin, .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
 :root { --pin-lit: var(--signal); }
-:root[data-theme="light"] { --pin-lit: #0b4bd0; }
+:root[data-theme="light"] { --pin-lit: #00666d; }
 
 /* ==========================================================
    Light mode: the same board in daylight
-   The dark board is deep green mask, gold and one bright signal. This
-   is that board with the lights on: the mask goes pale jade, the parts
-   turn white, the ink is the dark board's own green (never black), and
-   the signal becomes blue so it still stands out.
+   The dark board uses two colour families: green (mask, ink) and gold,
+   with one cyan signal. This keeps exactly those, each moved to where it
+   works on a pale ground: grey sage mask, deep green ink, brass plating,
+   and the cyan deepened to teal. Large areas stay low in chroma and below
+   white so the page is easy to look at for a long time.
    ========================================================== */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bench: #e6f5ed;
-  --pour: #b9e5d6;        /* solder mask in daylight */
-  --keep: #f3fbf7;
-  --keep-rgb: 243, 251, 247;
-  --trace: #82cdb0;
-  --fr4: #74bd9f;
-  --gold: #0a6a4c;        /* type that is gold in the dark */
-  --plate: #f2b632;       /* the actual gold plating */
-  --silk: #053b2d;
-  --silk-rgb: 5, 59, 45;
-  --text: #154a3b;
-  --muted: #35614f;
-  --signal: #0f5cf5;
-  --led-off: #c9e4d8;
-  --etch: #7ccbab;
-  --via: #c78d12;
-  --hole: #f7fdfa;
-  --shadow: rgba(4, 74, 53, .42);
-  --nixie: #f4511e;
+  --bench: #b7c5bc;
+  --pour: #cbd6ce;        /* solder mask in daylight */
+  --keep: #e7ece7;
+  --keep-rgb: 231, 236, 231;
+  --trace: #a3b8aa;
+  --fr4: #93a99b;
+  --gold: #1d5c48;        /* type that is gold in the dark */
+  --plate: #c39a45;       /* the actual gold plating */
+  --plate-hi: #e6cd8f;    /* plating with power on it */
+  --silk: #17392e;
+  --silk-rgb: 23, 57, 46;
+  --text: #2b4a3f;
+  --muted: #415a4f;
+  --signal: #007a82;
+  --signal-rgb: 0, 122, 130;
+  --ok: #2f8f63;
+  --led-off: #c3cfc6;
+  --etch: #a9bdb0;
+  --via: #a8843a;
+  --hole: #eef2ee;
+  --shadow: rgba(23, 57, 46, .34);
+  --nixie: #bf6a35;
   /* the same calm, open letterforms as B612, but with the in-between weights
      that dark text on a pale ground needs */
   --f-body: "Atkinson Hyperlegible Next", "B612", "Segoe UI", system-ui, sans-serif;
 }
 :root[data-theme="light"] body { font-weight: 500; -webkit-font-smoothing: auto; }
 :root[data-theme="light"] p, :root[data-theme="light"] li { text-wrap: pretty; }
-:root[data-theme="light"] ::selection { background: #ffcf5c; color: #053b2d; }
+:root[data-theme="light"] ::selection { background: var(--plate-hi); color: var(--silk); }
 
 :root[data-theme="light"] .board {
   background: var(--pour);
 }
 :root[data-theme="light"] .board::after {
-  --ring: radial-gradient(circle, var(--hole) 0 1.4px, #dd9c10 1.9px 3.7px, transparent 4px);
+  --ring: radial-gradient(circle, var(--hole) 0 1.4px, var(--via) 1.9px 3.7px, transparent 4px);
   background: var(--ring) left top / 8px 24px repeat-y, var(--ring) right top / 8px 24px repeat-y;
   opacity: 1;
 }
@@ -970,7 +975,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Header hardware */
 :root[data-theme="light"] .ref, :root[data-theme="light"] .usb__label { opacity: .85; }
 :root[data-theme="light"] .pin, :root[data-theme="light"] .tp { border-color: var(--plate); background: var(--silk); }
-:root[data-theme="light"] .pins a:hover .pin, :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(244, 81, 30, .2); }
+:root[data-theme="light"] .pins a:hover .pin, :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(191, 106, 53, .2); }
 
 /* Parts */
 :root[data-theme="light"] .part:not(.part--hero) {
@@ -980,49 +985,58 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .part__title { font-weight: 700; font-size: clamp(2.25rem, 4.2vw, 3.125rem); }
 :root[data-theme="light"] .sub-title { font-weight: 700; }
 :root[data-theme="light"] .feature__title { font-weight: 700; }
-:root[data-theme="light"] .part.is-on > .part__pad { background: #ffd978; box-shadow: 0 0 0 2px var(--signal); }
+:root[data-theme="light"] .part.is-on > .part__pad { background: var(--plate-hi); box-shadow: 0 0 0 2px var(--signal); }
 :root[data-theme="light"] .copper-top .epad { fill: var(--plate); }
 :root[data-theme="light"] .job__points li::before { background: var(--plate); height: 3px; }
 
-/* Traffic: white packets on a blue signal */
+/* Traffic: pale packets on a teal signal */
 :root[data-theme="light"] .copper .lit { stroke-width: 2.6; }
-:root[data-theme="light"] .copper .pk { stroke: #fff; }
+:root[data-theme="light"] .copper .pk { stroke: var(--hole); }
 :root[data-theme="light"] .copper .pk--pwr { stroke: var(--nixie); }
 :root[data-theme="light"] .copper .etch__cu { stroke-width: 2.2; }
 :root[data-theme="light"] .copper .etch__pad, :root[data-theme="light"] .copper .etch__via { opacity: .7; }
 :root[data-theme="light"] .copper .etch__silk { opacity: .3; }
 
 /* The running signal. A glow can't be brighter than a pale board, so in
-   daylight it works by colour: a wide blue wake behind a white-hot tip. */
+   daylight it works by colour: a wide teal wake behind a pale tip. */
 :root[data-theme="light"] .copper .glow { stroke-width: 11; opacity: .2; }
-:root[data-theme="light"] .tail-end { stop-color: #0f5cf5; }
-:root[data-theme="light"] .tail-tip { stop-color: #0a3fff; }
+:root[data-theme="light"] .tail-end { stop-color: var(--signal); }
+:root[data-theme="light"] .tail-tip { stop-color: var(--signal); }
 :root[data-theme="light"] .head__wake { display: block; opacity: .55; }
-:root[data-theme="light"] .head__halo { fill: #0f5cf5; opacity: .3; r: 13px; }
-:root[data-theme="light"] .head__core { fill: #fff; stroke: #0a3fff; stroke-width: 2.5; r: 4.5px; }
-:root[data-theme="light"] .copper .busvia { stroke: #dd9c10; }
+:root[data-theme="light"] .head__halo { fill: var(--signal); opacity: .3; r: 13px; }
+:root[data-theme="light"] .head__core { fill: var(--hole); stroke: var(--signal); stroke-width: 2.5; r: 4.5px; }
+:root[data-theme="light"] .copper .busvia { stroke: var(--via); }
 
 /* Lit LEDs in daylight are a saturated lens with a small halo */
 :root[data-theme="light"] .part.is-on .led,
 :root[data-theme="light"] .part.is-on .bar i.lit,
 :root[data-theme="light"] .hbar i.on,
-:root[data-theme="light"] .job.is-lit .job__pad { background: var(--signal); box-shadow: 0 0 0 3px rgba(15, 92, 245, .16); }
+:root[data-theme="light"] .job.is-lit .job__pad { background: var(--signal); box-shadow: 0 0 0 3px rgba(var(--signal-rgb), .16); }
 :root[data-theme="light"] .part.is-on .bar i.lit, :root[data-theme="light"] .hbar i.on { box-shadow: none; }
 :root[data-theme="light"] .part.is-on .bar i.lit:nth-child(n+8), :root[data-theme="light"] .hbar i.on:nth-child(n+9) { background: var(--nixie); }
 :root[data-theme="light"] .job:not(:last-child)::after { filter: none; }
-:root[data-theme="light"] .avail__led { background: #0c9c5b; box-shadow: 0 0 0 4px rgba(12, 156, 91, .25); }
-:root[data-theme="light"] .chain li:nth-child(1) { --led: #ee3524; }
-:root[data-theme="light"] .chain li:nth-child(2) { --led: #f59b00; }
-:root[data-theme="light"] .chain li:nth-child(3) { --led: #0ca25f; }
-:root[data-theme="light"] .chain li:nth-child(4) { --led: #0f5cf5; }
+:root[data-theme="light"] .avail__led { background: var(--ok); box-shadow: 0 0 0 4px rgba(47, 143, 99, .22); }
+:root[data-theme="light"] .chain li:nth-child(1) { --led: #b9503f; }
+:root[data-theme="light"] .chain li:nth-child(2) { --led: var(--plate); }
+:root[data-theme="light"] .chain li:nth-child(3) { --led: var(--ok); }
+:root[data-theme="light"] .chain li:nth-child(4) { --led: var(--signal); }
 :root[data-theme="light"] .part.is-on .chain__pad { box-shadow: 0 0 0 4px color-mix(in srgb, var(--led) 20%, transparent); }
 
-/* Buttons: the first one is solid, and all of them light up blue on hover */
+/* Buttons: the first one is solid, and all of them light up teal on hover */
 :root[data-theme="light"] .testpoint, :root[data-theme="light"] .toggle { border-color: var(--silk); transition: background-color .15s, color .15s, border-color .15s; }
-:root[data-theme="light"] .part--hero .testpoint:first-child { background: var(--silk); color: #fff; }
+:root[data-theme="light"] .part--hero .testpoint:first-child { background: var(--silk); color: #f3f6f3; }
 :root[data-theme="light"] .testpoint:hover, :root[data-theme="light"] .toggle:hover,
-:root[data-theme="light"] .part--hero .testpoint:first-child:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
-:root[data-theme="light"] .testpoint:hover .tp { border-color: #ffcf5c; background: #fff; box-shadow: none; }
+:root[data-theme="light"] .part--hero .testpoint:first-child:hover { background: var(--signal); border-color: var(--signal); color: #f3f6f3; }
+:root[data-theme="light"] .testpoint:hover .tp { border-color: var(--plate-hi); background: var(--hole); box-shadow: none; }
 
-:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .12), transparent 75%); }
-:root[data-theme="light"] { --xray-cu: #e08a1b; --xray-pad: #d0740c; --xray-hole: #fff; --name-ink: #075540; --name-light: rgba(20, 170, 120, .75); }
+:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .1), transparent 75%); }
+:root[data-theme="light"] { --xray-cu: #b48a3a; --xray-pad: #a0772a; --xray-hole: var(--hole); --name-ink: #1a4d3d; --name-light: rgba(62, 148, 116, .7); }
+
+/* The loose props share the palette too: green-black hazard stripes instead
+   of black, cooler sticker paper */
+:root[data-theme="light"] .hazard { background: repeating-linear-gradient(-45deg, var(--plate) 0 12px, #24443a 12px 24px); }
+:root[data-theme="light"] .sticker { background: #eeece0; color: var(--silk); box-shadow: 0 6px 14px -8px var(--shadow), inset 0 0 0 1px rgba(var(--silk-rgb), .1); }
+:root[data-theme="light"] .sticker__pass { color: var(--gold); }
+:root[data-theme="light"] .sticker__sign { color: var(--muted); }
+:root[data-theme="light"] .bodge { stroke: #ab6b42; }
+:root[data-theme="light"] .bodge-hi { stroke: #d3a27f; }

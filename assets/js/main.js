@@ -792,7 +792,7 @@
     sw.setAttribute("aria-checked", String(light));
     label.textContent = light ? "Dark mode" : "Light mode";
     sw.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-    if (meta) meta.setAttribute("content", light ? "#e6f5ed" : "#000000");
+    if (meta) meta.setAttribute("content", light ? "#b7c5bc" : "#000000");
   }
   function apply(next) {
     root.setAttribute("data-theme", next);
