@@ -42,9 +42,11 @@
 
 
   // ---------- Copper etched across the whole board ----------
-  // A seeded router: short traces wander in 45 degree steps on an 8px grid,
-  // keep clear of each other and of everything on the page, and end in vias
-  // or pads. Same seed, same board, every time.
+  // A small seeded autorouter. It places little parts (resistors, chips)
+  // and vias in the open areas, then routes each trace with A* on an 8px
+  // grid in 45 degree steps, from one pad or via to another. Traces keep
+  // clear of each other and of the page. Nothing that fails to connect is
+  // drawn, so there are no loose ends. Same seed, same board, every time.
   function etch(w, h, keep, lines) {
     var C = 8, gw = Math.ceil(w / C), gh = Math.ceil(h / C);
     var occ = new Uint8Array(gw * gh);
@@ -60,62 +62,143 @@
     });
     var seed = 20261221;
     function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-    var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
-    function free(x, y) { return x > 0 && y > 0 && x < gw - 1 && y < gh - 1 && !occ[y * gw + x]; }
-    var d = "", vias = "", pads = "";
-    var trunkCells = [];   // cells of earlier traces, so later ones can branch off them
-    var walkers = Math.round(w * h / 5200);
-    for (var n = 0; n < walkers; n++) {
-      var sx, sy, dir, branched = false;
-      if (trunkCells.length && rnd() < 0.55) {
-        // Branch off an existing trace at a 45 or 90 degree angle: the copper reads as one network.
-        var tc = trunkCells[Math.floor(rnd() * trunkCells.length)];
-        sx = tc[0]; sy = tc[1];
-        dir = (tc[2] + [1, 2, 6, 7][Math.floor(rnd() * 4)]) % 8;
-        branched = true;
-      } else {
-        sx = 1 + Math.floor(rnd() * (gw - 2)); sy = 1 + Math.floor(rnd() * (gh - 2));
-        if (!free(sx, sy)) continue;
-        dir = [0, 2, 4, 6, 1, 7][Math.floor(rnd() * 6)];
-      }
-      var plan = [], len = 14 + Math.floor(rnd() * 60);
-      for (var k = 0; k < len; k++) {
-        if (rnd() < 0.07) dir = (dir + (rnd() < 0.5 ? 1 : 7)) % 8;
-        plan.push(dir);
-      }
-      var lanes = !branched && rnd() < 0.4 ? 2 + Math.floor(rnd() * 3) : 1;   // small buses of parallel traces
-      for (var l = 0; l < lanes; l++) {
-        var perp = (plan[0] + 2) % 8;
-        var x = sx + DX[perp] * 2 * l, y = sy + DY[perp] * 2 * l;
-        if (!branched && !free(x, y)) break;
-        var cells = [[x, y, plan[0]]], pts = [[x, y]], last = -1;
-        for (var k2 = 0; k2 < plan.length; k2++) {
-          var nx = x + DX[plan[k2]], ny = y + DY[plan[k2]];
-          var skip = branched && k2 < 2;   // let a branch leave the trace it grows from
-          if (!skip && (!free(nx, ny) || !free(nx + DX[plan[k2]], ny + DY[plan[k2]]))) break;
-          if (skip && !(nx > 0 && ny > 0 && nx < gw - 1 && ny < gh - 1)) break;
-          if (plan[k2] !== last && cells.length > 1) pts.push([x, y]);
-          x = nx; y = ny; last = plan[k2]; cells.push([x, y, plan[k2]]);
+    function areaFree(x0, y0, x1, y1) {
+      if (x0 < 2 || y0 < 2 || x1 > gw - 3 || y1 > gh - 3) return false;
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (occ[y * gw + x]) return false;
+      return true;
+    }
+    function mark(x0, y0, x1, y1) {
+      for (var y = Math.max(0, y0); y <= Math.min(gh - 1, y1); y++)
+        for (var x = Math.max(0, x0); x <= Math.min(gw - 1, x1); x++) occ[y * gw + x] = 1;
+    }
+
+    // 1. Parts and vias. Each endpoint is a cell a trace may finish on.
+    var parts = [], ends = [];
+    var tries = Math.round(w * h / 7000);
+    for (var i = 0; i < tries; i++) {
+      var gx = 3 + Math.floor(rnd() * (gw - 6)), gy = 3 + Math.floor(rnd() * (gh - 6)), r = rnd();
+      if (r < 0.45) {                       // 0805 resistor or capacitor: two pads
+        var vert = rnd() < 0.5;
+        var x1 = gx + (vert ? 0 : 3), y1 = gy + (vert ? 3 : 0);
+        if (!areaFree(gx - 2, gy - 2, x1 + 2, y1 + 2)) continue;
+        mark(gx - 1, gy - 1, x1 + 1, y1 + 1);
+        var pr = { kind: "r", x: gx, y: gy, x1: x1, y1: y1, used: 0, pins: [] };
+        pr.pins.push({ x: gx, y: gy, part: pr, max: 1, n: 0 }, { x: x1, y: y1, part: pr, max: 1, n: 0 });
+        parts.push(pr); ends.push.apply(ends, pr.pins);
+      } else if (r < 0.62) {                // SOIC-8: four pins a side
+        if (!areaFree(gx - 3, gy - 2, gx + 6, gy + 8)) continue;
+        mark(gx - 1, gy - 1, gx + 4, gy + 7);
+        var ic = { kind: "ic", x: gx, y: gy, used: 0, pins: [] };
+        for (var k = 0; k < 4; k++) {
+          ic.pins.push({ x: gx - 1, y: gy + 1 + k * 2, part: ic, max: 1, n: 0, side: -1 });
+          ic.pins.push({ x: gx + 4, y: gy + 1 + k * 2, part: ic, max: 1, n: 0, side: 1 });
         }
-        if (cells.length < 10) continue;
-        pts.push([x, y]);
-        cells.forEach(function (c, i) {
-          block(c[0] * C - 6, c[1] * C - 6, c[0] * C + 6, c[1] * C + 6);
-          if (i > 3 && i < cells.length - 3 && i % 3 === 0) trunkCells.push(c);
-        });
-        d += "M" + pts.map(function (q) { return q[0] * C + "," + q[1] * C; }).join(" L");
-        // Only the free end gets a via or pad, and not always.
-        var e = pts[pts.length - 1], ex = e[0] * C, ey = e[1] * C, r = rnd();
-        if (r < 0.28) vias += "M" + (ex - 3.5) + "," + ey + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0";
-        else if (r < 0.4) pads += "M" + (ex - 4) + "," + (ey - 3) + "h8v6h-8z";
-        if (!branched && rnd() < 0.15) { var st = pts[0]; vias += "M" + (st[0] * C - 3.5) + "," + st[1] * C + "a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0"; }
+        parts.push(ic); ends.push.apply(ends, ic.pins);
+      } else {                              // via
+        if (!areaFree(gx - 1, gy - 1, gx + 1, gy + 1)) continue;
+        mark(gx, gy, gx, gy);
+        ends.push({ x: gx, y: gy, via: true, max: 3, n: 0 });
       }
     }
-    var g = el("g", { class: "etch" });
-    g.appendChild(el("path", { d: d, class: "etch__cu" }));
-    g.appendChild(el("path", { d: pads, class: "etch__pad" }));
-    g.appendChild(el("path", { d: vias, class: "etch__via" }));
-    return g;
+
+    // 2. Route. A* with octile steps and a small penalty for turning.
+    var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
+    function astar(s, t) {
+      var x0 = Math.max(1, Math.min(s.x, t.x) - 10), x1 = Math.min(gw - 2, Math.max(s.x, t.x) + 10);
+      var y0 = Math.max(1, Math.min(s.y, t.y) - 10), y1 = Math.min(gh - 2, Math.max(s.y, t.y) + 10);
+      var bw = x1 - x0 + 1, bh = y1 - y0 + 1, N = bw * bh;
+      var g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), dirAt = new Int8Array(N).fill(-1);
+      var heap = [], hf = [];
+      function push(i, f) { heap.push(i); hf.push(f); var c = heap.length - 1; while (c > 0) { var p = (c - 1) >> 1; if (hf[p] <= hf[c]) break; var ti = heap[p]; heap[p] = heap[c]; heap[c] = ti; var tf = hf[p]; hf[p] = hf[c]; hf[c] = tf; c = p; } }
+      function pop() { var top = heap[0], li = heap.pop(), lf = hf.pop(); if (heap.length) { heap[0] = li; hf[0] = lf; var c = 0; for (;;) { var l = 2 * c + 1, r2 = l + 1, m = c; if (l < heap.length && hf[l] < hf[m]) m = l; if (r2 < heap.length && hf[r2] < hf[m]) m = r2; if (m === c) break; var ti = heap[m]; heap[m] = heap[c]; heap[c] = ti; var tf = hf[m]; hf[m] = hf[c]; hf[c] = tf; c = m; } } return top; }
+      function hcost(x, y) { var dx = Math.abs(x - t.x), dy = Math.abs(y - t.y); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); }
+      var si = (s.y - y0) * bw + (s.x - x0), ti2 = (t.y - y0) * bw + (t.x - x0);
+      g[si] = 0; push(si, hcost(s.x, s.y));
+      var steps = 0;
+      while (heap.length && steps++ < 6000) {
+        var cur = pop();
+        if (cur === ti2) break;
+        var cx = cur % bw + x0, cy = (cur / bw | 0) + y0;
+        for (var d = 0; d < 8; d++) {
+          var nx = cx + DX[d], ny = cy + DY[d];
+          if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+          var ni = (ny - y0) * bw + (nx - x0);
+          if (ni !== ti2 && occ[ny * gw + nx]) continue;
+          if (d % 2 && (occ[cy * gw + nx] && occ[ny * gw + cx])) continue; // no squeezing diagonally between two blocks
+          var cost = g[cur] + (d % 2 ? 1.414 : 1) + (dirAt[cur] >= 0 && dirAt[cur] !== d ? 0.8 : 0);
+          if (cost < g[ni]) { g[ni] = cost; from[ni] = cur; dirAt[ni] = d; push(ni, cost + hcost(nx, ny)); }
+        }
+      }
+      if (from[ti2] < 0) return null;
+      var pts = [], c2 = ti2, lastD = -2;
+      while (c2 !== -1) {
+        var px = c2 % bw + x0, py = (c2 / bw | 0) + y0;
+        if (dirAt[c2] !== lastD || from[c2] === -1) pts.push([px, py]);
+        lastD = dirAt[c2]; c2 = from[c2];
+      }
+      return pts;
+    }
+
+    var d = "";
+    var order = ends.filter(function (e) { return !e.via; });
+    order.sort(function () { return rnd() - 0.5; });
+    order.forEach(function (sEnd) {
+      if (sEnd.n >= sEnd.max || rnd() < 0.3) return;
+      // nearest few candidates that are not on the same part
+      var cands = ends.filter(function (e) {
+        if (e === sEnd || e.n >= e.max || (e.part && e.part === sEnd.part)) return false;
+        var dd = Math.max(Math.abs(e.x - sEnd.x), Math.abs(e.y - sEnd.y));
+        return dd >= 4 && dd <= 34;
+      });
+      cands.sort(function (a, b) { return (Math.abs(a.x - sEnd.x) + Math.abs(a.y - sEnd.y)) - (Math.abs(b.x - sEnd.x) + Math.abs(b.y - sEnd.y)); });
+      for (var c = 0; c < Math.min(3, cands.length); c++) {
+        var tEnd = cands[c];
+        occ[sEnd.y * gw + sEnd.x] = 0;
+        var path = astar(sEnd, tEnd);
+        occ[sEnd.y * gw + sEnd.x] = 1;
+        if (!path) continue;
+        path.forEach(function (q) { mark(q[0], q[1], q[0], q[1]); });
+        // keep a clearance of one cell either side of the new trace
+        var full = [];
+        for (var k = 0; k < path.length - 1; k++) {
+          var ax = path[k][0], ay = path[k][1], bx = path[k + 1][0], by = path[k + 1][1];
+          var n2 = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+          for (var j = 0; j <= n2; j++) full.push([ax + Math.round((bx - ax) * j / n2), ay + Math.round((by - ay) * j / n2)]);
+        }
+        full.forEach(function (q, j) { if (j > 1 && j < full.length - 2) mark(q[0] - 1, q[1] - 1, q[0] + 1, q[1] + 1); });
+        d += "M" + path.map(function (q) { return q[0] * C + "," + q[1] * C; }).join(" L");
+        sEnd.n++; tEnd.n++;
+        if (sEnd.part) sEnd.part.used++;
+        if (tEnd.part) tEnd.part.used++;
+        break;
+      }
+    });
+
+    // 3. Draw only what is connected.
+    var vias = "", pads = "", silk = "";
+    ends.forEach(function (e) {
+      if (!e.via || !e.n) return;
+      vias += "M" + (e.x * C - 4) + "," + e.y * C + "a4,4 0 1,0 8,0a4,4 0 1,0 -8,0";
+    });
+    parts.forEach(function (p) {
+      if (!p.used) return;
+      if (p.kind === "r") {
+        p.pins.forEach(function (q) { pads += "M" + (q.x * C - 4) + "," + (q.y * C - 4) + "h8v8h-8z"; });
+        var vx = p.x1 === p.x;
+        silk += vx ? "M" + (p.x * C - 7) + "," + (p.y * C + 7) + "v" + ((p.y1 - p.y) * C - 14) + "M" + (p.x * C + 7) + "," + (p.y * C + 7) + "v" + ((p.y1 - p.y) * C - 14)
+                   : "M" + (p.x * C + 7) + "," + (p.y * C - 7) + "h" + ((p.x1 - p.x) * C - 14) + "M" + (p.x * C + 7) + "," + (p.y * C + 7) + "h" + ((p.x1 - p.x) * C - 14);
+      } else {
+        p.pins.forEach(function (q) { pads += "M" + (q.x * C - 5) + "," + (q.y * C - 2.5) + "h10v5h-10z"; });
+        silk += "M" + (p.x * C + 2) + "," + (p.y * C) + "h" + (2 * C + 12) + "v" + (7 * C + 8) + "h-" + (2 * C + 12) + "z";
+        silk += "M" + (p.x * C + 9) + "," + (p.y * C + 7) + "m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0";
+      }
+    });
+    var g2 = el("g", { class: "etch" });
+    g2.appendChild(el("path", { d: silk, class: "etch__silk" }));
+    g2.appendChild(el("path", { d: d, class: "etch__cu" }));
+    g2.appendChild(el("path", { d: pads, class: "etch__pad" }));
+    g2.appendChild(el("path", { d: vias, class: "etch__via" }));
+    return g2;
   }
 
   function route() {
@@ -557,4 +640,26 @@
       } else { done("Couldn't copy"); }
     });
   }
+})();
+
+/* SW1: switch between the dark board and the white-mask board, and remember it. */
+(function () {
+  var sw = document.querySelector("[data-theme-switch]");
+  if (!sw) return;
+  var root = document.documentElement, label = sw.querySelector("[data-theme-label]");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function sync() {
+    var light = root.getAttribute("data-theme") === "light";
+    sw.setAttribute("aria-checked", String(light));
+    label.textContent = light ? "Dark mode" : "Light mode";
+    sw.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    if (meta) meta.setAttribute("content", light ? "#cfcabd" : "#000000");
+  }
+  sw.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    sync();
+  });
+  sync();
 })();

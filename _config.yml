@@ -36,3 +36,9 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/img/og.png
