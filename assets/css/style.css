@@ -103,13 +103,15 @@ ul, ol { padding: 0; list-style: none; }
     var(--trace) 21px 24px, transparent 24px 31px,
     var(--trace) 31px 33px, transparent 33px);
 }
-.bus::after { /* vias where the power lines drop to the bottom layer */
-  content: "";
-  position: absolute; left: -3px; bottom: -10px;
-  width: 30px; height: 12px;
-  background:
-    radial-gradient(circle, var(--bench) 0 2px, var(--plate) 2.5px 4.5px, transparent 5px) 0 0 / 11px 12px repeat-x;
-}
+/* Where the four lines drop to the bottom layer (drawn by script) */
+.copper .busvia { fill: var(--bench); stroke: var(--plate); stroke-width: 2; transition: stroke .3s, fill .3s; }
+.copper .busvia--sig.is-on { fill: var(--signal); }
+/* The front of the signal */
+.tail-end { stop-color: #8cf7ff; stop-opacity: 0; }
+.tail-tip { stop-color: #e8feff; stop-opacity: 1; }
+.head__wake { display: none; }
+.head__halo { fill: #8cf7ff; opacity: .22; }
+.head__core { fill: #fff; }
 
 .copper {
   position: absolute; top: 0; left: 0;
@@ -536,7 +538,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
       var(--trace) 8px 11px, transparent 11px 17px,
       var(--trace) 17px 19px, transparent 19px);
   }
-  .bus::after { width: 16px; background-size: 8px 12px; }
   .usb { left: calc(var(--lane-x) - var(--content-x) - 12px); width: 40px; }
   .usb__shell { width: 40px; }
   .usb .ref, .usb__label { display: none; }
@@ -870,7 +871,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 
 /* ---------- Light under the pointer, in both modes ---------- */
 
-:root { --xray-cu: #b98d3c; --xray-pad: #e3bd62; --xray-hole: #04120c; --name-ink: #d8b45c; --name-light: #35c8ff; }
+:root { --xray-cu: #b98d3c; --xray-pad: #e3bd62; --xray-hole: #04120c; --name-ink: #d8b45c; --name-light: rgba(70, 205, 255, .72); }
 
 /* The name takes on the signal's blue where the pointer is */
 .name {
@@ -878,7 +879,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   width: fit-content;
   color: transparent; text-shadow: none;
   background:
-    radial-gradient(11rem circle at var(--nx, -999px) var(--ny, -999px), var(--name-light), transparent),
+    radial-gradient(9rem circle at var(--nx, -999px) var(--ny, -999px), var(--name-light), transparent),
     var(--name-ink);
   -webkit-background-clip: text; background-clip: text;
 }
@@ -893,7 +894,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
     -webkit-mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
     mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
   }
-  .lens.is-on { opacity: .9; }
+  .lens.is-on { opacity: .65; }
   .lens svg { display: block; overflow: visible; transform-origin: 0 0; }
   .lens .etch__cu { fill: none; stroke: var(--xray-cu); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
   .lens .etch__pad { fill: var(--xray-pad); }
@@ -992,6 +993,16 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .copper .etch__pad, :root[data-theme="light"] .copper .etch__via { opacity: .7; }
 :root[data-theme="light"] .copper .etch__silk { opacity: .3; }
 
+/* The running signal. A glow can't be brighter than a pale board, so in
+   daylight it works by colour: a wide blue wake behind a white-hot tip. */
+:root[data-theme="light"] .copper .glow { stroke-width: 11; opacity: .2; }
+:root[data-theme="light"] .tail-end { stop-color: #0f5cf5; }
+:root[data-theme="light"] .tail-tip { stop-color: #0a3fff; }
+:root[data-theme="light"] .head__wake { display: block; opacity: .55; }
+:root[data-theme="light"] .head__halo { fill: #0f5cf5; opacity: .3; r: 13px; }
+:root[data-theme="light"] .head__core { fill: #fff; stroke: #0a3fff; stroke-width: 2.5; r: 4.5px; }
+:root[data-theme="light"] .copper .busvia { stroke: #dd9c10; }
+
 /* Lit LEDs in daylight are a saturated lens with a small halo */
 :root[data-theme="light"] .part.is-on .led,
 :root[data-theme="light"] .part.is-on .bar i.lit,
@@ -1014,5 +1025,5 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .part--hero .testpoint:first-child:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
 :root[data-theme="light"] .testpoint:hover .tp { border-color: #ffcf5c; background: #fff; box-shadow: none; }
 
-:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .6), transparent 75%); }
-:root[data-theme="light"] { --xray-cu: #e08a1b; --xray-pad: #d0740c; --xray-hole: #fff; --name-ink: #075540; --name-light: #0f5cf5; }
+:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .26), transparent 75%); }
+:root[data-theme="light"] { --xray-cu: #e08a1b; --xray-pad: #d0740c; --xray-hole: #fff; --name-ink: #075540; --name-light: rgba(15, 92, 245, .62); }

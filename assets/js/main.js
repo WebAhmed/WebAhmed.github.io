@@ -308,6 +308,14 @@
       light.appendChild(p);
     });
     trunk.pk = packet(td, "pk--sig on", 1.4, true);
+    // Every bus line lands on its own gold via. The signal's lights up when it arrives.
+    var small = window.matchMedia("(max-width: 640px)").matches;
+    (small ? [2, 9.5, sig] : [2.5, 13, 22.5, sig]).forEach(function (x, i, all) {
+      var last = i === all.length - 1;
+      var via = el("circle", { cx: b.x + x, cy: trunk.bottom + 4, r: small ? 2.8 : 3.5, class: "busvia" + (last ? " busvia--sig" : "") });
+      cu.appendChild(via);
+      if (last) trunk.via = via;
+    });
     // Power rides the widest bus line, flowing down the whole board.
     var px = b.x + 2.5;
     packet("M" + px + "," + trunk.top + " L" + px + "," + trunk.bottom, "pk--pwr", 0.6, true);
@@ -315,14 +323,15 @@
     // The head: a short fading tail and a hot point, like a light cycle.
     head = el("g", { class: "head" });
     var grad = el("linearGradient", { id: "tail", x1: "0", y1: "0", x2: "0", y2: "1" });
-    grad.appendChild(el("stop", { offset: "0", "stop-color": "#8cf7ff", "stop-opacity": "0" }));
-    grad.appendChild(el("stop", { offset: "1", "stop-color": "#e8feff", "stop-opacity": "1" }));
+    grad.appendChild(el("stop", { offset: "0", class: "tail-end" }));
+    grad.appendChild(el("stop", { offset: "1", class: "tail-tip" }));
     var defs = el("defs", {});
     defs.appendChild(grad);
     svg.insertBefore(defs, svg.firstChild);
+    head.appendChild(el("path", { d: "M0,-150 L-6,-4 A6,6 0 0 0 6,-4 Z", fill: "url(#tail)", class: "head__wake" }));
     head.appendChild(el("rect", { x: -2, y: -90, width: 4, height: 90, fill: "url(#tail)" }));
-    head.appendChild(el("circle", { r: 9, fill: "#8cf7ff", opacity: ".22" }));
-    head.appendChild(el("circle", { r: 3.2, fill: "#fff" }));
+    head.appendChild(el("circle", { r: 9, class: "head__halo" }));
+    head.appendChild(el("circle", { r: 3.2, class: "head__core" }));
     light.appendChild(head);
 
     // Nav traces: from each menu pin, across under the header, down a lane
@@ -411,7 +420,9 @@
     trunk.glow.style.strokeDashoffset = trunk.len - shown;
     head.setAttribute("transform", "translate(" + trunk.x + "," + (trunk.top + shown) + ")");
     trunk.pk.setAttribute("d", "M" + trunk.x + "," + trunk.top + " L" + trunk.x + "," + (trunk.top + shown));
-    head.style.opacity = shown >= trunk.len - 1 ? 0 : 1;
+    var landed = shown >= trunk.len - 1;
+    head.style.opacity = landed ? 0 : 1;
+    trunk.via.classList.toggle("is-on", landed);
     branches.forEach(function (br) {
       if (reached >= br.y && !br.part.classList.contains("is-on")) powerOn(br);
     });
