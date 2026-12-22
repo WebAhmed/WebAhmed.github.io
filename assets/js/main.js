@@ -47,7 +47,7 @@
   // grid in 45 degree steps, from one pad or via to another. Traces keep
   // clear of each other and of the page. Nothing that fails to connect is
   // drawn, so there are no loose ends. Same seed, same board, every time.
-  // `opts` picks another seed, packs the parts more tightly, or uses vias only.
+  // `opts` picks another seed or packs the parts more tightly.
   function etch(w, h, keep, lines, opts) {
     opts = opts || {};
     var C = 8, gw = Math.ceil(w / C), gh = Math.ceil(h / C);
@@ -78,7 +78,7 @@
     var parts = [], ends = [];
     var tries = Math.round(w * h / (opts.area || 7000));
     for (var i = 0; i < tries; i++) {
-      var gx = 3 + Math.floor(rnd() * (gw - 6)), gy = 3 + Math.floor(rnd() * (gh - 6)), r = opts.vias ? 1 : rnd();
+      var gx = 3 + Math.floor(rnd() * (gw - 6)), gy = 3 + Math.floor(rnd() * (gh - 6)), r = rnd();
       if (r < 0.45) {                       // 0805 resistor or capacitor: two pads
         var vert = rnd() < 0.5;
         var x1 = gx + (vert ? 0 : 3), y1 = gy + (vert ? 3 : 0);
@@ -142,7 +142,7 @@
     }
 
     var d = "";
-    var order = ends.filter(function (e) { return opts.vias || !e.via; });
+    var order = ends.filter(function (e) { return !e.via; });
     order.sort(function () { return rnd() - 0.5; });
     order.forEach(function (sEnd) {
       if (sEnd.n >= sEnd.max || rnd() < 0.3) return;
@@ -360,33 +360,15 @@
 
     if (reduce) reached = trunk.bottom;
     paint();
-    daylight();
+    innerLayer();
   }
 
-  // Light mode shows two more routed layers: one inside the letters of the
-  // name, and an inner copper layer that the pointer reveals like an X-ray.
-  // Both come from the same router, so every trace still joins two pads.
-  var nameEl = board.querySelector(".name");
+  // An inner copper layer that the pointer reveals like an X-ray. It starts at
+  // the first section, so the hero stays clear. It is only seen under a
+  // pointer, so routing it can wait for a quiet moment.
   var lens = board.querySelector("[data-lens]");
-  var lensKey = "", nameKey = "", lensTimer;
-  function daylight() {
-    if (doc.getAttribute("data-theme") !== "light") return;
-    if (nameEl) {
-      var nw = nameEl.offsetWidth, nh = nameEl.offsetHeight;
-      if (nameKey !== nw + "x" + nh) {
-        nameKey = nw + "x" + nh;
-        var art = el("svg", { xmlns: NS, width: nw, height: nh, viewBox: "0 0 " + nw + " " + nh });
-        art.appendChild(etch(nw, nh, [], [], { seed: 77, area: 900, vias: true }));
-        // a background image can't see the page's stylesheet, so carry the colours along
-        var paintAs = {
-          etch__cu: "fill:none;stroke:#17916b;stroke-width:2.2;stroke-linejoin:round",
-          etch__via: "fill:#053b2d;stroke:#f2b632;stroke-width:2"
-        };
-        Array.prototype.forEach.call(art.querySelectorAll("path"), function (n) { n.setAttribute("style", paintAs[n.getAttribute("class")] || "display:none"); });
-        nameEl.style.setProperty("--name-art", 'url("data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(art)) + '")');
-      }
-    }
-    // The X-ray layer is only seen under a pointer, so it can wait for a quiet moment.
+  var lensKey = "", lensTimer;
+  function innerLayer() {
     clearTimeout(lensTimer);
     if (lens && window.matchMedia("(hover: hover)").matches) lensTimer = setTimeout(xray, 900);
   }
@@ -398,7 +380,8 @@
     while (inner.firstChild) inner.removeChild(inner.firstChild);
     inner.setAttribute("width", w);
     inner.setAttribute("height", h);
-    inner.appendChild(etch(w, h, [], [], { seed: 4051, area: 2600 }));
+    var first = offsetIn(board.querySelector('[data-part="U1"]'));
+    inner.appendChild(etch(w, h, [{ x: 0, y: 0, w: w, h: first.y - 60 }, offsetIn(board.querySelector(".site-footer"))], [], { seed: 4051, area: 2600 }));
   }
 
   var navTraces = {}, navHover = null, navPinned = null;
@@ -408,7 +391,10 @@
       navTraces[k].forEach(function (pth) { pth.classList.toggle("on", k === on); });
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
-      a.classList.toggle("is-routed", a.getAttribute("data-route") === on);
+      var key = a.getAttribute("data-route");
+      a.classList.toggle("is-routed", key === on);
+      a.classList.toggle("is-current", key === navPinned); // stays highlighted after a click
+      if (key === navPinned) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
   }
 
@@ -688,18 +674,27 @@
   var lamp = document.querySelector(".lamp");
   var lens = document.querySelector("[data-lens]");
   var nameEl = document.querySelector(".name");
+  var seen = null;
   if (board && lamp && window.matchMedia("(hover: hover)").matches) {
     board.addEventListener("pointermove", function (e) {
       var r = board.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
       lamp.style.setProperty("--lx", x + "px");
       lamp.style.setProperty("--ly", y + "px");
-      if (document.documentElement.getAttribute("data-theme") !== "light") return;
       if (lens) {
         var half = lens.offsetWidth / 2;
         lens.style.transform = "translate(" + (x - half) + "px," + (y - half) + "px)";
         lens.firstElementChild.style.transform = "translate(" + (half - x) + "px," + (half - y) + "px)";
         lens.classList.add("is-on");
+      }
+      // the part under the pointer turns clear there, so the copper shows through it
+      var over = e.target.closest ? e.target.closest(".part:not(.part--hero)") : null;
+      if (seen && seen !== over) seen.style.removeProperty("--px");
+      seen = over;
+      if (over) {
+        var o = over.getBoundingClientRect();
+        over.style.setProperty("--px", (e.clientX - o.left) + "px");
+        over.style.setProperty("--py", (e.clientY - o.top) + "px");
       }
       if (nameEl) {
         var n = nameEl.getBoundingClientRect();
@@ -710,6 +705,7 @@
     board.addEventListener("pointerleave", function () {
       lamp.style.setProperty("--lx", "-999px");
       if (lens) lens.classList.remove("is-on");
+      if (seen) { seen.style.removeProperty("--px"); seen = null; }
       if (nameEl) nameEl.style.setProperty("--nx", "-999px");
     });
   }
