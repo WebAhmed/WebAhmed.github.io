@@ -47,7 +47,9 @@
   // grid in 45 degree steps, from one pad or via to another. Traces keep
   // clear of each other and of the page. Nothing that fails to connect is
   // drawn, so there are no loose ends. Same seed, same board, every time.
-  function etch(w, h, keep, lines) {
+  // `opts` picks another seed, packs the parts more tightly, or uses vias only.
+  function etch(w, h, keep, lines, opts) {
+    opts = opts || {};
     var C = 8, gw = Math.ceil(w / C), gh = Math.ceil(h / C);
     var occ = new Uint8Array(gw * gh);
     function block(x0, y0, x1, y1) {
@@ -60,7 +62,7 @@
       var L = path.getTotalLength();
       for (var t = 0; t <= L; t += 6) { var pt = path.getPointAtLength(t); block(pt.x - 10, pt.y - 10, pt.x + 10, pt.y + 10); }
     });
-    var seed = 20261221;
+    var seed = opts.seed || 20261221;
     function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
     function areaFree(x0, y0, x1, y1) {
       if (x0 < 2 || y0 < 2 || x1 > gw - 3 || y1 > gh - 3) return false;
@@ -74,9 +76,9 @@
 
     // 1. Parts and vias. Each endpoint is a cell a trace may finish on.
     var parts = [], ends = [];
-    var tries = Math.round(w * h / 7000);
+    var tries = Math.round(w * h / (opts.area || 7000));
     for (var i = 0; i < tries; i++) {
-      var gx = 3 + Math.floor(rnd() * (gw - 6)), gy = 3 + Math.floor(rnd() * (gh - 6)), r = rnd();
+      var gx = 3 + Math.floor(rnd() * (gw - 6)), gy = 3 + Math.floor(rnd() * (gh - 6)), r = opts.vias ? 1 : rnd();
       if (r < 0.45) {                       // 0805 resistor or capacitor: two pads
         var vert = rnd() < 0.5;
         var x1 = gx + (vert ? 0 : 3), y1 = gy + (vert ? 3 : 0);
@@ -140,7 +142,7 @@
     }
 
     var d = "";
-    var order = ends.filter(function (e) { return !e.via; });
+    var order = ends.filter(function (e) { return opts.vias || !e.via; });
     order.sort(function () { return rnd() - 0.5; });
     order.forEach(function (sEnd) {
       if (sEnd.n >= sEnd.max || rnd() < 0.3) return;
@@ -326,6 +328,7 @@
     // Nav traces: from each menu pin, across under the header, down a lane
     // beside the bus and into the section's pad. Lit on hover, kept on click.
     navTraces = {};
+    var fresh = [];
     var laneX = b.x + b.w + 10;
     var hdr = offsetIn(board.querySelector(".site-header"));
     var hy = Math.round(hdr.y + hdr.h + 14);
@@ -344,13 +347,58 @@
       var core = el("path", { d: nd, class: "navtrace" });
       light.appendChild(glow); light.appendChild(core);
       var nl = core.getTotalLength();
-      [glow, core].forEach(function (pth) { pth.style.strokeDasharray = nl + " " + nl; pth.style.strokeDashoffset = nl; });
+      [glow, core].forEach(function (pth) { // start unlit, without animating there
+        pth.style.transition = "none";
+        pth.style.strokeDasharray = nl + " " + nl; pth.style.strokeDashoffset = nl;
+      });
+      fresh.push(glow, core);
       navTraces[a.getAttribute("data-route")] = [glow, core];
     });
+    svg.getBoundingClientRect();
+    fresh.forEach(function (pth) { pth.style.transition = ""; });
     showNav();
 
     if (reduce) reached = trunk.bottom;
     paint();
+    daylight();
+  }
+
+  // Light mode shows two more routed layers: one inside the letters of the
+  // name, and an inner copper layer that the pointer reveals like an X-ray.
+  // Both come from the same router, so every trace still joins two pads.
+  var nameEl = board.querySelector(".name");
+  var lens = board.querySelector("[data-lens]");
+  var lensKey = "", nameKey = "", lensTimer;
+  function daylight() {
+    if (doc.getAttribute("data-theme") !== "light") return;
+    if (nameEl) {
+      var nw = nameEl.offsetWidth, nh = nameEl.offsetHeight;
+      if (nameKey !== nw + "x" + nh) {
+        nameKey = nw + "x" + nh;
+        var art = el("svg", { xmlns: NS, width: nw, height: nh, viewBox: "0 0 " + nw + " " + nh });
+        art.appendChild(etch(nw, nh, [], [], { seed: 77, area: 900, vias: true }));
+        // a background image can't see the page's stylesheet, so carry the colours along
+        var paintAs = {
+          etch__cu: "fill:none;stroke:#17916b;stroke-width:2.2;stroke-linejoin:round",
+          etch__via: "fill:#053b2d;stroke:#f2b632;stroke-width:2"
+        };
+        Array.prototype.forEach.call(art.querySelectorAll("path"), function (n) { n.setAttribute("style", paintAs[n.getAttribute("class")] || "display:none"); });
+        nameEl.style.setProperty("--name-art", 'url("data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(art)) + '")');
+      }
+    }
+    // The X-ray layer is only seen under a pointer, so it can wait for a quiet moment.
+    clearTimeout(lensTimer);
+    if (lens && window.matchMedia("(hover: hover)").matches) lensTimer = setTimeout(xray, 900);
+  }
+  function xray() {
+    var w = board.offsetWidth, h = board.offsetHeight;
+    if (lensKey === w + "x" + h) return;
+    lensKey = w + "x" + h;
+    var inner = lens.querySelector("svg");
+    while (inner.firstChild) inner.removeChild(inner.firstChild);
+    inner.setAttribute("width", w);
+    inner.setAttribute("height", h);
+    inner.appendChild(etch(w, h, [], [], { seed: 4051, area: 2600 }));
   }
 
   var navTraces = {}, navHover = null, navPinned = null;
@@ -488,6 +536,12 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
   window.addEventListener("load", function () { route(); });
+  // Light mode sets its text in another face, so the wiring is measured again.
+  doc.addEventListener("themechange", function () {
+    relayout();
+    var was = board.offsetHeight;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (board.offsetHeight !== was) relayout(); });
+  });
 })();
 
 /* Salvaged hardware that reacts to you: the fan and meter follow how fast
@@ -632,13 +686,32 @@
   // Work lamp follows the pointer across the board.
   var board = document.querySelector("[data-board]");
   var lamp = document.querySelector(".lamp");
+  var lens = document.querySelector("[data-lens]");
+  var nameEl = document.querySelector(".name");
   if (board && lamp && window.matchMedia("(hover: hover)").matches) {
     board.addEventListener("pointermove", function (e) {
       var r = board.getBoundingClientRect();
-      lamp.style.setProperty("--lx", (e.clientX - r.left) + "px");
-      lamp.style.setProperty("--ly", (e.clientY - r.top) + "px");
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      lamp.style.setProperty("--lx", x + "px");
+      lamp.style.setProperty("--ly", y + "px");
+      if (document.documentElement.getAttribute("data-theme") !== "light") return;
+      if (lens) {
+        var half = lens.offsetWidth / 2;
+        lens.style.transform = "translate(" + (x - half) + "px," + (y - half) + "px)";
+        lens.firstElementChild.style.transform = "translate(" + (half - x) + "px," + (half - y) + "px)";
+        lens.classList.add("is-on");
+      }
+      if (nameEl) {
+        var n = nameEl.getBoundingClientRect();
+        nameEl.style.setProperty("--nx", (e.clientX - n.left) + "px");
+        nameEl.style.setProperty("--ny", (e.clientY - n.top) + "px");
+      }
     });
-    board.addEventListener("pointerleave", function () { lamp.style.setProperty("--lx", "-999px"); });
+    board.addEventListener("pointerleave", function () {
+      lamp.style.setProperty("--lx", "-999px");
+      if (lens) lens.classList.remove("is-on");
+      if (nameEl) nameEl.style.setProperty("--nx", "-999px");
+    });
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
   wake();
@@ -700,7 +773,8 @@
   }
 })();
 
-/* SW1: switch between the dark board and the white-mask board, and remember it. */
+/* SW1: switch between the dark board and the daylight board, and remember it.
+   The new theme floods out across the board from the switch. */
 (function () {
   var sw = document.querySelector("[data-theme-switch]");
   if (!sw) return;
@@ -711,13 +785,33 @@
     sw.setAttribute("aria-checked", String(light));
     label.textContent = light ? "Dark mode" : "Light mode";
     sw.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-    if (meta) meta.setAttribute("content", light ? "#cfcabd" : "#000000");
+    if (meta) meta.setAttribute("content", light ? "#e6f5ed" : "#000000");
   }
-  sw.addEventListener("click", function () {
-    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+  function apply(next) {
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) {}
     sync();
+    root.dispatchEvent(new CustomEvent("themechange"));
+  }
+  // Fetch the light mode text face as you reach for the switch, before it is needed.
+  sw.addEventListener("pointerenter", function () {
+    if (document.fonts && document.fonts.load) document.fonts.load('500 1em "Atkinson Hyperlegible Next"');
+  }, { once: true });
+  sw.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(next); return; }
+    var r = sw.querySelector(".theme-sw__track").getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.classList.add("is-switching");
+    var vt = document.startViewTransition(function () { apply(next); });
+    vt.ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + far + "px at " + x + "px " + y + "px)"] },
+        { duration: 650, easing: "cubic-bezier(.45, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }, function () {});
+    vt.finished.then(function () { root.classList.remove("is-switching"); }, function () { root.classList.remove("is-switching"); });
   });
   sync();
 })();
