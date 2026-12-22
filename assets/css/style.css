@@ -902,12 +902,13 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .lens .etch__silk { fill: none; stroke: var(--silk); opacity: .3; }
 }
 
-/* The part under the pointer goes clear there. */
+/* The part under the pointer clears a little there: enough to notice the
+   copper behind it, never enough to compete with the words. */
 .part:not(.part--hero) {
-  background: radial-gradient(240px circle at var(--px, -999px) var(--py, -999px), rgba(var(--keep-rgb), .42) 30%, rgba(var(--keep-rgb), var(--part-a)) 100%);
+  background: radial-gradient(240px circle at var(--px, -999px) var(--py, -999px), rgba(var(--keep-rgb), var(--part-near)) 30%, rgba(var(--keep-rgb), var(--part-a)) 100%);
 }
-:root { --part-a: .8; }
-:root[data-theme="light"] { --part-a: .88; }
+:root { --part-a: .8; --part-near: .68; }
+:root[data-theme="light"] { --part-a: .88; --part-near: .76; }
 
 /* Menu buttons light up on hover and stay lit once clicked */
 .pins { gap: 6px 8px; }
