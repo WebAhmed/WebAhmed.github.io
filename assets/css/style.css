@@ -910,10 +910,10 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* the name as bare copper, slightly raised from the laminate */
 :root[data-theme="light"] .name {
   color: transparent;
-  background: linear-gradient(170deg, #c98a4b 0%, #8a4b1c 45%, #6a3812 60%, #b06f37 100%);
-  -webkit-background-clip: text; background-clip: text;
-  text-shadow: none;
-  filter: drop-shadow(0 1px 0 rgba(255, 235, 200, .55)) drop-shadow(0 3px 4px rgba(70, 35, 5, .28));
+  background: none;
+  color: #2e1a0b;
+  /* ink letters sitting on a copper offset, like a two-layer print */
+  text-shadow: .035em .035em 0 #c47a3a, .06em .06em 0 rgba(70, 35, 5, .22);
 }
 :root[data-theme="light"] .name-ar { color: #5b3f22; }
 :root[data-theme="light"] .lede { color: #3a2a1a; }
@@ -949,3 +949,22 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .copper .navtrace--glow { opacity: .28; }
 :root[data-theme="light"] .pins a.is-routed .pin { border-color: #c2410c; background: #c2410c; box-shadow: 0 0 8px rgba(194, 65, 12, .6); }
 :root[data-theme="light"] .theme-sw__track { background: #3a2a1a; box-shadow: inset 0 0 0 1.5px #8f6a3c; }
+
+/* Light mode: firmer type */
+:root[data-theme="light"] {
+  --text: #2a1c0e;
+  --muted: #5a4429;
+}
+:root[data-theme="light"] body { -webkit-text-stroke: .25px currentColor; }
+:root[data-theme="light"] .name, :root[data-theme="light"] .part__title { -webkit-text-stroke: 0; }
+:root[data-theme="light"] .part__title {
+  font-weight: 700; font-size: clamp(2.25rem, 4.2vw, 3.125rem);
+  color: #2e1a0b;
+  text-shadow: .04em .04em 0 rgba(196, 122, 58, .7);
+}
+:root[data-theme="light"] .sub-title { font-weight: 700; color: #2e1a0b; }
+:root[data-theme="light"] .part__back:hover, :root[data-theme="light"] .part__back:focus-visible { color: var(--signal); text-shadow: .04em .04em 0 rgba(13, 124, 132, .25); }
+/* outline buttons fill solid on hover */
+:root[data-theme="light"] .testpoint, :root[data-theme="light"] .toggle { border-color: rgba(var(--silk-rgb), .6); transition: background-color .15s, color .15s, border-color .15s; }
+:root[data-theme="light"] .testpoint:hover, :root[data-theme="light"] .toggle:hover { background: #2e1a0b; border-color: #2e1a0b; color: #f3e6c8; }
+:root[data-theme="light"] .testpoint:hover .tp { border-color: #e0a15e; background: #2e1a0b; box-shadow: 0 0 8px rgba(224, 161, 94, .7); }
