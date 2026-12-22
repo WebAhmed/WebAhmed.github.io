@@ -910,15 +910,12 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root { --part-a: .8; --part-near: .68; }
 :root[data-theme="light"] { --part-a: .88; --part-near: .76; }
 
-/* Menu buttons light up on hover and stay lit once clicked */
-.pins { gap: 6px 8px; }
-.pins > .ref { margin-right: 2px; }
-.pins a { padding: 7px 13px 7px 10px; transition: background-color .15s, color .15s; }
-.pins a:hover, .pins a.is-current { background: var(--signal); color: var(--on-signal); }
-.pins a:hover .pin, .pins a.is-current .pin, .pins a.is-routed .pin { border-color: var(--nixie); background: #fff; box-shadow: none; }
-:root { --on-signal: #05190f; }
-:root[data-theme="light"] { --on-signal: #fff; }
-@media (max-width: 640px) { .pins { gap: 4px; margin-left: -10px; width: auto; } }
+/* Menu items: the pin and its label light up on hover, and stay lit once clicked */
+.pins a { transition: color .15s; }
+.pins a:hover, .pins a.is-current { color: var(--pin-lit); }
+.pins a:hover .pin, .pins a.is-current .pin, .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
+:root { --pin-lit: var(--signal); }
+:root[data-theme="light"] { --pin-lit: #0b4bd0; }
 
 /* ==========================================================
    Light mode: the same board in daylight
@@ -972,7 +969,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Header hardware */
 :root[data-theme="light"] .ref, :root[data-theme="light"] .usb__label { opacity: .85; }
 :root[data-theme="light"] .pin, :root[data-theme="light"] .tp { border-color: var(--plate); background: var(--silk); }
-:root[data-theme="light"] .pins a:hover .pin, :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: #fff; }
+:root[data-theme="light"] .pins a:hover .pin, :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(244, 81, 30, .2); }
 
 /* Parts */
 :root[data-theme="light"] .part:not(.part--hero) {
