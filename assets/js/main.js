@@ -323,8 +323,45 @@
     head.appendChild(el("circle", { r: 3.2, fill: "#fff" }));
     light.appendChild(head);
 
+    // Nav traces: from each menu pin, across under the header, down a lane
+    // beside the bus and into the section's pad. Lit on hover, kept on click.
+    navTraces = {};
+    var laneX = b.x + b.w + 10;
+    var hdr = offsetIn(board.querySelector(".site-header"));
+    var hy = Math.round(hdr.y + hdr.h + 14);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a, i) {
+      var target = document.querySelector('[data-part="' + a.getAttribute("data-route") + '"]');
+      var pin = a.querySelector(".pin");
+      if (!target || !pin) return;
+      var pr = offsetIn(pin), pd = offsetIn(target.querySelector(".part__pad"));
+      var px = Math.round(pr.x + pr.w / 2), py = Math.round(pr.y + pr.h);
+      var ty = Math.round(pd.y + pd.h / 2), tx = Math.round(pd.x);
+      var yy = hy + i * 6;                           // each net gets its own row under the header
+      var lx = laneX + i * 6;                        // and its own lane, so they never overlap
+      var nd = "M" + px + "," + py + " V" + (yy - 8) + " L" + (px - 8) + "," + yy +
+               " H" + (lx + 8) + " L" + lx + "," + (yy + 8) + " V" + (ty - 10) + " L" + (lx + 10) + "," + ty + " H" + tx;
+      var glow = el("path", { d: nd, class: "navtrace navtrace--glow" });
+      var core = el("path", { d: nd, class: "navtrace" });
+      light.appendChild(glow); light.appendChild(core);
+      var nl = core.getTotalLength();
+      [glow, core].forEach(function (pth) { pth.style.strokeDasharray = nl + " " + nl; pth.style.strokeDashoffset = nl; });
+      navTraces[a.getAttribute("data-route")] = [glow, core];
+    });
+    showNav();
+
     if (reduce) reached = trunk.bottom;
     paint();
+  }
+
+  var navTraces = {}, navHover = null, navPinned = null;
+  function showNav() {
+    var on = navHover || navPinned;
+    Object.keys(navTraces).forEach(function (k) {
+      navTraces[k].forEach(function (pth) { pth.classList.toggle("on", k === on); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
+      a.classList.toggle("is-routed", a.getAttribute("data-route") === on);
+    });
   }
 
   function aim() {
@@ -412,13 +449,14 @@
     })(start);
   }
 
-  // Following a pin on the header lights it while the signal travels there.
+  // Menu pins: hover lights the net to that section, a click keeps it lit.
   Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
-    a.addEventListener("click", function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".is-routed"), function (x) { x.classList.remove("is-routed"); });
-      a.classList.add("is-routed");
-      setTimeout(function () { a.classList.remove("is-routed"); }, 1600);
-    });
+    var key = a.getAttribute("data-route");
+    a.addEventListener("pointerenter", function () { navHover = key; showNav(); });
+    a.addEventListener("pointerleave", function () { navHover = null; showNav(); });
+    a.addEventListener("focus", function () { navHover = key; showNav(); });
+    a.addEventListener("blur", function () { navHover = null; showNav(); });
+    a.addEventListener("click", function () { navPinned = key; showNav(); });
   });
 
   var resizeTimer;
@@ -556,19 +594,25 @@
   if (barPart) barPart.addEventListener("poweron", wake);
   if (scopePart) scopePart.addEventListener("poweron", wake);
 
-  // The Experience trace fills as you read down it, and never drains.
-  var jobs = document.querySelector(".jobs");
-  if (jobs) {
-    var fill = 0, fillRaf = 0;
-    var measure = function () {
-      fillRaf = 0;
-      var r = jobs.getBoundingClientRect();
-      var f = reduce ? 1 : (window.innerHeight * 0.62 - r.top) / r.height;
-      f = Math.max(0, Math.min(1, f));
-      if (f > fill) { fill = f; jobs.style.setProperty("--fill", fill.toFixed(4)); }
+  // Experience: each entry's LED lights when you reach it, and the bar to the
+  // next one charges with scroll, draining again if you scroll back up.
+  var jobs = Array.prototype.slice.call(document.querySelectorAll(".job"));
+  if (jobs.length) {
+    var jobRaf = 0;
+    var charge = function () {
+      jobRaf = 0;
+      var line = window.innerHeight * 0.55;
+      jobs.forEach(function (j, i) {
+        var top = j.getBoundingClientRect().top + 10;
+        var next = jobs[i + 1] ? jobs[i + 1].getBoundingClientRect().top + 10 : top;
+        j.classList.toggle("is-lit", reduce || line >= top);
+        var f = reduce ? 1 : (jobs[i + 1] ? (line - top) / (next - top) : 0);
+        j.style.setProperty("--f", Math.max(0, Math.min(1, f)).toFixed(3));
+      });
     };
-    window.addEventListener("scroll", function () { if (!fillRaf) fillRaf = requestAnimationFrame(measure); }, { passive: true });
-    measure();
+    window.addEventListener("scroll", function () { if (!jobRaf) jobRaf = requestAnimationFrame(charge); }, { passive: true });
+    window.addEventListener("resize", charge);
+    charge();
   }
 
   // Work lamp follows the pointer across the board.
