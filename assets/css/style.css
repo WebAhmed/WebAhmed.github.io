@@ -767,7 +767,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Work lamp: the board catches light where the pointer is */
 .lamp {
   position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(460px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 236, 200, .16), rgba(255, 236, 200, .05) 40%, transparent 72%);
+  background: radial-gradient(460px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 236, 200, .06), rgba(255, 236, 200, .02) 40%, transparent 72%);
   transition: opacity .4s;
 }
 
@@ -871,9 +871,10 @@ html:not(.js) [data-nixie-clock] { display: none; }
 
 /* ---------- Light under the pointer, in both modes ---------- */
 
-:root { --xray-cu: #b98d3c; --xray-pad: #e3bd62; --xray-hole: #04120c; --name-ink: #d8b45c; --name-light: rgba(70, 205, 255, .72); }
+:root { --xray-cu: #b98d3c; --xray-pad: #e3bd62; --xray-hole: #04120c; --name-ink: #d8b45c; --name-light: rgba(255, 112, 40, .6); }
 
-/* The name takes on the signal's blue where the pointer is */
+/* The name lights up where the pointer is: ember in the dark, bright
+   emerald in daylight (copper over the green letters turns muddy) */
 .name {
   padding: .06em .04em .1em 0; margin: -.06em -.04em -.1em 0;
   width: fit-content;
@@ -894,7 +895,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
     -webkit-mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
     mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
   }
-  .lens.is-on { opacity: .65; }
+  .lens.is-on { opacity: .5; }
   .lens svg { display: block; overflow: visible; transform-origin: 0 0; }
   .lens .etch__cu { fill: none; stroke: var(--xray-cu); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
   .lens .etch__pad { fill: var(--xray-pad); }
@@ -1023,5 +1024,5 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .part--hero .testpoint:first-child:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
 :root[data-theme="light"] .testpoint:hover .tp { border-color: #ffcf5c; background: #fff; box-shadow: none; }
 
-:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .26), transparent 75%); }
-:root[data-theme="light"] { --xray-cu: #e08a1b; --xray-pad: #d0740c; --xray-hole: #fff; --name-ink: #075540; --name-light: rgba(15, 92, 245, .62); }
+:root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .12), transparent 75%); }
+:root[data-theme="light"] { --xray-cu: #e08a1b; --xray-pad: #d0740c; --xray-hole: #fff; --name-ink: #075540; --name-light: rgba(20, 170, 120, .75); }
