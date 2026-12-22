@@ -33,7 +33,7 @@ layout: default
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U1</span>
   <div class="part__head">
-    <h2 id="do-title" class="part__title" data-decode>What I do</h2>
+    <h2 id="do-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">What I do</a></h2>
     <div class="gadget gadget--fan">
       <span class="ref ref--small" aria-hidden="true">FAN1</span>
       <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
@@ -53,7 +53,7 @@ layout: default
 <section class="part" id="experience" data-part="U2" aria-labelledby="experience-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U2</span>
-  <h2 id="experience-title" class="part__title" data-decode>Experience</h2>
+  <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Experience</a></h2>
   <div class="tenure">
     {% assign years = site.time | date: '%Y' | minus: 2007 %}
     <span class="nixies nixies--big" data-count="{{ years }}" aria-hidden="true">{% assign ds = years | append: '' | split: '' %}{% for d in ds %}<span class="nixie">{{ d }}</span>{% endfor %}</span>
@@ -88,7 +88,7 @@ layout: default
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U3</span>
   <div class="part__head">
-    <h2 id="projects-title" class="part__title" data-decode>Projects</h2>
+    <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Projects</a></h2>
     <div class="gadget gadget--meter">
       <div class="gadget__meter">
         <span class="ref ref--small" aria-hidden="true">M1</span>
@@ -121,7 +121,7 @@ layout: default
 <section class="part" id="skills" data-part="U4" aria-labelledby="skills-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U4</span>
-  <h2 id="skills-title" class="part__title" data-decode>Bill of materials</h2>
+  <h2 id="skills-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Bill of materials</a></h2>
   <p class="part__note">The tools and skills this board is built from.</p>
   <table class="bom">
     <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
@@ -137,7 +137,7 @@ layout: default
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U5</span>
   <div class="part__head">
-    <h2 id="about-title" class="part__title" data-decode>About</h2>
+    <h2 id="about-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">About</a></h2>
     <div class="gadget gadget--bar" aria-hidden="true">
       <span class="ref ref--small">D9</span>
       <span class="hbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
@@ -173,7 +173,7 @@ layout: default
   <span class="hazard" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">J3</span>
   <div class="part__head">
-    <h2 id="contact-title" class="part__title" data-decode>Say hello</h2>
+    <h2 id="contact-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Say hello</a></h2>
     <div class="gadget gadget--scope">
       <span class="ref ref--small" aria-hidden="true">OSC1</span>
       {% include scope.svg %}

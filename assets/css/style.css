@@ -244,6 +244,15 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   margin-bottom: 40px;
   min-height: 1.1em;
 }
+.part__back { color: inherit; text-decoration: none; position: relative; }
+.part__back::after { /* a small silk note that the title goes back up */
+  content: "back to J2"; position: absolute; left: calc(100% + 14px); bottom: .45em; white-space: nowrap;
+  font: 400 .75rem/1 var(--f-body); letter-spacing: .02em; color: var(--muted);
+  opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s;
+}
+.part__back:hover, .part__back:focus-visible { color: var(--signal); }
+.part__back:hover::after, .part__back:focus-visible::after { opacity: 1; transform: none; }
+@media (hover: none) { .part__back::after { opacity: .6; transform: none; content: "\2191 J2"; } }
 .part__note { margin: -28px 0 32px; color: var(--muted); }
 
 .sub-title {
@@ -756,7 +765,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Work lamp: the board catches light where the pointer is */
 .lamp {
   position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(420px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 236, 200, .075), transparent 70%);
+  background: radial-gradient(460px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 236, 200, .16), rgba(255, 236, 200, .05) 40%, transparent 72%);
   transition: opacity .4s;
 }
 
@@ -824,49 +833,6 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Section mask is slightly translucent so the etched copper shows through */
 .part:not(.part--hero) { background: rgba(var(--keep-rgb), .8); }
 
-/* ==========================================================
-   Light mode: the same board with white solder mask
-   ========================================================== */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bench: #cfcabd;
-  --pour: #e8eae2;
-  --keep: #f6f7f2;
-  --keep-rgb: 246, 247, 242;
-  --trace: #cfd5c8;
-  --fr4: #b9b293;
-  --gold: #a87a22;
-  --silk: #17211c;
-  --silk-rgb: 23, 33, 28;
-  --text: #24322a;
-  --muted: #55675d;
-  --signal: #0a93ad;
-  --led-off: #d3d8cd;
-  --etch: #d6dbcf;
-  --via: #b08a3e;
-  --hole: #f6f7f2;
-  --shadow: rgba(60, 55, 40, .28);
-}
-:root[data-theme="light"] .board {
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, .012) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 4px),
-    var(--pour);
-}
-:root[data-theme="light"] .name { text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
-:root[data-theme="light"] .hole { background: var(--bench); }
-:root[data-theme="light"] .tp, :root[data-theme="light"] .pin { background: var(--keep); }
-:root[data-theme="light"] .copper .glow { opacity: .1; }
-:root[data-theme="light"] .copper .pk { stroke: #0a93ad; }
-:root[data-theme="light"] .copper .pk--pwr { stroke: #e0701f; }
-:root[data-theme="light"] .lamp { display: none; }
-:root[data-theme="light"] .part.is-on > .part__pad { background: #e2c27a; box-shadow: 0 0 0 1px var(--signal), 0 0 10px rgba(10, 147, 173, .45); }
-:root[data-theme="light"] .led, :root[data-theme="light"] .bar i, :root[data-theme="light"] .hbar i { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
-:root[data-theme="light"] .part.is-on .led, :root[data-theme="light"] .part.is-on .bar i.lit, :root[data-theme="light"] .hbar i.on { background: #13b5d1; box-shadow: 0 0 6px rgba(19, 181, 209, .7); }
-:root[data-theme="light"] .avail__led { background: #1fae5b; box-shadow: 0 0 6px rgba(31, 174, 91, .7); }
-:root[data-theme="light"] .email:hover { color: var(--signal); text-shadow: none; }
-:root[data-theme="light"] ::selection { color: #fff; }
-
 /* SW1: the theme switch */
 .theme-sw {
   display: inline-flex; align-items: center; gap: 8px;
@@ -889,9 +855,6 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .theme-sw { position: absolute; left: 0; top: 24px; }
   .theme-sw .ref { display: none; }
 }
-:root[data-theme="light"] .part:not(.part--hero) {
-  box-shadow: 0 18px 36px -18px var(--shadow), 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .7);
-}
 
 /* Nav traces: the net from a menu pin down to its section */
 .copper .navtrace { fill: none; stroke: var(--nixie); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; transition: stroke-dashoffset .75s cubic-bezier(.5, 0, .2, 1); }
@@ -899,4 +862,90 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .copper .navtrace.on { stroke-dashoffset: 0 !important; }
 .pins a.is-routed { color: var(--silk); }
 .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
-:root[data-theme="light"] .copper .navtrace { stroke: #e0701f; }
+
+/* ==========================================================
+   Light mode: a vintage phenolic board
+   Old radio and test-gear boards were paper phenolic (FR-2):
+   warm amber laminate, bare copper, ink-brown silkscreen. It keeps
+   the steampunk side of the dark board and never glares.
+   ========================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bench: #2a2019;       /* walnut workbench around the board */
+  --pour: #cfb07a;        /* phenolic laminate */
+  --keep: #ecdfc2;        /* paper-faced keep-out under each part */
+  --keep-rgb: 238, 226, 198;
+  --trace: #b07440;       /* bare copper */
+  --fr4: #8f6a3c;
+  --gold: #8a4b1c;        /* copper lettering, darker to read on paper */
+  --silk: #2b1d10;        /* ink-brown silkscreen for headings */
+  --silk-rgb: 43, 29, 16;
+  --text: #3a2a1a;
+  --muted: #6d5638;
+  --signal: #0d7c84;      /* deep teal, the complement of copper */
+  --led-off: #c9b48c;
+  --etch: #b98852;
+  --via: #9c6a2e;
+  --hole: #2a2019;
+  --shadow: rgba(60, 35, 10, .45);
+  --nixie: #c2410c;
+}
+:root[data-theme="light"] body { background: radial-gradient(1200px 800px at 30% 0%, #3a2c21, var(--bench)); }
+:root[data-theme="light"] .board {
+  background:
+    radial-gradient(900px 600px at 20% 10%, rgba(255, 240, 205, .35), transparent 70%),
+    radial-gradient(800px 700px at 90% 80%, rgba(120, 70, 20, .16), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(90, 55, 20, .025) 0 2px, transparent 2px 7px),
+    var(--pour);
+  box-shadow: 0 0 0 1px #7b5a33, 0 30px 80px -20px rgba(0, 0, 0, .7);
+}
+/* parts: paper-faced, with a soft deckle shadow instead of a hard glow */
+:root[data-theme="light"] .part:not(.part--hero) {
+  background: linear-gradient(180deg, rgba(239, 226, 197, .95), rgba(228, 211, 176, .95));
+  border-color: rgba(120, 80, 40, .35);
+  box-shadow: 0 22px 40px -22px var(--shadow), 0 2px 0 rgba(110, 70, 30, .18), inset 0 1px 0 rgba(255, 250, 235, .9);
+}
+:root[data-theme="light"] .part__title { color: var(--silk); }
+:root[data-theme="light"] .part__back:hover { color: var(--signal); }
+/* the name as bare copper, slightly raised from the laminate */
+:root[data-theme="light"] .name {
+  color: transparent;
+  background: linear-gradient(170deg, #c98a4b 0%, #8a4b1c 45%, #6a3812 60%, #b06f37 100%);
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 235, 200, .55)) drop-shadow(0 3px 4px rgba(70, 35, 5, .28));
+}
+:root[data-theme="light"] .name-ar { color: #5b3f22; }
+:root[data-theme="light"] .lede { color: #3a2a1a; }
+:root[data-theme="light"] .hole { background: var(--bench); box-shadow: 0 0 0 4px #b98a4a, 0 0 0 5px #6d4a22; }
+:root[data-theme="light"] .tp, :root[data-theme="light"] .pin { background: var(--pour); }
+/* copper and light */
+:root[data-theme="light"] .copper .cu { stroke: #a5683a; }
+:root[data-theme="light"] .copper .glow { opacity: .22; }
+:root[data-theme="light"] .copper .pk { stroke: #0f9aa3; }
+:root[data-theme="light"] .copper .pk--pwr { stroke: #c2410c; }
+:root[data-theme="light"] .copper .etch__cu { opacity: .55; }
+:root[data-theme="light"] .copper .etch__silk { opacity: .2; }
+:root[data-theme="light"] .lamp {
+  display: block; mix-blend-mode: soft-light;
+  background: radial-gradient(460px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 246, 220, .75), rgba(255, 240, 210, .2) 45%, transparent 72%);
+}
+:root[data-theme="light"] .part.is-on > .part__pad { background: #f0cf86; box-shadow: 0 0 0 1px var(--signal), 0 0 12px rgba(13, 124, 132, .55); }
+/* LEDs: unlit lenses look like amber glass, lit ones glow properly */
+:root[data-theme="light"] .led, :root[data-theme="light"] .bar i, :root[data-theme="light"] .hbar i, :root[data-theme="light"] .job__pad {
+  box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .25), inset 0 2px 2px rgba(255, 245, 220, .35);
+}
+:root[data-theme="light"] .part.is-on .led, :root[data-theme="light"] .part.is-on .bar i.lit, :root[data-theme="light"] .hbar i.on, :root[data-theme="light"] .job.is-lit .job__pad {
+  background: #12b3bd; box-shadow: 0 0 0 1px #0b6970, 0 0 8px rgba(18, 179, 189, .75);
+}
+:root[data-theme="light"] .job:not(:last-child)::after {
+  background: repeating-linear-gradient(to bottom, #12b3bd 0 5px, transparent 5px 9px);
+  filter: drop-shadow(0 0 3px rgba(18, 179, 189, .55));
+}
+:root[data-theme="light"] .avail__led { background: #23a35a; box-shadow: 0 0 0 1px #17673a, 0 0 8px rgba(35, 163, 90, .7); }
+:root[data-theme="light"] .email:hover { color: var(--signal); text-shadow: none; }
+:root[data-theme="light"] ::selection { background: #0d7c84; color: #fff6e3; }
+:root[data-theme="light"] .copper .navtrace { stroke: #c2410c; }
+:root[data-theme="light"] .copper .navtrace--glow { opacity: .28; }
+:root[data-theme="light"] .pins a.is-routed .pin { border-color: #c2410c; background: #c2410c; box-shadow: 0 0 8px rgba(194, 65, 12, .6); }
+:root[data-theme="light"] .theme-sw__track { background: #3a2a1a; box-shadow: inset 0 0 0 1.5px #8f6a3c; }

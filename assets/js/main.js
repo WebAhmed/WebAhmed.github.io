@@ -449,6 +449,20 @@
     })(start);
   }
 
+  // Two-way street: a section's title takes you back up to the menu, with
+  // that section's trace still lit so you can see where you came from.
+  Array.prototype.forEach.call(document.querySelectorAll(".part__back"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var part = a.closest("[data-part]");
+      var key = part && part.getAttribute("data-part");
+      var link = document.querySelector('[data-route="' + key + '"]');
+      if (link) { navPinned = key; showNav(); }
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      if (link) setTimeout(function () { link.focus({ preventScroll: true }); }, reduce ? 0 : 700);
+    });
+  });
+
   // Menu pins: hover lights the net to that section, a click keeps it lit.
   Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
     var key = a.getAttribute("data-route");
