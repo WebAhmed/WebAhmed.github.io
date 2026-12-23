@@ -16,6 +16,9 @@
   --signal: #8cf7ff;
   --ok: #7dffb0;        /* a status LED that means running */
   --silk-rgb: 238, 242, 234;
+  --btn-line: #2f7a5c;
+  --btn-fill: var(--silk);
+  --btn-ink: var(--btn-line);
   --keep-rgb: 5, 25, 15;
   --led-off: #2b3d34;
   --etch: #164434;
@@ -303,21 +306,28 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .lede--quiet { margin-top: 14px; color: var(--muted); font-size: 1.0625rem; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
-.testpoint {
+/* Every button is an outline that inverts on hover. --btn-line is the border,
+   and in the dark it doubles as the label colour once the fill is on, so it has
+   to read against both the board and --btn-fill. */
+.testpoint, .toggle {
   display: inline-flex; align-items: center; gap: 12px;
-  padding: 11px 18px 11px 12px;
-  border: 1.5px solid rgba(var(--silk-rgb), .5);
-  color: var(--silk); text-decoration: none; font-weight: 700; font-size: .9375rem;
-  transition: border-color .15s, color .15s;
+  border: 1.5px solid var(--btn-line); background: transparent;
+  color: var(--silk); text-decoration: none; font: 700 .9375rem/1.6 var(--f-body);
+  transition: background-color .15s, color .15s, opacity .15s;
 }
+.testpoint { padding: 11px 18px 11px 12px; }
 .tp {
   width: 16px; height: 16px; border-radius: 50%;
   border: 4px solid var(--gold); background: var(--bench);
-  transition: border-color .15s, background-color .15s, box-shadow .15s;
+  transition: border-color .15s, background-color .15s;
 }
-.testpoint:hover { border-color: var(--signal); color: #fff; }
-.testpoint:hover .tp { border-color: var(--signal); background: var(--signal); box-shadow: 0 0 12px var(--signal); }
 .testpoint.is-placeholder { opacity: .6; }
+@media (hover: hover) {
+  .testpoint:hover, .toggle:hover { background: var(--btn-fill); color: var(--btn-ink); opacity: 1; }
+  .testpoint:hover .tp { border-color: var(--btn-ink); background: var(--btn-fill); }
+}
+.testpoint:active, .toggle:active { background: var(--btn-fill); color: var(--btn-ink); opacity: 1; }
+.testpoint:active .tp { border-color: var(--btn-ink); background: var(--btn-fill); }
 
 /* ---------- U1 What I do ---------- */
 
@@ -428,16 +438,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 .photo { width: 100%; max-width: 260px; aspect-ratio: 5 / 6; position: relative; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo--dnp { /* an unpopulated footprint, marked do-not-populate */
-  border: 1.5px dashed rgba(var(--silk-rgb), .45);
-  background:
-    linear-gradient(to top right, transparent calc(50% - 1px), rgba(var(--silk-rgb), .18) 50%, transparent calc(50% + 1px)),
-    linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(var(--silk-rgb), .18) 50%, transparent calc(50% + 1px));
-  display: grid; place-items: center;
-}
-.photo--dnp .ref { position: absolute; top: -.55em; left: 14px; padding: 0 6px; background: var(--keep); }
-.photo--dnp figcaption { background: var(--keep); padding: 4px 10px; font-size: .875rem; color: var(--muted); }
-.about__side .sub-title { margin-top: 40px; font-size: 1.0625rem; }
+.about__side .sub-title { margin-top: 0; font-size: 1.0625rem; }
+.about__side .photo + .sub-title { margin-top: 40px; }
 .edu { display: grid; gap: 18px; font-size: .9375rem; color: var(--muted); }
 .edu strong { color: var(--silk); }
 
@@ -681,13 +683,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 .tx { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 28px; }
 .tx .email { margin-top: 0; }
-.toggle {
-  display: inline-flex; align-items: center; gap: 12px;
-  padding: 8px 16px 8px 10px; min-height: 52px;
-  background: none; border: 1.5px solid rgba(var(--silk-rgb), .5);
-  color: var(--silk); font: 700 .9375rem var(--f-body); cursor: pointer;
-}
-.toggle:hover { border-color: var(--nixie); }
+.toggle { padding: 8px 16px 8px 10px; min-height: 52px; cursor: pointer; }
 .toggle__body {
   position: relative; width: 24px; height: 34px; border-radius: 4px;
   background: linear-gradient(135deg, #d9b86a, #8a6428 55%, #c9a052);
@@ -951,6 +947,9 @@ html:not(.js) [data-nixie-clock] { display: none; }
   --hole: #eef2ee;
   --shadow: rgba(23, 57, 46, .34);
   --nixie: #bf6a35;
+  --btn-line: #94712c;     /* brass outline that fills with plating, never a dark fill */
+  --btn-fill: #e0c583;
+  --btn-ink: var(--silk);
   /* the same calm, open letterforms as B612, but with the in-between weights
      that dark text on a pale ground needs */
   --f-body: "Atkinson Hyperlegible Next", "B612", "Segoe UI", system-ui, sans-serif;
@@ -1021,13 +1020,6 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .chain li:nth-child(3) { --led: var(--ok); }
 :root[data-theme="light"] .chain li:nth-child(4) { --led: var(--signal); }
 :root[data-theme="light"] .part.is-on .chain__pad { box-shadow: 0 0 0 4px color-mix(in srgb, var(--led) 20%, transparent); }
-
-/* Buttons: the first one is solid, and all of them light up teal on hover */
-:root[data-theme="light"] .testpoint, :root[data-theme="light"] .toggle { border-color: var(--silk); transition: background-color .15s, color .15s, border-color .15s; }
-:root[data-theme="light"] .part--hero .testpoint:first-child { background: var(--silk); color: #f3f6f3; }
-:root[data-theme="light"] .testpoint:hover, :root[data-theme="light"] .toggle:hover,
-:root[data-theme="light"] .part--hero .testpoint:first-child:hover { background: var(--signal); border-color: var(--signal); color: #f3f6f3; }
-:root[data-theme="light"] .testpoint:hover .tp { border-color: var(--plate-hi); background: var(--hole); box-shadow: none; }
 
 :root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .1), transparent 75%); }
 :root[data-theme="light"] { --xray-cu: #b48a3a; --xray-pad: #a0772a; --xray-hole: var(--hole); --name-ink: #1a4d3d; --name-light: rgba(62, 148, 116, .7); }

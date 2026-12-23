@@ -19,7 +19,7 @@ The About text and contact blurb are in `index.html`.
 
 ### Placeholders to fill in
 
-- **Photo:** add an image (square, at least 800×800) to `assets/img/` and set `photo: /assets/img/your-file.jpg` in `_config.yml`.
+- **Photo (optional):** the About section shows no photo until you set one. Add an image (portrait, 5:6, at least 600×720) to `assets/img/` and set `photo: /assets/img/your-file.jpg` in `_config.yml`.
 - **LinkedIn:** set `linkedin_url` in `_config.yml` to your profile URL.
 - **Resume:** replace `assets/Ahmed_Abdelaal_Resume.pdf`.
 
