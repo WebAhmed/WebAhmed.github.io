@@ -22,6 +22,10 @@
     - Collect your items in the game
 - title: Explosive kitchen timers, a DayZ mod
   year: 2026
+  links:
+    - label: Code
+      name: Exploding Kitchen Timers on GitHub
+      url: https://github.com/WebAhmed/exploding_kitchen_timers
   text: >-
     This one started with a silly idea: what if the kitchen timers in DayZ did a little more than
     tell time? I built a server-side mod that turns them into explosives in the game. I also added
