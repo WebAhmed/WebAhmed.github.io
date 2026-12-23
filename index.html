@@ -1,176 +1,194 @@
 ---
 layout: default
 ---
-<div id="homePage">
-  <header class="text-center" id="parallax-header">
-    <hgroup id="homeParallaxInfo">
-      <h1 class="intro">Ahmed Abdelaal</h1>
-      <p class="intro">Full Stack Web Developer</p>
-      <a class="resume btn btn-primary" href="/assets/ahmed-abdelaal.pdf">View Resume</a>
-    </hgroup>
-  </header>
-  <div class="container">
-    <section id="about-me">
-      <div class="col-xs-12">
-        <div class="row text-center">
-          <h2 class="figure header">About Me</h2>
-          <p class="figure" >My name is Ahmed. I love food, fitness and techology.</p> 
-          <img class="figure" src="assets/img/me.png">
-        </div>
 
-        <div class="row">
-          <article class="figure">
-            <p>
-              I was born and raised in Egypt until 2007, when I relocated with my family to the United States. 
-            </p>
-            <p>
-              During my college years, I found my love for Fitness, Bodybuilding, and healthy cooking.<br> 
-              Around 2012 I started teaching myself how to build a simple website to raise awareness about exercising and healthy nutrition, and found something that interested me more … programming!
-            </p>
-            <p>
-              In 2014, roughly two years later, I moved to the bay area and immersed myself in the community. I attended some meet-ups, read a few programming books, and practiced through various web tutorials until I got accepted to Dev Bootcamp.
-            </p>
-            <p>
-              DBC is a four-phase program spread out over 19 weeks. During that time I worked over 1,000+ hours learning agile development processes and multiple skills such as how to implement programming languages into development frameworks, Git workflow, how to work well in team and independent settings, as well as how to be productive in a stressful, demanding, and time-constrictive work environments.
-            </p>
-            <p>
-              Now I have a lot more tricks under my sleeves, and I’m eager to continue learning and working on different projects.
-            </p>
-          </article>
-        </div>
-      </section>
-    </div>  
+<section class="part part--hero" data-part="hero" aria-labelledby="name">
+  <span class="part__pad" aria-hidden="true"></span>
+  <div class="hero__text">
+  <h1 id="name" class="name" data-decode>
+    <span class="name__line">Ahmed</span>
+    <span class="name__line">Abdelaal</span>
+  </h1>
+  <p class="name-ar" lang="ar" dir="rtl">أحمد عبد العال</p>
+  <p class="lede">I’m a self-taught technician and tinkerer. A lot of what I know came from taking things apart, asking questions and not giving up when something didn’t work. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Linux is where I feel most at home.</p>
+  <p class="lede lede--quiet avail"><span class="avail__led" aria-hidden="true"></span><span>I’m based in Jacksonville, FL, and currently looking for opportunities in IT, help desk and device repair.</span></p>
+  <p class="actions">
+    <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
+    <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
+  </p>
   </div>
-  <div id="skills-section">
-    <div class="col-xs-8 col-xs-offset-2">
-      <div id="skills">
-        <div class="row">
-          <h2 class="header">Skills</h2>
-        </div>
-        <div class="row">
-          <h3>Front End:</h3>
-          <ul>
-            <div class="col-sm-4">
-              <li class="skill">HTML</li>
-              <li class="skill">CSS</li>
-              <li class="skill">JavaScript</li>
-              <li class="skill">JQuery</li>
-            </div>
-            <div class="col-sm-4">
-              <a href="http://sass-lang.com/">
-                <li class="skill">Sass</li>
-              </a>
-              <a href="http://bourbon.io/">
-                <li class="skill">Bourbon</li>
-              </a>
-              <a href="http://neat.bourbon.io/">
-                <li class="skill">Neat</li>
-              </a>
-              <a href="http://bitters.bourbon.io/">
-                <li class="skill">Bitters</li>
-              </a>
-              <a href="http://refills.bourbon.io/">
-                <li class="skill">Refills</li>
-              </a>
-            </div>
-            <div class="col-sm-4">
-              <a href="http://getbootstrap.com/">
-                <li class="skill">Bootstrap</li>
-              </a>
-              <a href="http://foundation.zurb.com/">
-                <li class="skill">Foundation</li>
-              </a>
-              <a href="http://gruntjs.com/">
-                <li class="skill">GruntJS</li>
-              </a>
-              <a href="http://yeoman.io/">
-                <li class="skill">Yeoman</li>
-              </a>
-            </div>  
-          </ul>
-        </div>
-        <div class="row">
-          <h3>Back End:</h3>
-          <ul>
-            <div class="col-sm-4">
-              <li class="skill">Ruby</li>
-              <li class="skill">Rails</li>
-            </div>
-            <div class="col-sm-4">
-              <li class="skill">Sinatra</li>
-              <li class="skill">Jekyll</li>
-            </div>
-            <div class="col-sm-4">
-              <li class="skill">SQlite</li>
-              <li class="skill">Git</li>
-            </div>
-          </ul>
-        </div>
+  <div class="rework" aria-hidden="true">
+    <svg viewBox="0 0 360 560">
+      <path class="bodge" d="M300 22 C 250 40, 330 120, 262 170 S 170 230, 214 300 S 320 360, 250 430"/>
+      <path class="bodge-hi" d="M300 22 C 250 40, 330 120, 262 170 S 170 230, 214 300 S 320 360, 250 430"/>
+      <g fill="#000" stroke="#d8b45c" stroke-width="3"><circle cx="300" cy="22" r="5"/><circle cx="250" cy="430" r="5"/></g>
+      <path class="blob" d="M293 18 q7 -7 15 0 q5 8 -4 11 q-9 2 -11 -11z"/>
+      <path class="blob" d="M243 426 q8 -6 15 1 q3 9 -6 10 q-10 1 -9 -11z"/>
+    </svg>
+    <p class="sticker"><span class="sticker__pass">QC passed</span>Tested by hand<span class="sticker__sign">A. Abdelaal, {{ site.time | date: "%b %Y" }}</span></p>
+  </div>
+</section>
+
+<section class="part" data-part="U1" aria-labelledby="do-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U1</span>
+  <div class="part__head">
+    <h2 id="do-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">What I do</a></h2>
+    <div class="gadget gadget--fan">
+      <span class="ref ref--small" aria-hidden="true">FAN1</span>
+      <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
+    </div>
+  </div>
+  <ul class="services">
+    {% for s in site.data.services %}
+      <li class="service">
+        <span class="led" aria-hidden="true"></span><span class="ref ref--small" aria-hidden="true">D{{ forloop.index }}</span>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="part" id="experience" data-part="U2" aria-labelledby="experience-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U2</span>
+  <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Experience</a></h2>
+  <div class="tenure">
+    {% assign years = site.time | date: '%Y' | minus: 2007 %}
+    <span class="nixies nixies--big" data-count="{{ years }}" aria-hidden="true">{% assign ds = years | append: '' | split: '' %}{% for d in ds %}<span class="nixie">{{ d }}</span>{% endfor %}</span>
+    <p class="tenure__label">My first tech job was in 2007. A lot has changed in the {{ years }} years since, but my interest in technology hasn’t.</p>
+  </div>
+  <ol class="jobs">
+    {% for job in site.data.experience.technical %}
+      <li class="job">
+        <span class="job__pad" aria-hidden="true"></span>
+        <p class="job__when">{{ job.dates }}</p>
+        <h3 class="job__role">{{ job.role }}</h3>
+        <p class="job__org">{{ job.org }}, {{ job.place }}</p>
+        <ul class="job__points">
+          {% for point in job.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+  <h3 class="sub-title">Leading teams</h3>
+  <ul class="leads">
+    {% for job in site.data.experience.leadership %}
+      <li>
+        <p class="job__when">{{ job.dates }}</p>
+        <p><strong>{{ job.role }}</strong>, {{ job.org }}, {{ job.place }}</p>
+        <p class="leads__text">{{ job.text }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="part" id="projects" data-part="U3" aria-labelledby="projects-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U3</span>
+  <div class="part__head">
+    <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Projects</a></h2>
+    <div class="gadget gadget--meter">
+      <div class="gadget__meter">
+        <span class="ref ref--small" aria-hidden="true">M1</span>
+        {% include meter.svg %}
       </div>
     </div>
   </div>
-  <footer >
-    <div id="contact-links">
-      <div class="container">
-        <div class="col-xs-12">
-          <div class="row">
-            <h2 class="header" >Contact</h2>
-            <p>I'm currently available for work. If you're interested in working with me get in touch and let’s grab a coffee.</p>
-          </div>
-          
-          
-          <div class="row">
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="mailto:ahmed1500@gmail.com">
-                <i class="fa fa-envelope-o"></i>
-              </a>
-            </div>
+  {% assign hero_project = site.data.projects | where: "featured", true | first %}
+  <article class="feature">
+    <p class="job__when">{{ hero_project.year }}</p>
+    <h3 class="feature__title">{{ hero_project.title }}</h3>
+    {% for paragraph in hero_project.text %}<p class="feature__text">{{ paragraph }}</p>{% endfor %}
+    {% include project-links.html links=hero_project.links %}
+    <ol class="chain" aria-label="How it works, step by step">
+      {% for step in hero_project.steps %}<li><span class="chain__pad" aria-hidden="true"></span>{{ step }}</li>{% endfor %}
+    </ol>
+    <p class="stack">Built with {{ hero_project.stack | join: ", " }}</p>
+  </article>
+  <ul class="others">
+    {% for p in site.data.projects %}{% unless p.featured %}
+      <li>
+        {% if p.year %}<p class="job__when">{{ p.year }}</p>{% endif %}
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.text }}</p>
+        {% include project-links.html links=p.links %}
+        {% if p.stack %}<p class="stack">Built with {{ p.stack | join: ", " }}</p>{% endif %}
+      </li>
+    {% endunless %}{% endfor %}
+  </ul>
+</section>
 
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.linkedin.com/in/webahmed">
-                <i class="fa fa-linkedin"></i>
-              </a>
-            </div>
+<section class="part" id="skills" data-part="U4" aria-labelledby="skills-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U4</span>
+  <h2 id="skills-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Bill of materials</a></h2>
+  <p class="part__note">The tools I’ve worked with, learned from and built things with over the years.</p>
+  <table class="bom">
+    <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
+    <tbody>
+      {% for g in site.data.skills %}
+        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty"><span class="bar" aria-hidden="true">{% for n in (1..10) %}<i style="--i:{{ n }}"{% if n <= g.items.size %} class="lit"{% endif %}></i>{% endfor %}</span>{{ g.items | size }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
 
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://github.com/WebAhmed">
-                <i class="fa fa-github-alt"></i>
-              </a>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.facebook.com/Ahmed1500">
-                <i class="fa fa-facebook"></i>
-              </a>
-            </div>
+<section class="part" id="about" data-part="U5" aria-labelledby="about-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">U5</span>
+  <div class="part__head">
+    <h2 id="about-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">About</a></h2>
+    <div class="gadget gadget--bar" aria-hidden="true">
+      <span class="ref ref--small">D9</span>
+      <span class="hbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
+    </div>
+  </div>
+  <div class="about">
+    <div class="about__story">
+      <p>I’ve always enjoyed taking things apart, figuring out how they work and seeing if I can fix them or make them better. I started experimenting with electronics at a young age, and over the years, that interest grew into programming, Linux, networking and home automation.</p>
+      <p>I’m mostly self-taught. A lot of what I’ve learned came from working on personal projects, making mistakes and spending hours figuring things out. I also attended Dev Bootcamp, where I studied full-stack web development. I particularly enjoy backend development and working on projects that involve both hardware and software.</p>
+      <p>I currently work at Staples in Jacksonville, Florida. In my free time, I’m usually working on a coding project, tinkering with electronics or doing something related to gaming. I also enjoy cooking and working out.</p>
+      <p>One of my favorite things about technology is that there’s no shortage of things to learn. Even after all these years, I still get excited when I discover something new or finally solve a problem that’s been driving me crazy.</p>
+    </div>
+    <div class="about__side">
+      {% if site.photo %}
+        <figure class="photo"><img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720"></figure>
+      {% endif %}
+      <h3 class="sub-title">Certifications and education</h3>
+      <ul class="edu">
+        {% for e in site.data.education %}
+          <li><strong>{{ e.title }}</strong><br>{{ e.org }}<br><span class="job__when">{{ e.dates }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
 
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://twitter.com/Z1Ahmed">
-                <i class="fa fa-twitter"></i>
-              </a>
-            </div>
-
-            <div class="col-sm-4 ">
-              <a class="contact-link" href="https://www.google.com/+ahmedabdelaalweb">
-                <i class="fa fa-google-plus"></i>
-              </a>
-            </div>
-          </div>
-
-          <div class="row">
-            <a class="resume btn btn-primary" href="/assets/ahmed-abdelaal.pdf">View Resume</a>
-          </div>
-        </div>
-      </div>
-    </div> 
-  </footer>
-</div>
-
-
-
-
-
-
-  
-
+<section class="part part--out" id="contact" data-part="J3" aria-labelledby="contact-title">
+  <span class="part__pad" aria-hidden="true"></span>
+  <span class="hazard" aria-hidden="true"></span>
+  <span class="ref" aria-hidden="true">J3</span>
+  <div class="part__head">
+    <h2 id="contact-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Let’s talk</a></h2>
+    <div class="gadget gadget--scope">
+      <span class="ref ref--small" aria-hidden="true">OSC1</span>
+      {% include scope.svg %}
+    </div>
+  </div>
+  <p class="contact__text">I’d love to hear from you. I’m looking for opportunities in technical support, IT and help desk, and I’m also open to working on IoT and web development projects. If you think I could help with something, or you just want to talk about a project, feel free to send me an email. Email is the best way to reach me.</p>
+  <div class="tx">
+    <a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    <button class="toggle" type="button" data-copy="{{ site.email }}" aria-pressed="false">
+      <span class="toggle__body" aria-hidden="true"><span class="toggle__lever"></span></span>
+      <span class="toggle__lamp" aria-hidden="true"></span>
+      <span class="toggle__text" data-copy-label>Copy email</span>
+    </button>
+  </div>
+  <p class="actions">
+    <a class="testpoint" href="https://github.com/{{ site.github_username }}"><span class="tp" aria-hidden="true"></span>GitHub</a>
+    <a class="testpoint{% if site.linkedin_url contains 'placeholder' %} is-placeholder{% endif %}" href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} title="LinkedIn link coming soon"{% endif %}><span class="tp" aria-hidden="true"></span>LinkedIn</a>
+    <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Resume (PDF)</a>
+  </p>
+</section>

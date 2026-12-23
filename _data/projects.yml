@@ -1,0 +1,46 @@
+- title: Trading website for a DayZ server
+  year: 2026
+  featured: true
+  stack: [Next.js, React, TypeScript, Tailwind CSS, Prisma, PostgreSQL]
+  text:
+    - >-
+      I play DayZ, and one of the things I enjoy about the game is what people build around it.
+      I joined a <a href="https://neo-farmers.com/">community</a> project to help the owner improve a live trading website that connects
+      to a DayZ server. Players can buy and sell items with one another or with the in-game
+      trader and collect them inside the game.
+    - >-
+      I’ve redesigned the website, addressed security issues and built two mini-games for it: a
+      slot machine and a scratch-off lottery ticket.
+  links:
+    - label: Website
+      name: Josh Dog’s Last Light
+      url: https://joshdogslastlight.com/
+  steps:
+    - Sign in with Steam
+    - Trade on the website
+    - Receive a code
+    - Collect your items in the game
+- title: Explosive kitchen timers, a DayZ mod
+  text: >-
+    This one started with a silly idea: what if the kitchen timers in DayZ did a little more than
+    tell time? I built a server-side mod that turns them into explosives in the game. I also added
+    a setting that lets the server owner choose who can trigger them: one specific player,
+    everyone or nobody.
+- title: Home automation system
+  year: 2021
+  stack: [Arduino, Raspberry Pi, Ruby on Rails]
+  links:
+    - label: Code
+      name: homeWowMuchControl on GitLab
+      url: https://gitlab.com/WebAhmed/homewowmuchcontrol
+  text: >-
+    I wanted to be able to control my heat and lighting from a web page, so I built a system
+    myself, from the wiring to the software. An Arduino reads the temperature and switches devices
+    on and off, and a Raspberry Pi connects the system to the web. It was a fun way to bring my
+    interests in electronics and web development together.
+- title: Spaghetti Text
+  year: 2015
+  stack: [Sinatra, Twilio API]
+  text: >-
+    One of my earlier web projects was an SMS alert app. I built the front end and back end myself
+    and used the Twilio API to send text messages.

@@ -1,0 +1,3 @@
+{% if include.links %}<ul class="credit">
+  {% for link in include.links %}<li>{{ link.label }}: <a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}
+</ul>{% endif %}

@@ -1,27 +1,44 @@
-# Site settings
 title: Ahmed Abdelaal
-email: ahmed@fitucated.com
-name: "Ahmed Abdelaal"
-description: "Full Stack Ruby on Rails Developer"
-baseurl: "" # the subpath of your site, e.g. /blog/
-url: "http://WebAhmed.github.io" # the base hostname & protocol for your site
+name: Ahmed Abdelaal
+tagline: Technical support, IoT and web development
+description: >-
+  Ahmed Abdelaal is a technical support professional in Jacksonville, FL, with a
+  background in computer and mobile device repair, networking, Linux, IoT and
+  full-stack web development. He builds projects with Arduino, ESP32 and
+  Raspberry Pi and speaks Arabic and English.
+url: "https://webahmed.github.io"
+baseurl: ""
+lang: en
 
-sass:
-  sass_dir: assets/css
-  style: :nested
+email: WebAhmed.dev@gmail.com
+location: Jacksonville, FL
+resume: /assets/Ahmed_Abdelaal_Resume.pdf
+github_username: WebAhmed
+# Placeholder: replace with your real profile URL, e.g. https://www.linkedin.com/in/your-handle
+linkedin_url: "#linkedin-placeholder"
 
-# Tags (tag cloud)
-tag_page_layout: tag_page
-tag_page_dir: tag
-tag_permalink_style: pretty
+author:
+  name: Ahmed Abdelaal
+social:
+  name: Ahmed Abdelaal
+  links:
+    - https://github.com/WebAhmed
 
-# Social Media
-twitter_username: Z1ahmed
-github_username:  WebAhmed
-
-# Build settings
 markdown: kramdown
 permalink: pretty
-paginate: 10
-plugins: [jekyll-paginate]
-port: 3000
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+exclude:
+  - README.md
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/img/og.png

@@ -1,0 +1,21 @@
+- title: Tech support and repair
+  text: >-
+    I enjoy getting to the bottom of a problem, whether it’s a computer that won’t boot, a slow
+    laptop or a phone that isn’t behaving. I work with computers, phones and tablets, and support
+    Windows, macOS and Linux. I also take the time to explain what went wrong and what I did to
+    fix it.
+  node: support
+- title: Networks and IoT
+  text: >-
+    I set up and secure Wi-Fi networks for homes and small businesses. In my spare time, I like
+    experimenting with Arduino, ESP32 and Raspberry Pi, especially when I can use them to solve a
+    problem around the house.
+  node: iot
+- title: Web development
+  text: >-
+    I build full-stack web applications using Ruby on Rails, React and PostgreSQL. I particularly
+    enjoy backend development, working with APIs and connecting different systems. I’ve also been
+    incorporating AI tools into my development workflow to explore ideas, troubleshoot problems
+    and learn new technologies. I still make an effort to understand the code I work with and how
+    everything fits together.
+  node: web

@@ -1,22 +1,34 @@
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}</title>
-  <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}">
-  <!-- Bootstrap -->
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.4/css/bootstrap.min.css">
-  <!-- SmartMenus jQuery Bootstrap Addon CSS -->
-  <link href="/assets/css/jquery.smartmenus.bootstrap.css" rel="stylesheet">
-  <!-- google fonts -->
-  <link href='http://fonts.googleapis.com/css?family=Lora|Monoton|Dancing+Script|Raleway|' rel='stylesheet' type='text/css'>
-  <!-- Font-awesome -->
-  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="/assets/css/main.css">
-  <!-- favicon -->
-  <link rel="icon" type="image" href="/assets/img/favicon.ico">
-  <!-- RSS feed -->
-  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ "/feed.xml" | prepend: site.baseurl | prepend: site.url }}" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <script>
+    /* Apply the saved theme before the page paints, so it never flashes the wrong one. */
+    (function () { try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  {% seo %}
+  <meta name="author" content="{{ site.name }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "{{ site.name }}",
+    "alternateName": "أحمد عبد العال",
+    "url": "{{ site.url }}",
+    "image": "{{ '/assets/img/og.png' | absolute_url }}",
+    "jobTitle": "Technical support and IoT developer",
+    "description": {{ site.description | jsonify }},
+    "address": { "@type": "PostalAddress", "addressLocality": "Jacksonville", "addressRegion": "FL", "addressCountry": "US" },
+    "knowsLanguage": ["English", "Arabic"],
+    "knowsAbout": ["Technical support", "computer repair", "Linux", "networking", "IoT", "Arduino", "ESP32", "Raspberry Pi", "Ruby on Rails", "React"],
+    "sameAs": ["https://github.com/{{ site.github_username }}"{% unless site.linkedin_url contains 'placeholder' %}, "{{ site.linkedin_url }}"{% endunless %}]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&family=B612:ital,wght@0,400;0,700;1,400&family=Noto+Kufi+Arabic:wght@500&family=Tektur:wdth,wght@75..100,400..800&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="icon" href="{{ '/assets/img/favicon.png' | relative_url }}" type="image/png">
 </head>

@@ -39,3 +39,9 @@ Thumbs.db
 # Directories
 /_site
 /.sass-cache
+
+_site/
+.jekyll-cache/
+.sass-cache/
+Gemfile.lock
+vendor/

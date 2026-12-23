@@ -1,0 +1,21 @@
+<header class="site-header">
+  <div class="usb" aria-hidden="true"><span class="ref">J1</span><span class="usb__shell"></span><span class="usb__label">5V in</span><span class="act"><span class="act__led" data-act="tx"></span><span class="act__led" data-act="rx"></span></span></div>
+  <nav class="pins" aria-label="Main">
+    <span class="ref" aria-hidden="true">J2</span>
+    <a href="{{ '/#experience' | relative_url }}" data-route="U2"><span class="pin" aria-hidden="true"></span>Experience</a>
+    <a href="{{ '/#projects' | relative_url }}" data-route="U3"><span class="pin" aria-hidden="true"></span>Projects</a>
+    <a href="{{ '/#about' | relative_url }}" data-route="U5"><span class="pin" aria-hidden="true"></span>About</a>
+    <a href="{{ '/#contact' | relative_url }}" data-route="J3"><span class="pin" aria-hidden="true"></span>Contact</a>
+    <a href="{{ site.resume | relative_url }}"><span class="pin" aria-hidden="true"></span>Resume</a>
+  </nav>
+  <button class="theme-sw" type="button" role="switch" aria-checked="false" data-theme-switch>
+    <span class="ref" aria-hidden="true">SW1</span>
+    <span class="theme-sw__track" aria-hidden="true"><span class="theme-sw__knob"></span></span>
+    <span data-theme-label>Light mode</span>
+  </button>
+  <p class="rtc">
+    <span class="ref" aria-hidden="true">U9</span>
+    <span class="nixies" data-nixie-clock aria-hidden="true"><span class="nixie">0</span><span class="nixie">0</span><span class="nixie-colon"></span><span class="nixie">0</span><span class="nixie">0</span></span>
+    <span class="rtc__where" data-clock>Jacksonville, FL</span>
+  </p>
+</header>
