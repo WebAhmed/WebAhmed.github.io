@@ -10,7 +10,9 @@ url: "https://webahmed.github.io"
 baseurl: ""
 lang: en
 
-email: WebAhmed.dev@gmail.com
+# The email address, encoded so address-harvesting bots can't read it here or in
+# the page. README.md shows how to encode a new one. Never write it out plainly.
+email_code: "90 105 103 71 111 117 110 110 57 112 114 132 79 119 126 115 124 128 67 121 134 133"
 location: Jacksonville, FL
 resume: /assets/Ahmed_Abdelaal_Resume.pdf
 github_username: WebAhmed

@@ -760,21 +760,33 @@
     });
   });
 
-  // Copy switch on the contact connector
-  var sw = document.querySelector("[data-copy]");
+  // Email switch on the contact connector. The address is decoded only on the
+  // first tap, which shows it and opens an email; after that the switch copies it.
+  var sw = document.querySelector("[data-email]");
   if (sw) {
-    var label = sw.querySelector("[data-copy-label]");
-    var timer;
+    var label = sw.querySelector("[data-email-label]");
+    var slot = document.querySelector("[data-email-slot]");
+    var address = "", timer;
+    var done = function (msg) {
+      label.textContent = msg;
+      clearTimeout(timer);
+      timer = setTimeout(function () { sw.setAttribute("aria-pressed", "false"); label.textContent = "Copy email"; }, 2200);
+    };
     sw.addEventListener("click", function () {
-      var text = sw.getAttribute("data-copy");
       sw.setAttribute("aria-pressed", "true");
-      var done = function (msg) {
-        label.textContent = msg;
-        clearTimeout(timer);
-        timer = setTimeout(function () { sw.setAttribute("aria-pressed", "false"); label.textContent = "Copy email"; }, 2200);
-      };
+      if (!address) {
+        address = sw.getAttribute("data-email").split(" ").map(function (n, i) { return String.fromCharCode(n - i - 3); }).join("");
+        var link = document.createElement("a");
+        link.className = "email";
+        link.href = "mailto:" + address;
+        link.textContent = address;
+        slot.appendChild(link);
+        done("Opening email");
+        link.click();
+        return;
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done("Copied!"); }, function () { done("Couldn’t copy"); });
+        navigator.clipboard.writeText(address).then(function () { done("Copied!"); }, function () { done("Couldn’t copy"); });
       } else { done("Couldn’t copy"); }
     });
   }

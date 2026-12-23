@@ -43,8 +43,8 @@ layout: default
     {% for s in site.data.services %}
       <li class="service">
         <span class="led" aria-hidden="true"></span><span class="ref ref--small" aria-hidden="true">D{{ forloop.index }}</span>
-        <h3>{{ s.title }}</h3>
-        <p>{{ s.text }}</p>
+        <h3 class="entry__title">{{ s.title }}</h3>
+        <p class="entry__text">{{ s.text }}</p>
       </li>
     {% endfor %}
   </ul>
@@ -53,35 +53,43 @@ layout: default
 <section class="part" id="experience" data-part="U2" aria-labelledby="experience-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="ref" aria-hidden="true">U2</span>
-  <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Experience</a></h2>
-  <div class="tenure">
-    {% assign years = site.time | date: '%Y' | minus: 2007 %}
-    <span class="nixies nixies--big" data-count="{{ years }}" aria-hidden="true">{% assign ds = years | append: '' | split: '' %}{% for d in ds %}<span class="nixie">{{ d }}</span>{% endfor %}</span>
-    <p class="tenure__label">My first tech job was in 2007. A lot has changed in the {{ years }} years since, but my interest in technology hasn’t.</p>
+  <div class="part__head">
+    <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Experience</a></h2>
+    <div class="tenure">
+      {% assign years = site.time | date: '%Y' | minus: 2007 %}
+      <p class="tenure__label">My first tech job was in 2007. A lot has changed in the {{ years }} years since, but my interest in technology hasn’t.</p>
+      <div class="gadget" aria-hidden="true">
+        <span class="ref ref--small">DS1</span>
+        <span class="nixies nixies--big" data-count="{{ years }}">{% assign ds = years | append: '' | split: '' %}{% for d in ds %}<span class="nixie">{{ d }}</span>{% endfor %}</span>
+      </div>
+    </div>
   </div>
   <ol class="jobs">
     {% for job in site.data.experience.technical %}
       <li class="job">
         <span class="job__pad" aria-hidden="true"></span>
-        <p class="job__when">{{ job.dates }}</p>
-        <h3 class="job__role">{{ job.role }}</h3>
-        <p class="job__org">{{ job.org }}, {{ job.place }}</p>
+        <p class="when">{{ job.dates }}</p>
+        <h3 class="entry__title">{{ job.role }}</h3>
+        <p class="entry__org">{{ job.org }}, {{ job.place }}</p>
         <ul class="job__points">
           {% for point in job.points %}<li>{{ point }}</li>{% endfor %}
         </ul>
       </li>
     {% endfor %}
   </ol>
-  <h3 class="sub-title">Leading teams</h3>
-  <ul class="leads">
-    {% for job in site.data.experience.leadership %}
-      <li>
-        <p class="job__when">{{ job.dates }}</p>
-        <p><strong>{{ job.role }}</strong>, {{ job.org }}, {{ job.place }}</p>
-        <p class="leads__text">{{ job.text }}</p>
-      </li>
-    {% endfor %}
-  </ul>
+  <div class="part__side">
+    <h3 class="sub-title">Leading teams</h3>
+    <ul class="entries leads">
+      {% for job in site.data.experience.leadership %}
+        <li>
+          <p class="when">{{ job.dates }}</p>
+          <h4 class="entry__title">{{ job.role }}</h4>
+          <p class="entry__org">{{ job.org }}, {{ job.place }}</p>
+          <p class="entry__text">{{ job.text }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
 </section>
 
 <section class="part" id="projects" data-part="U3" aria-labelledby="projects-title">
@@ -90,15 +98,13 @@ layout: default
   <div class="part__head">
     <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Projects</a></h2>
     <div class="gadget gadget--meter">
-      <div class="gadget__meter">
-        <span class="ref ref--small" aria-hidden="true">M1</span>
-        {% include meter.svg %}
-      </div>
+      <span class="ref ref--small" aria-hidden="true">M1</span>
+      {% include meter.svg %}
     </div>
   </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
   <article class="feature">
-    <p class="job__when">{{ hero_project.year }}</p>
+    <p class="when">{{ hero_project.year }}</p>
     <h3 class="feature__title">{{ hero_project.title }}</h3>
     {% for paragraph in hero_project.text %}<p class="feature__text">{{ paragraph }}</p>{% endfor %}
     {% include project-links.html links=hero_project.links %}
@@ -107,12 +113,12 @@ layout: default
     </ol>
     <p class="stack">Built with {{ hero_project.stack | join: ", " }}</p>
   </article>
-  <ul class="others">
+  <ul class="entries others part__side">
     {% for p in site.data.projects %}{% unless p.featured %}
       <li>
-        {% if p.year %}<p class="job__when">{{ p.year }}</p>{% endif %}
-        <h3>{{ p.title }}</h3>
-        <p>{{ p.text }}</p>
+        {% if p.year %}<p class="when">{{ p.year }}</p>{% endif %}
+        <h3 class="entry__title">{{ p.title }}</h3>
+        <p class="entry__text">{{ p.text }}</p>
         {% include project-links.html links=p.links %}
         {% if p.stack %}<p class="stack">Built with {{ p.stack | join: ", " }}</p>{% endif %}
       </li>
@@ -129,7 +135,7 @@ layout: default
     <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
     <tbody>
       {% for g in site.data.skills %}
-        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty"><span class="bar" aria-hidden="true">{% for n in (1..10) %}<i style="--i:{{ n }}"{% if n <= g.items.size %} class="lit"{% endif %}></i>{% endfor %}</span>{{ g.items | size }}</td></tr>
+        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty"><span class="bar" aria-hidden="true">{% for n in (1..10) %}<i style="--i:{{ n }}"{% if n <= g.items.size %} class="lit"{% endif %}></i>{% endfor %}</span><span class="bom__num">{{ g.items | size }}</span></td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -153,14 +159,18 @@ layout: default
       <p>I currently work at Staples in Jacksonville, Florida. In my free time, I’m usually working on a coding project, tinkering with electronics or doing something related to gaming. I also enjoy cooking and working out.</p>
       <p>One of my favorite things about technology is that there’s no shortage of things to learn. Even after all these years, I still get excited when I discover something new or finally solve a problem that’s been driving me crazy.</p>
     </div>
-    <div class="about__side">
+    <div class="about__side part__side">
       {% if site.photo %}
         <figure class="photo"><img src="{{ site.photo | relative_url }}" alt="Portrait of Ahmed Abdelaal" width="600" height="720"></figure>
       {% endif %}
       <h3 class="sub-title">Certifications and education</h3>
-      <ul class="edu">
+      <ul class="entries edu">
         {% for e in site.data.education %}
-          <li><strong>{{ e.title }}</strong><br>{{ e.org }}<br><span class="job__when">{{ e.dates }}</span></li>
+          <li>
+            <p class="when">{{ e.dates }}</p>
+            <h4 class="entry__title">{{ e.title }}</h4>
+            <p class="entry__org">{{ e.org }}</p>
+          </li>
         {% endfor %}
       </ul>
     </div>
@@ -180,12 +190,13 @@ layout: default
   </div>
   <p class="contact__text">I’d love to hear from you. I’m looking for opportunities in technical support, IT and help desk, and I’m also open to working on IoT and web development projects. If you think I could help with something, or you just want to talk about a project, feel free to send me an email. Email is the best way to reach me.</p>
   <div class="tx">
-    <a class="email" href="mailto:{{ site.email }}">{{ site.email }}</a>
-    <button class="toggle" type="button" data-copy="{{ site.email }}" aria-pressed="false">
+    <button class="toggle" type="button" data-email="{{ site.email_code }}" aria-pressed="false">
       <span class="toggle__body" aria-hidden="true"><span class="toggle__lever"></span></span>
       <span class="toggle__lamp" aria-hidden="true"></span>
-      <span class="toggle__text" data-copy-label>Copy email</span>
+      <span class="toggle__text" data-email-label>Email me</span>
     </button>
+    <span class="email-slot" role="status" data-email-slot></span>
+    <noscript>Turn on JavaScript to see my email address.</noscript>
   </div>
   <p class="actions">
     <a class="testpoint" href="https://github.com/{{ site.github_username }}"><span class="tp" aria-hidden="true"></span>GitHub</a>

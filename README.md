@@ -8,14 +8,24 @@ Most content lives in data files, so updates don't need HTML:
 
 | File | What it holds |
 | --- | --- |
-| `_config.yml` | Name, email, location, resume path, GitHub username, LinkedIn URL, photo |
-| `_data/services.yml` | The three "what I do" areas (also label the hero diagram) |
+| `_config.yml` | Name, encoded email, location, resume path, GitHub username, LinkedIn URL, photo |
+| `_data/services.yml` | The three "what I do" areas  |
 | `_data/experience.yml` | Technical roles and leadership roles |
 | `_data/projects.yml` | Project cards; `featured: true` makes the large card |
 | `_data/skills.yml` | Skill groups |
 | `_data/education.yml` | Certifications and education |
 
 The About text and contact blurb are in `index.html`.
+
+### Changing the email address
+
+The address is never written out in this repo or in the page, so spam bots can't collect it. To change it, run this in a browser console and paste the result into `email_code` in `_config.yml`:
+
+```js
+[..."you@example.com"].map((c, i) => c.charCodeAt(0) + i + 3).join(" ")
+```
+
+Keep the address out of the resume PDF in `assets/` too.
 
 ### Placeholders to fill in
 
