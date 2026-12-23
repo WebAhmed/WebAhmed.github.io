@@ -1,4 +1,4 @@
-# webahmed.github.io
+# borntotinker.com
 
 Personal site of Ahmed Abdelaal. A one-page Jekyll site served by GitHub Pages.
 
