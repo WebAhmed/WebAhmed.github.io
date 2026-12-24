@@ -11,7 +11,7 @@ layout: default
   </h1>
   <p class="byline"><span class="byline__ar" lang="ar" dir="rtl">أحمد عبد العال</span><span class="byline__sep" aria-hidden="true">/</span><span>Ahmed Abdelaal</span></p>
   <p class="lede">I’m a self-taught technician and tinkerer. A lot of what I know came from taking things apart, asking questions and not giving up when something didn’t work. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Linux is where I feel most at home.</p>
-  <p class="lede lede--quiet avail"><span class="avail__led" aria-hidden="true"></span><span>I’m based in Jacksonville, FL, and currently looking for opportunities in IT, help desk and device repair.</span></p>
+  <p class="lede avail"><span class="avail__led" aria-hidden="true"></span><span>I’m based in Jacksonville, FL, and currently looking for opportunities in IT, help desk and device repair.</span></p>
   <p class="actions">
     <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
@@ -104,16 +104,20 @@ layout: default
   </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
   <article class="feature">
+    <div class="feature__story">
     <p class="when">{{ hero_project.year }}</p>
     <h3 class="feature__title">{{ hero_project.title }}</h3>
     {% for paragraph in hero_project.text %}<p class="feature__text">{{ paragraph }}</p>{% endfor %}
     {% include project-links.html links=hero_project.links %}
+    </div>
+    <div class="feature__how">
     <ol class="chain" aria-label="How it works, step by step">
       {% for step in hero_project.steps %}<li><span class="chain__pad" aria-hidden="true"></span>{{ step }}</li>{% endfor %}
     </ol>
     <p class="stack">Built with {{ hero_project.stack | join: ", " }}</p>
+    </div>
   </article>
-  <ul class="entries others part__side">
+  <ul class="entries others">
     {% for p in site.data.projects %}{% unless p.featured %}
       <li>
         {% if p.year %}<p class="when">{{ p.year }}</p>{% endif %}
@@ -132,10 +136,10 @@ layout: default
   <h2 id="skills-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Bill of materials</a></h2>
   <p class="part__note">The tools I’ve worked with, learned from and built things with over the years.</p>
   <table class="bom">
-    <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th><th scope="col" class="bom__qty">Qty</th></tr></thead>
+    <thead><tr><th scope="col">Ref</th><th scope="col">Group</th><th scope="col">Parts</th></tr></thead>
     <tbody>
       {% for g in site.data.skills %}
-        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td><td class="bom__qty"><span class="bar" aria-hidden="true">{% for n in (1..10) %}<i style="--i:{{ n }}"{% if n <= g.items.size %} class="lit"{% endif %}></i>{% endfor %}</span><span class="bom__num">{{ g.items | size }}</span></td></tr>
+        <tr><td class="bom__ref">S{{ forloop.index }}</td><th scope="row">{{ g.group }}</th><td>{{ g.items | join: ", " }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -200,7 +204,7 @@ layout: default
   </div>
   <p class="actions">
     <a class="testpoint" href="https://github.com/{{ site.github_username }}"><span class="tp" aria-hidden="true"></span>GitHub</a>
-    <a class="testpoint{% if site.linkedin_url contains 'placeholder' %} is-placeholder{% endif %}" href="{{ site.linkedin_url }}"{% if site.linkedin_url contains 'placeholder' %} title="LinkedIn link coming soon"{% endif %}><span class="tp" aria-hidden="true"></span>LinkedIn</a>
+    {% unless site.linkedin_url contains 'placeholder' %}<a class="testpoint" href="{{ site.linkedin_url }}"><span class="tp" aria-hidden="true"></span>LinkedIn</a>{% endunless %}
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Resume (PDF)</a>
   </p>
 </section>

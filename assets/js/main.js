@@ -393,7 +393,19 @@
     inner.appendChild(etch(w, h, [{ x: 0, y: 0, w: w, h: first.y - 60 }, offsetIn(board.querySelector(".site-footer"))], [], { seed: 4051, area: 2600 }));
   }
 
-  var navTraces = {}, navHover = null, navPinned = null;
+  // A clicked menu item stays lit while you're down the page. Once you are back
+  // at the menu, its trace stays a moment to show where you came from, then goes out.
+  var navTraces = {}, navHover = null, navPinned = null, navLeft = false, navOff = 0;
+  function pinNav(key, left) {
+    clearTimeout(navOff); navOff = 0;
+    navPinned = key; navLeft = left;
+    showNav();
+  }
+  function releaseNav() {
+    if (!navPinned) return;
+    if (window.scrollY > 200) { navLeft = true; clearTimeout(navOff); navOff = 0; }
+    else if (navLeft && window.scrollY < 80 && !navOff) navOff = setTimeout(function () { pinNav(null, false); }, 900);
+  }
   function showNav() {
     var on = navHover || navPinned;
     Object.keys(navTraces).forEach(function (k) {
@@ -458,6 +470,7 @@
     }
   }
   function onScroll() {
+    releaseNav();
     aim();
     if (!raf) raf = requestAnimationFrame(tick);
   }
@@ -502,20 +515,20 @@
       var part = a.closest("[data-part]");
       var key = part && part.getAttribute("data-part");
       var link = document.querySelector('[data-route="' + key + '"]');
-      if (link) { navPinned = key; showNav(); }
+      if (link) pinNav(key, true);
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       if (link) setTimeout(function () { link.focus({ preventScroll: true }); }, reduce ? 0 : 700);
     });
   });
 
-  // Menu pins: hover lights the net to that section, a click keeps it lit.
+  // Menu pins: hover lights the net to that section, a click keeps it lit until you are back.
   Array.prototype.forEach.call(document.querySelectorAll("[data-route]"), function (a) {
     var key = a.getAttribute("data-route");
-    a.addEventListener("pointerenter", function () { navHover = key; showNav(); });
+    a.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") { navHover = key; showNav(); } });
     a.addEventListener("pointerleave", function () { navHover = null; showNav(); });
-    a.addEventListener("focus", function () { navHover = key; showNav(); });
+    a.addEventListener("focus", function () { if (a.matches(":focus-visible")) { navHover = key; showNav(); } });
     a.addEventListener("blur", function () { navHover = null; showNav(); });
-    a.addEventListener("click", function () { navPinned = key; showNav(); });
+    a.addEventListener("click", function () { pinNav(key, false); });
   });
 
   var resizeTimer;

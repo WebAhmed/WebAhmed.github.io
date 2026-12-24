@@ -275,14 +275,14 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 .part__back { color: inherit; text-decoration: none; position: relative; }
 .part__back::after { /* a small silk note that the title goes back up */
-  content: "back to J2"; position: absolute; left: calc(100% + 14px); bottom: .45em; white-space: nowrap;
+  content: "back to menu"; position: absolute; left: calc(100% + 14px); bottom: .45em; white-space: nowrap;
   font: 400 var(--fs-micro)/1 var(--f-body); letter-spacing: .02em; color: var(--muted);
   opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s;
 }
 .part__back:hover, .part__back:focus-visible { color: var(--signal-ink); }
 .part__back:hover::after, .part__back:focus-visible::after { opacity: 1; transform: none; }
 /* Touch: the note stays on, above the title, where no gadget can cover it */
-@media (hover: none) { .part__back::after { opacity: .8; transform: none; content: "\2191 J2"; left: 0; bottom: calc(100% + 1px); } }
+@media (hover: none) { .part__back::after { opacity: .8; transform: none; content: "\2191\a0 Menu"; left: 0; bottom: calc(100% + 1px); } }
 .part__note { margin: -24px 0 var(--gap-head); color: var(--muted); }
 
 .sub-title {
@@ -333,7 +333,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   line-height: 1.55;
   color: var(--silk);
 }
-.lede--quiet { margin-top: 14px; color: var(--muted); font-size: var(--fs-body); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
 /* Every button is an outline that inverts on hover. --btn-line is the border,
@@ -351,7 +350,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   border: 4px solid var(--plate); background: var(--bench);
   transition: border-color .15s, background-color .15s;
 }
-.testpoint.is-placeholder { opacity: .6; }
 @media (hover: hover) {
   .testpoint:hover, .toggle:hover { background: var(--btn-fill); color: var(--btn-ink); opacity: 1; }
   .testpoint:hover .tp { border-color: var(--btn-ink); background: var(--btn-fill); }
@@ -406,7 +404,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 /* ---------- U3 Projects ---------- */
 
-.feature { max-width: 56em; }
 .feature__title { font: var(--w-display) var(--fs-feature)/1.2 var(--f-display); color: var(--accent); margin: 4px 0 var(--gap-para); }
 .feature__text { max-width: 40em; }
 .feature__text + .feature__text { margin-top: var(--gap-para); }
@@ -454,7 +451,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .bom thead th { font-size: var(--fs-small); font-weight: 700; color: var(--muted); padding-top: 0; }
 .bom tbody th { color: var(--silk); font-weight: 700; white-space: nowrap; }
 .bom__ref { font: 600 var(--fs-body)/1.6 var(--f-display); color: var(--accent); width: 3.5em; }
-.bom__qty { text-align: right !important; padding-right: 0 !important; font-variant-numeric: tabular-nums; color: var(--muted); width: 3em; }
 
 /* ---------- U5 About ---------- */
 
@@ -500,16 +496,28 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   [data-part="U4"] { margin-right: clamp(40px, 9vw, 180px); }
   [data-part="U5"] { margin-left: clamp(30px, 4vw, 72px); }
   [data-part="J3"] { margin-left: clamp(80px, 22vw, 380px); max-width: 940px; }
+
+  /* The gadget sits in the corner and the content runs up beside it */
+  .gadget--fan, .gadget--meter, .gadget--scope { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
+  .contact__text { max-width: min(34em, 100% - 240px); }
+
+  /* The lead project takes the full width, its steps under the meter; the rest line up below */
+  .feature { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); column-gap: var(--gap-col); }
+  .feature__how { margin-top: 96px; }
+  .chain { grid-template-columns: 1fr; gap: 18px; margin: 0; }
+  .chain li { padding: 0 0 0 32px; }
+  .chain__pad { top: 2px; }
+  .feature__how .stack { margin-top: 28px; }
+  .others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Wide boards: Experience and Projects split into two columns instead of leaving the right side bare */
+/* Wide boards: Experience splits into two columns instead of leaving the right side bare */
 @media (min-width: 1240px) {
-  [data-part="U2"], [data-part="U3"] { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--gap-col); align-items: start; }
-  [data-part="U2"] > .part__head, [data-part="U3"] > .part__head { grid-column: 1 / -1; }
+  [data-part="U2"] { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--gap-col); align-items: start; }
+  [data-part="U2"] > .part__head { grid-column: 1 / -1; }
   .part__side { padding-left: 32px; border-left: 1.5px dashed var(--rule); }
   .part__side .sub-title { margin-top: 0; }
-  .part__side.others { margin-top: 0; padding-top: 0; border-top: 0; }
-  .part__side .entries, .part__side.entries { grid-template-columns: 1fr; }
+  .part__side .entries { grid-template-columns: 1fr; }
 }
 
 /* Pads where the data line enters and leaves each part (placed by script) */
@@ -529,8 +537,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .bom tr { display: grid; grid-template-columns: 1.75rem 1fr; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .bom th, .bom td { border: 0; padding: 0 !important; }
   .bom tbody td:nth-child(3) { grid-column: 1 / -1; }
-  .bom tbody td:nth-child(4) { grid-column: 1 / -1; text-align: left !important; }
-  .bom__ref, .bom__qty { width: auto; }
+  .bom__ref { width: auto; }
 }
 
 @media (max-width: 640px) {
@@ -567,7 +574,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .usb__shell { width: 40px; }
   .usb .ref, .usb__label { display: none; }
   .site-header { padding-top: 62px; gap: 10px 20px; }
-  .pins { margin-left: 0; gap: 2px 16px; width: 100%; }
+  .pins { margin-left: 0; gap: 0 16px; width: 100%; }
+  .pins a { min-height: 44px; }
   .pins > .ref { display: none; }
   .rtc { display: none; }
   main { padding-top: 40px; }
@@ -675,14 +683,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .tenure__label { text-align: left; flex: 1; }
 }
 
-/* U4 LED bar graphs for quantity */
-.bom__qty { width: auto; white-space: nowrap; }
-.bom__num { display: inline-block; min-width: 2ch; text-align: right; }
-.bar { display: inline-flex; gap: 2px; margin-right: 12px; vertical-align: -1px; }
-.bar i { width: 5px; height: 13px; border-radius: 1px; background: var(--led-off); transition: background-color .2s, box-shadow .2s; transition-delay: calc(var(--i) * 70ms); }
-.part.is-on .bar i.lit { background: var(--signal); box-shadow: 0 0 6px rgba(var(--signal-rgb), .8); }
-.part.is-on .bar i.lit:nth-child(n+8) { background: var(--nixie); box-shadow: 0 0 6px rgba(var(--nixie-rgb), .8); }
-
 /* J3 hazard band and the copy switch */
 .hazard {
   position: absolute; top: -1px; right: -1px; width: 38%; height: 14px;
@@ -718,6 +718,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .rtc { position: absolute; right: 36px; top: 22px; }
   .hazard { width: 50%; }
 }
+@media (max-width: 359px) { .rtc { display: none; } } /* no room beside the theme switch */
 
 html:not(.js) [data-nixie-clock] { display: none; }
 
@@ -791,7 +792,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
    ========================================================== */
 
 /* "Open to work" status LED in the intro */
-.avail { display: inline-flex; align-items: baseline; gap: 10px; }
+.avail { display: flex; align-items: baseline; gap: 12px; margin-top: 20px; }
 .avail__led {
   flex: none; width: 12px; height: 7px; border-radius: 1px; align-self: flex-start; margin-top: .6em;
   background: var(--ok); box-shadow: 0 0 8px var(--ok), 0 0 2px #fff;
@@ -832,6 +833,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .service:nth-child(2) { margin-top: 36px; }
   .service:nth-child(3) { margin-top: 12px; }
 }
+@media (min-width: 1100px) { .service:nth-child(3) { margin-top: 96px; } } /* clears the fan */
 
 @media (prefers-reduced-motion: reduce) { .avail__led { animation: none; } }
 
@@ -863,7 +865,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .theme-sw__knob { transform: translateX(15px); }
 .theme-sw:hover { color: var(--signal-ink); }
 @media (max-width: 640px) {
-  .theme-sw { position: absolute; left: 0; top: 24px; }
+  .theme-sw { position: absolute; left: 0; top: 16px; min-height: 44px; }
   .theme-sw .ref { display: none; }
 }
 
@@ -920,8 +922,12 @@ html:not(.js) [data-nixie-clock] { display: none; }
 
 /* Menu items: the pin and its label light up on hover, and stay lit once clicked */
 .pins a { transition: color .15s; }
-.pins a:hover, .pins a.is-current, .pins a.is-routed { color: var(--signal-ink); }
-.pins a:hover .pin, .pins a.is-current .pin, .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
+.pins a.is-current, .pins a.is-routed { color: var(--signal-ink); }
+.pins a.is-current .pin, .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
+@media (hover: hover) { /* a tap would leave these stuck on */
+  .pins a:hover { color: var(--signal-ink); }
+  .pins a:hover .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 10px var(--nixie); }
+}
 /* ==========================================================
    Light mode: the same board in daylight
    The dark board uses two colour families: green (mask, ink) and gold,
@@ -987,7 +993,8 @@ html:not(.js) [data-nixie-clock] { display: none; }
 /* Header hardware */
 :root[data-theme="light"] .ref, :root[data-theme="light"] .usb__label { opacity: .85; }
 :root[data-theme="light"] .pin, :root[data-theme="light"] .tp { background: var(--silk); }
-:root[data-theme="light"] .pins a:hover .pin, :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(var(--nixie-rgb), .2); }
+@media (hover: hover) { :root[data-theme="light"] .pins a:hover .pin { box-shadow: 0 0 0 3px rgba(var(--nixie-rgb), .2); } }
+:root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(var(--nixie-rgb), .2); }
 
 /* Parts */
 :root[data-theme="light"] .part:not(.part--hero) {
@@ -1015,7 +1022,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .copper .busvia { stroke: var(--via); }
 
 /* Lit LEDs in daylight are a saturated lens with a small halo */
-:root[data-theme="light"] .part.is-on .bar i.lit, :root[data-theme="light"] .hbar i.on { box-shadow: none; }
+:root[data-theme="light"] .hbar i.on { box-shadow: none; }
 :root[data-theme="light"] .job:not(:last-child)::after { filter: none; }
 :root[data-theme="light"] .avail__led { box-shadow: 0 0 0 3px rgba(47, 143, 99, .22); }
 :root[data-theme="light"] .part.is-on .chain__pad { box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 20%, transparent); }
