@@ -316,13 +316,16 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 .name__line { display: block; white-space: nowrap; }
 
-.name-ar {
-  display: inline-block;
+/* His name in both scripts, side by side under the title */
+.byline {
+  display: flex; align-items: baseline; gap: .5em; white-space: nowrap;
   margin: 22px 0 44px;
-  font: 500 1.5rem/1.4 var(--f-arabic);
+  font: 500 clamp(.875rem, 4.5vw, 1.5rem)/1.4 var(--f-display); /* stays on one line on phones */
   color: var(--silk);
   opacity: .85;
 }
+.byline__ar { font-family: var(--f-arabic); }
+.byline__sep { color: var(--accent); }
 
 .lede {
   max-width: 36em;
@@ -979,7 +982,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 }
 :root[data-theme="light"] .hole { background: var(--bench); box-shadow: 0 0 0 5px var(--plate), 0 0 0 10px rgba(var(--keep-rgb), .7); }
 
-:root[data-theme="light"] .name-ar { opacity: 1; }
+:root[data-theme="light"] .byline { opacity: 1; }
 
 /* Header hardware */
 :root[data-theme="light"] .ref, :root[data-theme="light"] .usb__label { opacity: .85; }
