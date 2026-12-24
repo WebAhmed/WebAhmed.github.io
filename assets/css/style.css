@@ -319,7 +319,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* His name in both scripts, side by side under the title */
 .byline {
   display: flex; align-items: baseline; gap: .5em; white-space: nowrap;
-  margin: 22px 0 44px;
+  margin: 22px 0 64px;
   font: 500 clamp(.875rem, 4.5vw, 1.5rem)/1.4 var(--f-display); /* stays on one line on phones */
   color: var(--silk);
   opacity: .85;
