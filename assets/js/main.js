@@ -15,6 +15,7 @@
   if (!board || !svg || !bus) return;
 
   var parts = Array.prototype.slice.call(document.querySelectorAll("[data-part]"));
+  if (!parts.length) return; // the 404 page has no sections to wire up
   var branches = [];   // { part, y, lit, len }
   var links = [];      // data lines between consecutive parts
   var packets = window.boardPackets = []; // moving light on the copper: { el, rate }
@@ -451,8 +452,6 @@
       l.pads.forEach(function (p) { p.classList.add("is-on"); });
     });
     br.part.dispatchEvent(new CustomEvent("poweron"));
-    var title = br.part.querySelector("[data-decode]");
-    if (title && !reduce) decode(title);
   }
 
   // The signal chases its target; it never runs backwards.
@@ -470,7 +469,9 @@
     }
   }
   function onScroll() {
+    booted = true; // the slow first run is only for a page that is standing still
     releaseNav();
+    readTitles();
     aim();
     if (!raf) raf = requestAnimationFrame(tick);
   }
@@ -507,6 +508,55 @@
     })(start);
   }
 
+  // Section titles wait as noise and turn into words when you scroll to them. The real
+  // letters stay in place, see-through, so nothing moves and the text is still
+  // there for screen readers and search. The noise is drawn over them in CSS.
+  function noise(ch) { // thin letters get thin noise, so it never piles up
+    var set = /[iljtfr]/.test(ch) ? "|/1\\" : GLYPHS;
+    return set[(Math.random() * set.length) | 0];
+  }
+  var sealed = reduce ? [] : parts.map(function (part) {
+    var link = part.querySelector(".part__title[data-decode] a");
+    if (!link) return null;
+    var text = link.textContent;
+    link.setAttribute("aria-label", text);
+    link.textContent = "";
+    var letters = text.split("").map(function (ch) {
+      if (ch === " ") { link.appendChild(document.createTextNode(ch)); return null; }
+      var s = document.createElement("span");
+      s.className = "cipher";
+      s.textContent = ch;
+      s.setAttribute("data-noise", noise(ch));
+      link.appendChild(s);
+      return s;
+    }).filter(Boolean);
+    return { link: link, text: text, letters: letters };
+  }).filter(Boolean);
+  function readTitles() {
+    var atEnd = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
+    var line = window.innerHeight * (atEnd ? 1 : 0.72);
+    sealed = sealed.filter(function (t) {
+      var r = t.link.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > line) return true;
+      unseal(t);
+      return false;
+    });
+  }
+  function unseal(t) {
+    var start = performance.now(), dur = 200 + t.letters.length * 20, last = 0;
+    (function frame(now) {
+      var p = (now - start) / dur, flip = now - last > 45;
+      if (flip) last = now;
+      t.letters.forEach(function (s, i) {
+        if (p >= 0.25 + 0.75 * (i / t.letters.length)) s.classList.remove("cipher");
+        else if (flip) s.setAttribute("data-noise", noise(s.textContent));
+      });
+      if (p < 1) { requestAnimationFrame(frame); return; }
+      t.link.textContent = t.text;
+      t.link.removeAttribute("aria-label");
+    })(start);
+  }
+
   // Two-way street: a section's title takes you back up to the menu, with
   // that section's trace still lit so you can see where you came from.
   Array.prototype.forEach.call(document.querySelectorAll(".part__back"), function (a) {
@@ -532,7 +582,7 @@
   });
 
   var resizeTimer;
-  function relayout() { route(); aim(); if (!raf) raf = requestAnimationFrame(tick); }
+  function relayout() { route(); aim(); readTitles(); if (!raf) raf = requestAnimationFrame(tick); }
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 120); });
   window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -542,6 +592,7 @@
     if (!reduce) decode(document.querySelector(".name"));
     aim();
     paint();
+    readTitles();
     raf = requestAnimationFrame(tick);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
@@ -554,130 +605,355 @@
   });
 })();
 
-/* Salvaged hardware that reacts to you: the fan and meter follow how fast
-   you scroll, the power-in LEDs flicker with traffic, the Nixie tubes keep
-   Jacksonville time, and the copy switch throws. */
+/* Salvaged hardware, each piece with a job of its own:
+   FAN1  blows air at the title, full blast when you point at it or press it
+   M1    feeds its title down a copper trace until the fuse blows, when you touch it
+   D9    follows how fast you scroll
+   OSC1  sends "hi there" in Morse code
+   J1    one LED blinks when you press something, the other on its own traffic
+   The Nixie tubes keep Jacksonville time and count the years. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hero = document.querySelector('[data-part="U1"]');     // FAN1 lives here
-  var meterPart = document.querySelector('[data-part="U3"]'); // M1 lives here
-  var barPart = document.querySelector('[data-part="U5"]');   // D9 lives here
-  var scopePart = document.querySelector('[data-part="J3"]'); // OSC1 lives here
-  var trace = document.querySelector("[data-scope]");
-  var traceGlow = document.querySelector("[data-scope-glow]");
-  var scopeLamp = document.querySelector("[data-scope-lamp]");
-  var phase = 0;
-  var bars = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
-  var loadTubes = document.querySelectorAll("[data-load] .nixie");
-  var lastLoad = 0;
-  var blades = document.querySelector("[data-blades]");
-  var blur = document.querySelector(".fan__blur");
-  var needle = document.querySelector("[data-needle]");
-  var fanBtn = document.querySelector("[data-fan]");
-  var leds = Array.prototype.slice.call(document.querySelectorAll("[data-act]"));
+  function find(sel) { return document.querySelector(sel); }
+  function isOn(part) { return !!part && part.classList.contains("is-on"); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  var fanPart = find('[data-part="U1"]'), meterPart = find('[data-part="U3"]');
+  var barPart = find('[data-part="U5"]'), scopePart = find('[data-part="J3"]');
 
-  // Scroll speed, smoothed
-  var lastY = window.scrollY, lastT = performance.now(), speed = 0;
+  // Splits a title into letters that can move or light up one by one. Returns
+  // nothing while the title is still scrambled.
+  function loosen(link) {
+    if (!link || link.hasAttribute("aria-label")) return null; // set until it has been decoded
+    var text = link.textContent, all = [];
+    link.setAttribute("aria-label", text);
+    link.textContent = "";
+    text.split(" ").forEach(function (word, i) {
+      if (i) link.appendChild(document.createTextNode(" "));
+      var w = document.createElement("span");
+      w.className = "loose";
+      word.split("").forEach(function (ch) {
+        var s = document.createElement("span");
+        s.className = "loose";
+        s.textContent = ch;
+        w.appendChild(s);
+        all.push(s);
+      });
+      link.appendChild(w);
+    });
+    return all;
+  }
+  // Sizes a canvas to its section, sharp on any screen, and wipes it.
+  function fit(canvas, ctx, w, h) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cw = Math.round(w * dpr), ch = Math.round(Math.max(h, 1) * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw; canvas.height = ch;
+      canvas.style.width = cw / dpr + "px"; canvas.style.height = ch / dpr + "px";
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+  }
+
+  // FAN1: blows air across the top of its section. A light breeze when idle.
+  // Point at it or press it and it runs flat out: air streams from the blades
+  // and the letters of the title lean and flutter in the wind. The air keeps to
+  // the strip beside the title, clear of the text.
+  var blades = find("[data-blades]"), blur = find(".fan__blur"), fanBtn = find("[data-fan]");
+  var air = find("[data-air]"), airCtx = air && air.getContext && air.getContext("2d");
+  var fanTitle = fanPart && fanPart.querySelector(".part__title a"), fanText = fanPart && fanPart.querySelector(".services");
+  var angle = 0, spin = 0, power = 0, held = false, streaks = [], owed = 0, letters = null, airRgb = "";
+  if (fanBtn) {
+    fanBtn.addEventListener("click", function () { power = 2200; wake(); });
+    fanBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { held = true; wake(); } });
+    fanBtn.addEventListener("pointerleave", function () { held = false; });
+    document.documentElement.addEventListener("themechange", function () { airRgb = ""; });
+  }
+  function runFan(dt, now) {
+    if (!blades || reduce) return;
+    power = power > 30 ? power * Math.pow(0.45, dt) : 0;
+    var want = isOn(fanPart) ? Math.max(150, held ? 2200 : 0, power) : 0;
+    spin += (want - spin) * Math.min(1, dt * (want > spin ? 3.5 : 1.3));
+    angle = (angle + spin * dt) % 360;
+    blades.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 100 100)");
+    var b = clamp((spin - 700) / 2500, 0, 0.4);
+    blur.setAttribute("opacity", b.toFixed(3));
+    blades.setAttribute("opacity", (1 - b * 0.9).toFixed(3));
+    var wind = clamp((spin - 260) / 1500, 0, 1);
+    leanTitle(wind, now);
+    if (airCtx) blow(wind, dt);
+  }
+  function leanTitle(wind, now) {
+    if (!letters) {
+      if (!wind) return;
+      letters = loosen(fanTitle);
+      if (!letters) return;
+    }
+    letters.forEach(function (s, i) {
+      // the letters nearest the fan catch the most wind
+      var pull = wind * (0.65 + 0.35 * i / letters.length);
+      var lean = pull * (17 + 7 * Math.sin(now / 70 - i * 0.9));
+      s.style.transform = wind ? "translateX(" + (-pull * 3).toFixed(1) + "px) skewX(" + lean.toFixed(1) + "deg)" : "";
+    });
+  }
+  function blow(wind, dt) {
+    var part = fanPart.getBoundingClientRect();
+    if (part.bottom < 0 || part.top > window.innerHeight) return;
+    var fan = blades.ownerSVGElement.getBoundingClientRect(), title = fanTitle.getBoundingClientRect();
+    var left = title.left - part.left, right = fan.left - part.left + 4;
+    var top = fan.top - part.top + 6, bottom = Math.min(fan.bottom, fanText.getBoundingClientRect().top - 8) - part.top;
+    fit(air, airCtx, part.width, bottom + 10);
+    if (!airRgb) airRgb = getComputedStyle(document.documentElement).getPropertyValue("--signal-rgb");
+    owed += dt * (isOn(fanPart) ? 3 + wind * 27 : 0);
+    while (owed > 1) {
+      owed--;
+      streaks.push({ x: right, y: top + Math.random() * (bottom - top), v: 0.75 + Math.random() * 0.5, sway: Math.random() * 6.3, dust: Math.random() < 0.3 });
+    }
+    airCtx.lineCap = "round";
+    streaks = streaks.filter(function (s) {
+      s.x -= (90 + wind * 470) * s.v * dt;
+      var far = (s.x - left) / Math.max(1, right - left); // 1 at the fan, 0 at the far end
+      if (far <= 0) return false;
+      var y = s.y + Math.sin(s.x / 60 + s.sway) * 4;
+      airCtx.strokeStyle = airCtx.fillStyle = "rgba(" + airRgb + "," + (Math.min(1, far * 1.6) * (0.18 + wind * 0.14)).toFixed(2) + ")";
+      airCtx.beginPath();
+      if (s.dust) { airCtx.arc(s.x, y, 1.1, 0, 7); airCtx.fill(); return true; }
+      airCtx.lineWidth = 1;
+      airCtx.moveTo(s.x, y);
+      airCtx.lineTo(Math.min(right, s.x + 10 + wind * 26), y + Math.sin((s.x + 30) / 60 + s.sway) * 2);
+      airCtx.stroke();
+      return true;
+    });
+  }
+
+  // M1: measures the power going into its section's title. Point at it or press
+  // it and the signal runs down a copper trace to the title, whose letters heat up
+  // one by one while the needle climbs. At the top the fuse blows: sparks,
+  // darkness, then the letters flicker back on. Left alone, a single pulse passes
+  // now and then.
+  var needle = find("[data-needle]"), meterBtn = find("[data-meter]"), sparkBox = find("[data-sparks]");
+  var sparkCtx = sparkBox && sparkBox.getContext && sparkBox.getContext("2d");
+  var meterTitle = meterPart && meterPart.querySelector(".part__title a");
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".chain li"));
+  var pos = 0, vel = 0, load = 0, feeding = false, pressed = false, blown = -1;
+  var bulbs = null, sparks = [], kickAt = 0, kick = 0, pulse = -1, glint = 0, hotRgb = "";
+  var feed = find("[data-feed]"), wire = {};
+  if (meterBtn) {
+    meterBtn.addEventListener("click", function () { if (blown < 0) { feeding = pressed = true; wake(); } });
+    meterBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && blown < 0) { feeding = true; wake(); } });
+    meterBtn.addEventListener("pointerleave", function () { if (!pressed) feeding = false; });
+    document.documentElement.addEventListener("themechange", function () { hotRgb = ""; });
+  }
+  function runMeter(dt, now) {
+    if (!needle) return;
+    var on = isOn(meterPart), to = on ? 0.3 : 0;
+    if (reduce) pos = to;
+    else {
+      if (on) to = runPower(dt, now);
+      vel += ((to - pos) * 110 - vel * 9) * dt; pos += vel * dt; // sprung, so it overshoots
+    }
+    needle.setAttribute("transform", "rotate(" + (-50 + clamp(pos, -0.03, 1.06) * 100).toFixed(2) + " 110 150)");
+  }
+  // Moves the story along and returns where the needle should point.
+  function runPower(dt, now) {
+    if (!bulbs) bulbs = loosen(meterTitle);
+    if (!bulbs) return 0.3;
+    if (blown >= 0) {
+      blown += dt;
+      if (blown > 1 + bulbs.length * 0.09 + 0.4) blown = -1;
+    } else if (feeding) {
+      load += dt / 1.7;
+      if (load >= 1) { load = 0; blown = 0; feeding = pressed = false; burst(); }
+    } else load = Math.max(0, load - dt / 0.6);
+    if (now > kickAt) { // the idle pulse nudges the needle, and the last letter glints when it lands
+      if (kickAt && blown < 0 && !load) { kick = 1; pulse = 0; }
+      kickAt = now + 2600 + Math.random() * 2600;
+    }
+    if (load || blown >= 0) pulse = -1;
+    if (pulse >= 0) { pulse += dt / 0.9; if (pulse >= 1) { pulse = -1; glint = 1; } }
+    kick = Math.max(0, kick - dt * 2.6);
+    glint = Math.max(0, glint - dt * 2);
+    lightTitle();
+    lightSteps();
+    if (feed) runFeed(now);
+    if (sparkCtx) drawSparks(dt);
+    if (blown >= 0) return blown < 1 ? 0 : 0.3;
+    return 0.3 + 0.74 * load + 0.22 * kick + (Math.random() - 0.5) * (0.02 + 0.1 * load);
+  }
+  function lightTitle() {
+    var n = bulbs.length;
+    bulbs.forEach(function (s, i) {
+      var turn = n - 1 - i, heat = 0, out = false; // the letter nearest the meter goes first, once the signal has landed
+      if (blown >= 0) {
+        heat = blown < 0.12 ? 1 : 0;
+        var back = 1 + turn * 0.09;
+        out = blown >= 0.12 && (blown < back || (blown < back + 0.25 && Math.random() < 0.45));
+      } else {
+        heat = clamp(((load - 0.31) * 1.85 - turn / n) * 4, 0, 1) * (load > 0.7 ? 0.75 + Math.random() * 0.25 : 1);
+        if (!turn) heat = Math.max(heat, glint * 0.8);
+      }
+      s.style.setProperty("--heat", heat.toFixed(2));
+      s.classList.toggle("is-hot", heat > 0);
+      s.classList.toggle("is-out", out);
+    });
+  }
+  // The step lights below the meter double as its level lights while it is
+  // feeding the title: blue, green, amber, and red as the needle gets there.
+  function lightSteps() {
+    var busy = load > 0 || (blown >= 0 && blown < 1);
+    steps.forEach(function (li, i) {
+      li.classList.toggle("is-level", busy);
+      li.classList.toggle("is-reached", blown >= 0 ? blown < 0.12 : load > [0.05, 0.3, 0.55, 0.8][i]);
+    });
+  }
+  function burst() {
+    for (var i = 0; i < 16; i++) sparks.push({ x: null, y: 0, vx: -40 - Math.random() * 170, vy: -130 + Math.random() * 130, life: 0.5 + Math.random() * 0.4 });
+  }
+  // The feed: a copper trace etched from the meter to its title, with two spare
+  // lines that end on vias. It is laid out again whenever either end moves.
+  function layFeed() {
+    var part = meterPart.getBoundingClientRect(), box = needle.ownerSVGElement.getBoundingClientRect(), title = meterTitle.getBoundingClientRect();
+    var x0 = Math.round(box.left - part.left), x1 = Math.round(title.right - part.left + 16);
+    var y0 = Math.round(box.top - part.top + box.height * 0.5), y1 = Math.round(title.top - part.top + title.height * 0.5);
+    var key = [x0, x1, y0, y1].join();
+    if (key === wire.key) return;
+    wire.key = key; wire.x = x0; wire.y = y0;
+    var span = x0 - x1, drop = y0 - y1, bend = x0 - Math.min(span * 0.3, 120);
+    function path(shift, end) { // leaves the meter, steps over at 45 degrees, runs on to the title
+      return "M" + x0 + "," + (y0 + shift) + " H" + (bend - shift * 0.4) + " L" + (bend - shift * 0.4 - Math.abs(drop)) + "," + (y1 + shift) + " H" + end;
+    }
+    var roomy = span > 260, d = path(0, x1);
+    var up = x1 + span * 0.34, down = x1 + span * 0.16;
+    feed.innerHTML = (roomy ? '<path class="cu" d="' + path(-8, up) + '"/><path class="cu" d="' + path(8, down) + '"/>' +
+      '<circle class="busvia" cx="' + (up - 4) + '" cy="' + (y1 - 8) + '" r="3.5"/><circle class="busvia" cx="' + (down - 4) + '" cy="' + (y1 + 8) + '" r="3.5"/>' : "") +
+      '<path class="cu" d="' + d + '"/><path class="glow" d="' + d + '"/><path class="lit" d="' + d + '"/><path class="pk pk--feed" d="' + d + '"/>' +
+      '<rect class="feed__pad" x="' + (x1 - 5) + '" y="' + (y1 - 5) + '" width="10" height="10" rx="1"/>' +
+      '<g class="feed__head"><circle class="head__halo" r="8"/><circle class="head__core" r="3"/></g>';
+    wire.lit = feed.querySelector(".lit"); wire.glow = feed.querySelector(".glow"); wire.pk = feed.querySelector(".pk");
+    wire.head = feed.querySelector(".feed__head"); wire.pad = feed.querySelector(".feed__pad");
+    wire.len = wire.lit.getTotalLength();
+  }
+  function runFeed(now) {
+    layFeed();
+    // how far the signal has got, or the single pulse that passes when idle
+    var reach = blown >= 0 ? (blown < 0.12 ? 1 : 0) : clamp(load * 3.2, 0, 1), full = reach === 1;
+    var front = pulse >= 0 ? pulse : reach;
+    [wire.lit, wire.glow].forEach(function (p) {
+      p.style.strokeDasharray = pulse >= 0 ? "26 " + wire.len * 2 : wire.len + " " + wire.len;
+      p.style.strokeDashoffset = pulse >= 0 ? 26 - pulse * wire.len : wire.len * (1 - reach);
+    });
+    var moving = front > 0 && front < 1, at = wire.lit.getPointAtLength(front * wire.len);
+    wire.head.style.opacity = moving ? 1 : 0;
+    wire.head.setAttribute("transform", "translate(" + at.x + "," + at.y + ")");
+    wire.pk.classList.toggle("on", full);
+    wire.pk.style.strokeDashoffset = -now * 0.16 % 61;
+    wire.pad.classList.toggle("is-on", full);
+  }
+  function drawSparks(dt) {
+    if (!sparks.length) return;
+    if (!hotRgb) hotRgb = getComputedStyle(document.documentElement).getPropertyValue("--nixie-rgb");
+    fit(sparkBox, sparkCtx, meterPart.offsetWidth, wire.y + 190);
+    sparks = sparks.filter(function (s) {
+      if (s.x === null) { s.x = wire.x; s.y = wire.y; }
+      s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      if (s.life <= 0) return false;
+      sparkCtx.fillStyle = "rgba(" + hotRgb + "," + Math.min(1, s.life * 2.5).toFixed(2) + ")";
+      sparkCtx.beginPath(); sparkCtx.arc(s.x, s.y, 1.5, 0, 7); sparkCtx.fill();
+      return true;
+    });
+  }
+
+  // D9: a load bar. It follows how fast you scroll and settles when you stop.
+  var cells = Array.prototype.slice.call(document.querySelectorAll("[data-vbar] i"));
+  var lastY = window.scrollY, lastT = performance.now(), speed = 0; // pixels per second, smoothed
   window.addEventListener("scroll", function () {
     var now = performance.now(), dt = Math.max(8, now - lastT);
-    var inst = Math.abs(window.scrollY - lastY) / dt * 1000; // px per second
-    speed += (Math.min(inst, 6000) - speed) * 0.35;
+    speed += (Math.min(Math.abs(window.scrollY - lastY) / dt * 1000, 6000) - speed) * 0.35;
     lastY = window.scrollY; lastT = now;
     wake();
   }, { passive: true });
+  function runBar(dt) {
+    speed *= Math.pow(0.12, dt);
+    var full = isOn(barPart) ? 0.14 + Math.min(0.84, speed / 3600) + (reduce ? 0 : (Math.random() - 0.5) * 0.03) : 0;
+    var lit = Math.round(clamp(full, 0, 1) * cells.length);
+    cells.forEach(function (c, i) { c.classList.toggle("on", i < lit); });
+  }
 
-  var angle = 0, rpm = 0, boost = 0;
-  var pos = 0, vel = 0; // needle, 0..1
-  if (fanBtn) fanBtn.addEventListener("click", function () { boost = Math.min(boost + 1400, 2400); wake(); });
+  // OSC1: "hi there" in Morse, running across the screen like tape. A dot is one
+  // unit, a dash three. Each letter appears below once it has gone out.
+  var trace = find("[data-scope]"), traceGlow = find("[data-scope-glow]");
+  var scopeLamp = find("[data-scope-lamp]"), scopeWord = find("[data-scope-word]");
+  var WORD = "HI THERE", MORSE = { H: "....", I: "..", T: "-", E: ".", R: ".-." };
+  var tape = [], sent = [];
+  WORD.split("").forEach(function (ch) {
+    if (ch === " ") { sent.push(tape.length); tape.push(0, 0, 0, 0); return; }
+    MORSE[ch].split("").forEach(function (m) {
+      tape.push(1);
+      if (m === "-") tape.push(1, 1);
+      tape.push(0);
+    });
+    sent.push(tape.length - 1);
+    tape.push(0, 0);
+  });
+  for (var gap = 0; gap < 14; gap++) tape.push(0);
+  var clock = reduce ? sent[sent.length - 1] : 0;
+  function level(u) { return u < 0 ? 0 : tape[Math.floor(u) % tape.length]; }
+  function runScope(dt) {
+    if (!trace) return;
+    var on = isOn(scopePart);
+    if (!on) return;
+    if (!reduce) clock += dt * 6;
+    var d = "", span = 26;
+    for (var x = 20; x <= 170; x += 0.5) {
+      var y = 92 - 44 * level(clock - (170 - x) / 150 * span) + (reduce ? 0 : (Math.random() - 0.5) * 1.2);
+      d += (d ? " L" : "M") + x + " " + y.toFixed(1);
+    }
+    trace.setAttribute("d", d);
+    traceGlow.setAttribute("d", d);
+    scopeLamp.classList.toggle("on", !!level(clock));
+    var at = clock % tape.length;
+    var word = WORD.slice(0, sent.filter(function (end) { return at >= end; }).length);
+    if (scopeWord.textContent !== word) scopeWord.textContent = word;
+  }
 
-  var raf = 0, prev = performance.now(), idleFrames = 0;
+  // J1: tx blinks when you press a key, click or tap. rx has traffic of its own.
+  var tx = find('[data-act="tx"]'), rx = find('[data-act="rx"]'), txUntil = 0, rxFlip = 0;
+  ["pointerdown", "keydown"].forEach(function (type) {
+    window.addEventListener(type, function () { txUntil = performance.now() + 320; wake(); }, { passive: true });
+  });
+  function runActivity(now) {
+    if (!tx || !rx || reduce) return;
+    tx.classList.toggle("on", now < txUntil && now % 110 < 60);
+    if (now > rxFlip) {
+      var lit = rx.classList.toggle("on", isOn(fanPart) && !rx.classList.contains("on"));
+      rxFlip = now + (lit ? 50 : Math.random() < 0.7 ? 70 : 900 + Math.random() * 1800);
+    }
+  }
+
+  // Current on the copper: a steady flow.
+  function runPackets(dt) {
+    if (reduce || !window.boardPackets) return;
+    window.boardPackets.forEach(function (pk) {
+      pk.off -= 60 * dt * pk.rate;
+      pk.el.style.strokeDashoffset = pk.off.toFixed(1);
+    });
+  }
+
+  var raf = 0, prev = 0;
   function wake() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
   function loop(now) {
     raf = 0;
-    var dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    var powered = hero && hero.classList.contains("is-on");
-    speed *= Math.pow(0.12, dt);   // scroll speed fades out
-    boost *= Math.pow(0.35, dt);   // a tap spins down over a few seconds
-
-    // Fan: idle spin once powered, plus scroll and taps, with inertia.
-    var want = (powered ? 160 : 0) + speed * 0.55 + boost;
-    rpm += (want - rpm) * Math.min(1, dt * 2.2);
-    if (blades && !reduce) {
-      angle = (angle + rpm * dt) % 360;
-      blades.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 100 100)");
-      var b = Math.max(0, Math.min(0.4, (rpm - 700) / 2500));
-      blur.setAttribute("opacity", b.toFixed(3));
-      blades.setAttribute("opacity", (1 - b * 0.9).toFixed(3));
-    }
-
-    // Meter: a sprung needle that overshoots, with a little noise when live.
-    var mOn = meterPart && meterPart.classList.contains("is-on");
-    var target = mOn ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) : 0;
-    if (mOn) target += (Math.random() - 0.5) * 0.012;
-    if (reduce) { pos = target; }
-    else { vel += ((target - pos) * 70 - vel * 7.5) * dt; pos += vel * dt; }
-    var p = Math.max(-0.02, Math.min(1.03, pos));
-    if (needle) needle.setAttribute("transform", "rotate(" + (-50 + p * 100).toFixed(2) + " 110 150)");
-
-    // Load readout: LED bar and Nixie percentage follow the needle.
-    var load = Math.round(Math.max(0, Math.min(0.99, p)) * 100);
-    var barOn = barPart && barPart.classList.contains("is-on");
-    var bp = barOn ? 0.14 + Math.min(0.84, speed / 3600 + boost / 6000) + (Math.random() - 0.5) * 0.03 : 0;
-    var lit = Math.round(Math.max(0, Math.min(1, bp)) * bars.length);
-    bars.forEach(function (bar, i) { bar.classList.toggle("on", i < lit); });
-    if (loadTubes.length === 2 && now - lastLoad > 90) {
-      lastLoad = now;
-      var txt = (load < 10 ? "0" : "") + load;
-      loadTubes[0].textContent = txt[0]; loadTubes[1].textContent = txt[1];
-    }
-
-    // Packets run along the copper, faster while you scroll.
-    if (!reduce && window.boardPackets) {
-      var flow = (55 + speed * 0.35 + boost * 0.05) * dt;
-      window.boardPackets.forEach(function (pk) {
-        pk.off -= flow * pk.rate;
-        pk.el.style.strokeDashoffset = pk.off.toFixed(1);
-      });
-    }
-
-    // Oscilloscope: the outgoing signal, taller and busier while you scroll.
-    if (trace) {
-      var sOn = scopePart && scopePart.classList.contains("is-on");
-      if (scopeLamp) scopeLamp.classList.toggle("on", !!sOn);
-      if (sOn) {
-        var amp = 7 + Math.min(36, speed / 90 + boost / 120);
-        var freq = 2 + Math.min(4, speed / 1200);
-        if (!reduce) phase += dt * (5 + speed / 300);
-        var d = "";
-        for (var k = 0; k <= 60; k++) {
-          var x = 20 + k * 2.5, u = k / 60;
-          var y = 68 - amp * Math.sin(u * freq * Math.PI * 2 - phase) * (0.8 + 0.2 * Math.sin(u * 9 + phase * 0.7))
-                  + (reduce ? 0 : (Math.random() - 0.5) * (1 + speed / 900));
-          y = Math.max(20, Math.min(116, y));
-          d += (k ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
-        }
-        trace.setAttribute("d", d);
-        traceGlow.setAttribute("d", d);
-      }
-    }
-
-    // Activity LEDs flicker with traffic.
-    leds.forEach(function (l) { l.classList.toggle("on", powered && Math.random() < Math.min(0.85, 0.04 + speed / 1500 + boost / 4000)); });
-
-    var busy = speed > 2 || boost > 2 || Math.abs(want - rpm) > 1 || Math.abs(vel) > 0.002 || (powered && !reduce);
-    if (busy && !document.hidden) raf = requestAnimationFrame(loop);
+    var dt = clamp((now - prev) / 1000, 0, 0.05); prev = now;
+    runFan(dt, now); runMeter(dt, now); runBar(dt); runScope(dt); runActivity(now); runPackets(dt);
+    if (!reduce && !document.hidden) raf = requestAnimationFrame(loop);
   }
-  if (hero) hero.addEventListener("poweron", wake);
-  if (meterPart) meterPart.addEventListener("poweron", wake);
-  if (barPart) barPart.addEventListener("poweron", wake);
-  if (scopePart) scopePart.addEventListener("poweron", wake);
+  [fanPart, meterPart, barPart, scopePart].forEach(function (p) { if (p) p.addEventListener("poweron", wake); });
 
   // Experience: each entry's LED lights when you reach it, and the bar to the
   // next one charges with scroll, draining again if you scroll back up.
   var jobs = Array.prototype.slice.call(document.querySelectorAll(".job"));
   if (jobs.length) {
     var jobRaf = 0;
-    var charge = function () {
+    var fillJobs = function () {
       jobRaf = 0;
       var line = window.innerHeight * 0.55;
       jobs.forEach(function (j, i) {
@@ -688,9 +964,9 @@
         j.style.setProperty("--f", Math.max(0, Math.min(1, f)).toFixed(3));
       });
     };
-    window.addEventListener("scroll", function () { if (!jobRaf) jobRaf = requestAnimationFrame(charge); }, { passive: true });
-    window.addEventListener("resize", charge);
-    charge();
+    window.addEventListener("scroll", function () { if (!jobRaf) jobRaf = requestAnimationFrame(fillJobs); }, { passive: true });
+    window.addEventListener("resize", fillJobs);
+    fillJobs();
   }
 
   // Work lamp follows the pointer across the board.
@@ -698,7 +974,6 @@
   var lamp = document.querySelector(".lamp");
   var lens = document.querySelector("[data-lens]");
   var nameEl = document.querySelector(".name");
-  var seen = null;
   if (board && lamp && window.matchMedia("(hover: hover)").matches) {
     board.addEventListener("pointermove", function (e) {
       var r = board.getBoundingClientRect();
@@ -711,15 +986,6 @@
         lens.firstElementChild.style.transform = "translate(" + (half - x) + "px," + (half - y) + "px)";
         lens.classList.add("is-on");
       }
-      // the part under the pointer turns clear there, so the copper shows through it
-      var over = e.target.closest ? e.target.closest(".part:not(.part--hero)") : null;
-      if (seen && seen !== over) seen.style.removeProperty("--px");
-      seen = over;
-      if (over) {
-        var o = over.getBoundingClientRect();
-        over.style.setProperty("--px", (e.clientX - o.left) + "px");
-        over.style.setProperty("--py", (e.clientY - o.top) + "px");
-      }
       if (nameEl) {
         var n = nameEl.getBoundingClientRect();
         nameEl.style.setProperty("--nx", (e.clientX - n.left) + "px");
@@ -729,7 +995,6 @@
     board.addEventListener("pointerleave", function () {
       lamp.style.setProperty("--lx", "-999px");
       if (lens) lens.classList.remove("is-on");
-      if (seen) { seen.style.removeProperty("--px"); seen = null; }
       if (nameEl) nameEl.style.setProperty("--nx", "-999px");
     });
   }
@@ -773,7 +1038,7 @@
     });
   });
 
-  // "What I do": on wide screens the names pick which text shows. Small screens
+  // "What I do": on wide screens a click on a name picks which text shows. Small screens
   // and pages without script keep all three in full.
   var services = document.querySelector(".services");
   if (services && window.matchMedia) {
@@ -787,7 +1052,6 @@
       text.id = "service-" + (i + 1);
       btn.setAttribute("aria-controls", text.id);
       btn.addEventListener("click", function () { pick(i); });
-      btn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pick(i); });
       return { title: title, btn: btn, name: title.textContent };
     });
     var pick = function (n) {
@@ -796,7 +1060,7 @@
         picks[i].btn.setAttribute("aria-expanded", String(i === n));
       });
     };
-    var roomy = window.matchMedia("(min-width: 1000px)");
+    var roomy = window.matchMedia("(min-width: 1100px)");
     var arrange = function () {
       services.classList.toggle("services--pick", roomy.matches);
       picks.forEach(function (p) {
@@ -850,7 +1114,6 @@
   var meta = document.querySelector('meta[name="theme-color"]');
   function sync() {
     var light = root.getAttribute("data-theme") === "light";
-    sw.setAttribute("aria-checked", String(light));
     label.textContent = light ? "Dark mode" : "Light mode";
     sw.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
     if (meta) meta.setAttribute("content", light ? "#b7c5bc" : "#000000");

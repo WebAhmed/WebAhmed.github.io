@@ -1,5 +1,5 @@
 <svg class="scope" viewBox="0 0 230 150" role="img" aria-labelledby="scope-t">
-  <title id="scope-t">Oscilloscope showing the signal leaving the board, which gets busier as you scroll</title>
+  <title id="scope-t">Oscilloscope sending the words hi there in Morse code</title>
   <defs>
     <linearGradient id="scope-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b86a"/><stop offset=".45" stop-color="#9c7434"/><stop offset=".7" stop-color="#c9a052"/><stop offset="1" stop-color="#6b4a1e"/></linearGradient>
     <radialGradient id="scope-glass" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#0a2a1f"/><stop offset="1" stop-color="#020b07"/></radialGradient>
@@ -15,5 +15,6 @@
   <path d="M24 24 Q60 20 80 30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
   <g stroke="#4a3313" stroke-width="1.5"><circle cx="201" cy="44" r="13" fill="url(#scope-case)"/><circle cx="201" cy="96" r="13" fill="url(#scope-case)"/></g>
   <g stroke="#3b2a12" stroke-width="2.5" stroke-linecap="round"><path class="scope__knob" d="M201 44 L201 34"/><path d="M201 96 L209 89"/></g>
+  <text class="scope__word" data-scope-word x="95" y="139" aria-hidden="true"></text>
   <circle class="scope__lamp" data-scope-lamp cx="201" cy="128" r="3.5" fill="#3a1d0d"/>
 </svg>

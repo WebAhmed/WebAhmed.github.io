@@ -30,12 +30,13 @@ layout: default
 
 <section class="part" data-part="U1" aria-labelledby="do-title">
   <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">U1</span>
+  <canvas class="air" data-air aria-hidden="true"></canvas>
+  <p class="ref"><span aria-hidden="true">U1</span> Services</p>
   <div class="part__head">
     <h2 id="do-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">What I do</a></h2>
     <div class="gadget gadget--fan">
       <span class="ref ref--small" aria-hidden="true">FAN1</span>
-      <button class="fan-btn" type="button" data-fan aria-label="Spin up the fan">{% include fan.svg %}</button>
+      <button class="fan-btn" type="button" data-fan aria-label="Run the fan at full speed">{% include fan.svg %}</button>
     </div>
   </div>
   <ul class="services">
@@ -53,9 +54,9 @@ layout: default
 
 <section class="part" id="experience" data-part="U2" aria-labelledby="experience-title">
   <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">U2</span>
+  <p class="ref"><span aria-hidden="true">U2</span> Experience</p>
   <div class="part__head">
-    <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Experience</a></h2>
+    <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Service history</a></h2>
     <div class="tenure">
       {% assign years = site.time | date: '%Y' | minus: 2007 %}
       <p class="tenure__label">My first tech job was in 2007. A lot has changed in the {{ years }} years since, but my interest in technology hasn’t.</p>
@@ -95,12 +96,14 @@ layout: default
 
 <section class="part" id="projects" data-part="U3" aria-labelledby="projects-title">
   <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">U3</span>
+  <svg class="copper feed" data-feed aria-hidden="true" focusable="false"></svg>
+  <canvas class="air" data-sparks aria-hidden="true"></canvas>
+  <p class="ref"><span aria-hidden="true">U3</span> Projects</p>
   <div class="part__head">
-    <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Projects</a></h2>
+    <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Custom builds</a></h2>
     <div class="gadget gadget--meter">
       <span class="ref ref--small" aria-hidden="true">M1</span>
-      {% include meter.svg %}
+      <button class="fan-btn" type="button" data-meter aria-label="Send power from the meter to the title">{% include meter.svg %}</button>
     </div>
   </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
@@ -133,7 +136,7 @@ layout: default
 
 <section class="part" id="skills" data-part="U4" aria-labelledby="skills-title">
   <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">U4</span>
+  <p class="ref"><span aria-hidden="true">U4</span> Skills</p>
   <h2 id="skills-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Bill of materials</a></h2>
   <p class="part__note">The tools I’ve worked with, learned from and built things with over the years.</p>
   <table class="bom">
@@ -148,9 +151,9 @@ layout: default
 
 <section class="part" id="about" data-part="U5" aria-labelledby="about-title">
   <span class="part__pad" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">U5</span>
+  <p class="ref"><span aria-hidden="true">U5</span> About</p>
   <div class="part__head">
-    <h2 id="about-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">About</a></h2>
+    <h2 id="about-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">User profile</a></h2>
     <div class="gadget gadget--bar" aria-hidden="true">
       <span class="ref ref--small">D9</span>
       <span class="hbar" data-vbar>{% for n in (1..12) %}<i></i>{% endfor %}</span>
@@ -185,9 +188,9 @@ layout: default
 <section class="part part--out" id="contact" data-part="J3" aria-labelledby="contact-title">
   <span class="part__pad" aria-hidden="true"></span>
   <span class="hazard" aria-hidden="true"></span>
-  <span class="ref" aria-hidden="true">J3</span>
+  <p class="ref"><span aria-hidden="true">J3</span> Contact</p>
   <div class="part__head">
-    <h2 id="contact-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Contact</a></h2>
+    <h2 id="contact-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Open port</a></h2>
     <div class="gadget gadget--scope">
       <span class="ref ref--small" aria-hidden="true">OSC1</span>
       {% include scope.svg %}

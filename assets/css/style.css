@@ -10,10 +10,12 @@
   --fr4: #5e6340;       /* the cut board edge */
   --accent: #d8b45c;    /* gold lettering: the name, the lead project, the email */
   --plate: #d8b45c;     /* gold plating on holes, pads, rings and link underlines */
+  --link-line: var(--plate);  /* the line under a link */
   --plate-hi: #f2dfaa;  /* plating with power on it */
-  --silk: #eef2ea;
-  --text: #cfe0d5;
-  --muted: #92b0a1;
+  --silk: #f8faf5;
+  --text: #e6efe9;
+  --muted: #b7cdc1;
+  --dim: #7d9a8b;       /* a name in a selector that is not chosen */
   --signal: #8cf7ff;
   --signal-rgb: 140, 247, 255;
   --signal-ink: var(--signal);  /* the signal colour when it is text */
@@ -26,8 +28,8 @@
   --hazard: #15120e;    /* the dark stripe of the hazard tape */
   --metal: #a7b0ac;     /* connector and switch shells */
   --metal-deep: #1b2421;
-  --silk-rgb: 238, 242, 234;
-  --btn-line: #2f7a5c;
+  --silk-rgb: 248, 250, 245;
+  --btn-line: #317d5e;
   --btn-fill: var(--silk);
   --btn-ink: var(--btn-line);
   --keep-rgb: 5, 25, 15;
@@ -50,20 +52,23 @@
   --w-display: 600;     /* every Tektur heading */
 
   /* Type scale */
-  --fs-micro: .75rem;       /* part labels, sticker */
-  --fs-small: .875rem;      /* dates, tools, captions, footer */
-  --fs-ui: .9375rem;        /* menu, buttons, steps */
-  --fs-body: 1.0625rem;
-  --fs-entry: 1.125rem;     /* title of a job, service, project or course */
-  --fs-sub: 1.25rem;        /* heading inside a section */
-  --fs-service: clamp(1.25rem, 1.9vw, 1.75rem); /* name of a service */
-  --fs-lede: clamp(1.125rem, 1.7vw, 1.3125rem);
-  --fs-feature: clamp(1.5rem, 2.6vw, 2rem);
+  --fs-micro: .8125rem;       /* part labels, sticker */
+  --fs-small: .9375rem;      /* dates, tools, captions, footer */
+  --fs-ui: 1rem;        /* menu, buttons, steps */
+  --fs-body: 1.125rem;
+  --fs-entry: 1.25rem;       /* title of a job, service, project or course */
+  --fs-sub: clamp(1.375rem, 1.9vw, 1.5rem);  /* heading inside a section, name of a service */
+  --fs-lede: clamp(1.25rem, 1.75vw, 1.375rem);
+  --fs-feature: clamp(1.625rem, 2.6vw, 2rem);
   --fs-title: clamp(2rem, 3.8vw, 2.875rem);
   --fs-email: clamp(1rem, min(6vw, 8vw - 8px), 3.75rem);
   --fs-name: clamp(4.25rem, 13.5vw, 13rem);
 
-  /* Spacing */
+  --measure: 38em;      /* longest line of reading text, about 70 letters */
+
+  /* Spacing: 4, 8, 12, 16, 24, 32, 40, 64 inside a section; these name the ones that repeat */
+  --pad-y: 56px;        /* top and bottom of a section */
+  --pad-x: clamp(22px, 4vw, 60px);
   --gap-para: 16px;     /* between paragraphs and blocks in one entry */
   --gap-head: 40px;     /* section title to content */
   --gap-entry: 40px;    /* between entries of any list */
@@ -73,7 +78,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -88,7 +93,7 @@ a { color: inherit; }
 /* Every link inside text looks and behaves the same */
 .link, .credit a, .feature__text a, .colophon a {
   color: var(--silk); font-weight: 700;
-  text-decoration-color: var(--plate); text-decoration-thickness: 2px; text-underline-offset: 4px;
+  text-decoration-color: var(--link-line); text-decoration-thickness: 2px; text-underline-offset: 4px;
   transition: color .15s;
 }
 .link:hover, .credit a:hover, .feature__text a:hover, .colophon a:hover { color: var(--signal-ink); text-decoration-color: currentColor; }
@@ -100,10 +105,12 @@ a:focus-visible, button:focus-visible {
 
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
+p, li, td { text-wrap: pretty; } /* no single word left alone on a last line */
+h3, h4 { text-wrap: balance; }
 
 .skip-link {
   position: absolute; left: 24px; top: -60px; z-index: 10;
-  background: var(--signal); color: var(--keep); padding: 8px 14px; font-weight: 700;
+  background: var(--signal-ink); color: var(--keep); padding: 8px 14px; font-weight: 700;
 }
 .skip-link:focus { top: 24px; }
 
@@ -187,7 +194,6 @@ ul, ol { padding: 0; list-style: none; }
   font: 600 var(--fs-small)/1 var(--f-display);
   letter-spacing: .06em;
   color: var(--silk);
-  opacity: .8;
 }
 .ref--small { font-size: var(--fs-micro); }
 
@@ -195,7 +201,7 @@ ul, ol { padding: 0; list-style: none; }
 
 .site-header {
   position: relative; z-index: 2;
-  display: flex; align-items: center; gap: 16px 40px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 16px clamp(20px, 2.4vw, 40px); flex-wrap: wrap;
   padding: 26px 0 0;
   min-height: 86px;
 }
@@ -216,10 +222,10 @@ ul, ol { padding: 0; list-style: none; }
 }
 .usb__label {
   position: absolute; left: 56px; top: 28px; white-space: nowrap;
-  font: 400 var(--fs-micro)/1 var(--f-display); color: var(--silk); opacity: .8;
+  font: 400 var(--fs-micro)/1 var(--f-display); color: var(--silk);
 }
 
-.pins { display: flex; align-items: center; gap: 4px 22px; flex-wrap: wrap; margin-left: 40px; }
+.pins { display: flex; align-items: center; gap: 4px clamp(14px, 1.65vw, 22px); flex-wrap: wrap; margin-left: 40px; }
 .pins > .ref { margin-right: -10px; }
 .pins a {
   display: inline-flex; align-items: center; gap: 8px;
@@ -241,8 +247,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part {
   position: relative;
   max-width: 1320px;
+  scroll-margin-top: 32px;  /* a menu link stops with the label and some board in view */
   margin: 0 0 var(--gap-part);
-  padding: 52px clamp(22px, 4vw, 60px) 60px;
+  padding: var(--pad-y) var(--pad-x);
   background: var(--keep);
   border: 1.5px solid rgba(var(--silk-rgb), .5);
 }
@@ -259,7 +266,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 
 .part__pad {
-  position: absolute; left: -9px; top: 62px;
+  position: absolute; left: -9px; top: calc(var(--pad-y) + 10px);
   width: 17px; height: 11px; border-radius: 1px;
   transition: box-shadow .4s, background-color .4s;
 }
@@ -274,6 +281,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   margin-bottom: var(--gap-head);
   min-height: 1.1em;
 }
+/* A letter that has not been decoded yet: noise drawn over the real one */
+.cipher { position: relative; color: transparent; }
+.cipher::before { content: attr(data-noise); position: absolute; left: 50%; top: 0; transform: translateX(-50%); line-height: normal; color: var(--dim); }
 .part__back { color: inherit; text-decoration: none; position: relative; }
 .part__back::after { /* a small silk note that the title goes back up */
   content: "back to menu"; position: absolute; left: calc(100% + 14px); bottom: .45em; white-space: nowrap;
@@ -284,7 +294,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part__back:hover::after, .part__back:focus-visible::after { opacity: 1; transform: none; }
 /* Touch: the note stays on, above the title, where no gadget can cover it */
 @media (hover: none) { .part__back::after { opacity: .8; transform: none; content: "\2191\a0 Menu"; left: 0; bottom: calc(100% + 1px); } }
-.part__note { margin: -24px 0 var(--gap-head); color: var(--muted); }
+.part__note { margin: calc(16px - var(--gap-head)) 0 var(--gap-head); color: var(--muted); }
 
 .sub-title {
   font: var(--w-display) var(--fs-sub)/1.3 var(--f-display);
@@ -304,8 +314,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 .part--hero {
   background: none; border: 0;
-  padding: 24px 0 40px;
-  margin-bottom: 120px;
+  padding: 24px 0 16px;
 }
 .part--hero::before { display: none; }
 .part--hero > .part__pad { top: .42em; left: -30px; width: 22px; font-size: var(--fs-name); }
@@ -320,22 +329,21 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* His name in both scripts, side by side under the title */
 .byline {
   display: flex; align-items: baseline; gap: .5em; white-space: nowrap;
-  margin: 22px 0 64px;
+  margin: 24px 0 clamp(40px, 5vw, 64px);
   font: 500 clamp(.875rem, 4.5vw, 1.5rem)/1.4 var(--f-display); /* stays on one line on phones */
   color: var(--silk);
-  opacity: .85;
 }
 .byline__ar { font-family: var(--f-arabic); }
 .byline__sep { color: var(--accent); }
 
 .lede {
-  max-width: 36em;
+  max-width: var(--measure);
   font-size: var(--fs-lede);
   line-height: 1.55;
   color: var(--silk);
 }
 
-.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
 /* Every button is an outline that inverts on hover. --btn-line is the border,
    and in the dark it doubles as the label colour once the fill is on, so it has
    to read against both the board and --btn-fill. */
@@ -361,29 +369,29 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* ---------- U1 What I do ---------- */
 
 /* One block per service: its LED and name, then the text */
-.services { display: grid; gap: 56px; }
+.services { display: grid; gap: var(--gap-entry); }
 .service { display: grid; gap: 12px; }
 .service__name { display: flex; align-items: center; }
 .service__name .led { flex: none; margin-right: 14px; }
-.service__title { font: var(--w-display) var(--fs-service)/1.2 var(--f-display); color: var(--silk); text-wrap: balance; }
-.service__text { max-width: 36em; }
+.service__title { font: var(--w-display) var(--fs-sub)/1.2 var(--f-display); color: var(--silk); text-wrap: balance; }
+.service__text { max-width: var(--measure); }
 /* With room and script, the names become a selector: all three stay in view and
    the chosen one is lit, with its text beside it. The texts share one grid cell,
    so the section keeps its height when you switch. */
 .service__pick { all: unset; cursor: pointer; transition: color .2s; }
 .service__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
-.services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 26px clamp(40px, 5vw, 80px); padding-top: 8px; }
+.services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 16px var(--gap-col); padding-top: 2px; }
 .services--pick .service { display: contents; }
 .services--pick .service__name { grid-column: 1; }
 .services--pick .service__title { font-size: var(--fs-feature); }
 .services--pick .service__text { grid-area: 1 / 2 / -1 / 3; visibility: hidden; opacity: 0; }
 .services--pick .is-picked .service__text { visibility: visible; opacity: 1; transition: opacity .3s; }
-.services--pick .service__pick { color: var(--muted); }
-.services--pick .service__pick:hover { color: var(--signal-ink); }
+/* Nothing changes until you click: hovering only underlines the name */
+.services--pick .service__pick { color: var(--dim); padding: 6px 0; text-decoration: underline 2px transparent; text-underline-offset: 7px; transition: color .2s, text-decoration-color .15s; }
+.services--pick .service:not(.is-picked) .service__pick:hover { text-decoration-color: var(--link-line); }
 .services--pick .is-picked .service__pick { color: var(--silk); }
 .part.is-on .services--pick .service:not(.is-picked) .led { background: var(--led-off); box-shadow: none; }
 .part.is-on .services.services--pick .service:nth-child(n) .led { transition-delay: 0s; }
-[data-theme="light"] .services--pick .service:not(.is-picked) .service__pick:not(:hover) { opacity: .75; }
 .led {
   display: inline-block; width: 12px; height: 7px; margin-right: 8px;
   background: var(--led-off); border-radius: 1px; vertical-align: middle;
@@ -396,7 +404,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* ---------- U2 Experience: the jobs sit on their own trace ---------- */
 
 .jobs { position: relative; padding-left: 44px; display: grid; gap: var(--gap-entry); }
-.job { position: relative; max-width: 44em; }
+.job { position: relative; max-width: var(--measure); }
 .job__pad { /* an LED per entry, lit once you reach it */
   position: absolute; left: -42px; top: 8px; z-index: 1;
   width: 12px; height: 7px; border-radius: 1px;
@@ -428,7 +436,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* ---------- U3 Projects ---------- */
 
 .feature__title { font: var(--w-display) var(--fs-feature)/1.2 var(--f-display); color: var(--accent); margin: 4px 0 var(--gap-para); }
-.feature__text { max-width: 40em; }
+.feature__text { max-width: var(--measure); }
 .feature__text + .feature__text { margin-top: var(--gap-para); }
 .credit { display: grid; gap: 8px; margin-top: var(--gap-para); }
 .stack { margin-top: var(--gap-para); font-size: var(--fs-small); color: var(--muted); }
@@ -449,13 +457,16 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 /* Each step's pad is an LED of its own colour. They light one at a time, in order, and loop */
 .chain li { --led: var(--signal); --glow: 0 0 12px var(--led), 0 0 3px #fff; }
-.chain li:nth-child(1) { --led: var(--alert); }
-.chain li:nth-child(2) { --led: var(--warn); }
-.chain li:nth-child(3) { --led: var(--ok); }
+.chain li:nth-child(2) { --led: var(--ok); }
+.chain li:nth-child(3) { --led: var(--warn); }
+.chain li:nth-child(4) { --led: var(--alert); }
 .part.is-on .chain__pad { border-color: var(--led-off); background: var(--led-off); animation: step-led 2s linear infinite; }
 .part.is-on .chain li:nth-child(2) .chain__pad { animation-delay: .5s; }
 .part.is-on .chain li:nth-child(3) .chain__pad { animation-delay: 1s; }
 .part.is-on .chain li:nth-child(4) .chain__pad { animation-delay: 1.5s; }
+/* While M1 feeds the title they show its level instead, the last one level with its red zone */
+.part.is-on .chain .is-level .chain__pad { animation: none; }
+.part.is-on .chain .is-level.is-reached .chain__pad { border-color: var(--led); background: var(--led); box-shadow: var(--glow); }
 @keyframes step-led { /* a quarter of the loop each: stutters on, holds, dips once and hands over */
   1.5%, 24% { border-color: var(--led); background: var(--led); box-shadow: var(--glow); }
   1.5%, 7%, 12%, 18%, 22.5%, 24% { opacity: 1; }
@@ -467,23 +478,37 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { .part.is-on .chain__pad { border-color: var(--led); background: var(--led); box-shadow: var(--glow); } }
 
 .others {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 64px; padding-top: 40px;
   border-top: 1.5px dashed var(--rule);
+}
+
+/* One row per project: what it is on the left, the story beside it, so its lines
+   stay long enough to read comfortably */
+@media (min-width: 901px) {
+  .others > li {
+    display: grid; column-gap: var(--gap-col);
+    grid-template: "when text" auto "title text" auto "stack text" 1fr ". links" auto / minmax(0, 1fr) minmax(0, 1.9fr);
+  }
+  .others .when { grid-area: when; }
+  .others .entry__title { grid-area: title; }
+  .others .entry__text { grid-area: text; margin-top: 0; max-width: var(--measure); }
+  .others .credit { grid-area: links; }
+  .others .stack { grid-area: stack; margin-top: 8px; }
 }
 
 /* ---------- U4 Bill of materials ---------- */
 
 .bom { width: 100%; border-collapse: collapse; }
-.bom th, .bom td { text-align: left; vertical-align: top; padding: 14px 20px 14px 0; border-bottom: 1px solid var(--rule); }
+.bom th, .bom td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-bottom: 1px solid var(--rule); }
 .bom thead th { font-size: var(--fs-small); font-weight: 700; color: var(--muted); padding-top: 0; }
 .bom tbody th { color: var(--silk); font-weight: 700; white-space: nowrap; }
+.bom tbody tr:last-child > * { border-bottom: 0; padding-bottom: 0; }
 .bom__ref { font: 600 var(--fs-body)/1.6 var(--f-display); color: var(--accent); width: 3.5em; }
 
 /* ---------- U5 About ---------- */
 
 .about { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--gap-col); }
-.about__story { display: grid; align-content: start; gap: var(--gap-para); max-width: 40em; }
+.about__story { display: grid; align-content: start; gap: var(--gap-para); max-width: var(--measure); }
 
 .photo { width: 100%; max-width: 260px; aspect-ratio: 5 / 6; position: relative; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -491,9 +516,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .about__side .photo + .sub-title { margin-top: 40px; }
 /* ---------- J3 Contact: where the signal leaves the board ---------- */
 
-.contact__text { max-width: 40em; }
+.contact__text { max-width: var(--measure); }
 .email {
-  display: inline-block; margin-top: 28px;
+  display: inline-block;
   font: var(--w-display) var(--fs-email)/1.1 var(--f-display);
   font-variation-settings: "wdth" 85;
   color: var(--accent); text-decoration: none;
@@ -509,11 +534,11 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   padding: 24px 0 72px; max-width: 760px;
   display: grid; gap: 10px;
 }
-.fab { font: 500 var(--fs-small)/1.4 var(--f-display); color: var(--silk); opacity: .8; }
-.colophon { font-size: var(--fs-small); color: var(--muted); max-width: 70ch; }
+.fab { font: 500 var(--fs-small)/1.4 var(--f-display); color: var(--silk); }
+.colophon { font-size: var(--fs-small); color: var(--muted); max-width: var(--measure); }
 
 .not-found { padding: 48px 0 var(--gap-part); }
-.not-found p { max-width: 40em; }
+.not-found p { max-width: var(--measure); }
 .not-found .part__title { color: var(--accent); }
 
 /* Parts are placed like components on a board, not stacked like a document. */
@@ -526,23 +551,22 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   [data-part="J3"] { margin-left: clamp(80px, 22vw, 380px); max-width: 940px; }
 
   /* The gadget sits in the corner and the content runs up beside it */
-  .gadget--meter, .gadget--scope { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
-  .contact__text { max-width: min(34em, 100% - 240px); }
+  .gadget--meter, .gadget--scope { position: absolute; top: var(--pad-y); right: var(--pad-x); }
+  .contact__text { max-width: min(var(--measure), 100% - 240px); }
 
   /* The lead project takes the full width, its steps under the meter; the rest line up below */
   .feature { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); column-gap: var(--gap-col); }
   .feature__how { margin-top: 96px; }
-  .chain { grid-template-columns: 1fr; gap: 18px; margin: 0; }
+  .chain { grid-template-columns: 1fr; gap: 16px; margin: 0; }
   .chain li { padding: 0 0 0 32px; }
   .chain__pad { top: 2px; }
-  .feature__how .stack { margin-top: 28px; }
-  .others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .feature__how .stack { margin-top: 24px; }
 }
 
 /* The fan moves to the corner and the first service runs up beside it */
 @media (min-width: 1340px) {
-  .gadget--fan { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
-  .services .service__text { padding-right: 176px; max-width: calc(36em + 176px); }
+  [data-part="U1"] .gadget--fan { position: absolute; top: var(--pad-y); right: var(--pad-x); }
+  .services .service__text { padding-right: 176px; max-width: calc(var(--measure) + 176px); }
 }
 
 /* Wide boards: Experience splits into two columns instead of leaving the right side bare */
@@ -561,20 +585,22 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 /* ---------- Smaller boards ---------- */
 
+@media (max-width: 1099px) { .about { grid-template-columns: 1fr; } }
+
 @media (max-width: 900px) {
-  .leads, .others { grid-template-columns: 1fr; }
-  .about { grid-template-columns: 1fr; }
-  .chain { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .leads { grid-template-columns: 1fr; }
+  .chain { grid-template-columns: 1fr 1fr; row-gap: 24px; }
   .bom thead { display: none; }
   .bom, .bom tbody, .bom tr { display: block; }
-  .bom tr { display: grid; grid-template-columns: 1.75rem 1fr; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .bom tr { display: grid; grid-template-columns: 1.75rem 1fr; gap: 4px 12px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .bom tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
   .bom th, .bom td { border: 0; padding: 0 !important; }
   .bom tbody td:nth-child(3) { grid-column: 1 / -1; }
   .bom__ref { width: auto; }
 }
 
 @media (max-width: 640px) {
-  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: min(calc((100vw - 82px) / 5.15), 6rem); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 22px); }
+  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: min(calc((100vw - 82px) / 5.15), 6rem); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 16px); --pad-y: 40px; --pad-x: 16px; }
   body { padding: 16px 6px 6px; }
   .board { border-radius: 14px; padding-right: 14px; }
   .board::after { inset: 60px 4px 60px 4px; background-size: 8px 20px, 8px 20px; opacity: .8; }
@@ -587,7 +613,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .fiducial--a { top: 108px; right: 14px; }
   .fiducial--b { bottom: 40px; right: 40px; }
   /* the hand-finished sticker comes along on phones */
-  .rework { display: block; position: relative; margin-top: 36px; }
+  .rework { display: block; position: relative; margin-top: 32px; }
   .rework svg { display: none; }
   .sticker {
     display: inline-block; width: 164px; padding: 9px 11px 8px; margin: 0 0 0 8px;
@@ -595,7 +621,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
     box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7);
     font: 600 var(--fs-micro)/1.35 var(--f-display); position: relative;
   }
-  .sticker__pass { display: block; font-size: 1rem; color: #2f7a4d; }
+  .sticker__pass { display: block; font-size: var(--fs-body); color: #27683f; }
   .sticker__sign { display: block; margin-top: 3px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
   .bus {
     background: linear-gradient(90deg,
@@ -612,13 +638,12 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .pins > .ref { display: none; }
   .rtc { display: none; }
   main { padding-top: 40px; }
-  .part { padding: 40px 18px 44px; }
-  .part--hero { padding: 8px 0 24px; margin-bottom: 88px; }
-  .part--hero > .part__pad { left: -20px; width: 14px; }
-  .part__pad { top: 48px; }
-  .jobs { padding-left: 30px; }
-  .job__pad { left: -30px; }
-  .job:not(:last-child)::before, .job:not(:last-child)::after { left: -26px; }
+  .part--hero { padding: 8px 8px 16px 0; }
+  .part--hero > .part__pad { left: -15px; width: 10px; }
+  .part__pad { top: calc(var(--pad-y) + 8px); }
+  .jobs { padding-left: 24px; }
+  .job__pad { left: -24px; }
+  .job:not(:last-child)::before, .job:not(:last-child)::after { left: -20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -640,12 +665,24 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 .fan-btn { display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
 .fan-btn:active svg { transform: scale(.985); }
+/* The air FAN1 moves and the sparks M1 throws: painted on the section, under everything written on it */
+[data-part="U1"], [data-part="U3"] { isolation: isolate; }
+.air { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+/* The trace that carries M1's current to its title */
+.feed { z-index: -1; width: 1px; height: 1px; }
+.feed .pk { stroke-dasharray: 3 58; transition: opacity .2s; }
+.feed__pad { fill: var(--plate); transition: fill .2s; }
+.feed__pad.is-on { fill: var(--plate-hi); stroke: var(--signal); }
+.loose { display: inline-block; transform-origin: 50% 100%; }
+/* M1 heats the letters of its title like filaments, then blows the fuse */
+.loose.is-hot { color: color-mix(in srgb, var(--nixie) calc(var(--heat) * 100%), var(--silk)); text-shadow: 0 0 calc(var(--heat) * 16px) rgba(var(--nixie-rgb), .7); }
+.loose.is-out { color: var(--led-off); }
 .hbar i.on { background: var(--signal); box-shadow: 0 0 7px rgba(var(--signal-rgb), .8); }
 .hbar i.on:nth-child(n+9) { background: var(--nixie); box-shadow: 0 0 7px rgba(var(--nixie-rgb), .8); }
 .hbar i.on:nth-child(n+11) { background: var(--alert); box-shadow: 0 0 7px var(--alert); }
 /* Gadgets mounted beside a part's title: FAN1 on U1, M1 and its load bar on U3 */
 /* The title sits level with the section's pad; the gadget hangs from the same line */
-.part__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px 32px; margin-bottom: var(--gap-head); }
+.part__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 24px 32px; margin-bottom: var(--gap-head); }
 .part__head .part__title { margin-bottom: 0; }
 .gadget .ref { display: block; margin-bottom: 8px; }
 /* Every picture gadget is the same height, about 130px */
@@ -656,13 +693,23 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .gadget--scope { width: 200px; }
 .scope { display: block; width: 100%; height: auto; }
 .scope__lamp.on { fill: var(--nixie); }
+.scope__word { font: 700 14px var(--f-display); letter-spacing: 3px; text-anchor: middle; fill: #24160a; }
+/* It never pushes the content down: with less room it is smaller and sits level with the title */
+.gadget--fan { position: absolute; }
+@media (min-width: 641px) and (max-width: 1099px) {
+  .gadget--meter, .gadget--scope { position: absolute; top: calc(var(--pad-y) - 22px); right: var(--pad-x); }
+  .gadget--meter { width: 112px; }
+  .gadget--scope { width: 116px; }
+}
+@media (max-width: 1339px) { .gadget--fan { width: 80px; top: calc(var(--pad-y) - 22px); right: var(--pad-x); } }
 @media (max-width: 640px) {
   .part__head { flex-wrap: nowrap; gap: 12px; }
   .part__head .part__title { min-width: 0; }
   .gadget { flex: none; }
-  .gadget--fan { width: 72px; }
+  .gadget--fan { width: 56px; top: calc(var(--pad-y) - 14px); }
   .gadget--meter { width: 92px; }
   .gadget--scope { width: 110px; }
+  .scope__word { display: none; } /* too small to read */
   .gadget .ref { margin-bottom: 4px; }
   .hbar { gap: 2px; }
   .hbar i { width: 6px; height: 14px; }
@@ -710,7 +757,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .tenure { display: flex; align-items: center; gap: 16px; }
 .tenure__label { max-width: 34ch; font-size: var(--fs-small); line-height: 1.35; color: var(--muted); text-align: right; }
 .tenure .nixies--big .nixie { font-size: clamp(44px, 5vw, 56px); }
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .part__head:has(.tenure) { flex-wrap: wrap; }
   .tenure { flex: 1 0 100%; flex-direction: row-reverse; justify-content: flex-end; }
   .tenure__label { text-align: left; flex: 1; }
@@ -725,8 +772,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
     radial-gradient(circle at 88% 80%, rgba(92, 45, 22, .9) 0 4px, transparent 7px),
     repeating-linear-gradient(-45deg, var(--plate) 0 12px, var(--hazard) 12px 24px);
 }
-.tx { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 28px; }
-.tx .email { margin-top: 0; }
+.tx { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 32px; margin-top: 32px; }
 .email-slot:empty { display: none; }
 .toggle { padding: 6px 18px 6px 12px; height: 50px; cursor: pointer; }
 .toggle__body {
@@ -748,6 +794,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .rtc { display: flex; }
   .rtc .ref, .rtc__where { display: none; }
   .site-header { position: relative; }
+  .email { padding: 12px 0; }
+  .email-slot { margin-block: -12px; }
   .rtc { position: absolute; right: 36px; top: 22px; }
   .hazard { width: 50%; }
 }
@@ -825,7 +873,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
    ========================================================== */
 
 /* "Open to work" status LED in the intro */
-.avail { display: flex; align-items: baseline; gap: 12px; margin-top: 20px; }
+.avail { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; }
 .avail__led {
   flex: none; width: 12px; height: 7px; border-radius: 1px; align-self: flex-start; margin-top: .6em;
   background: var(--ok); box-shadow: 0 0 8px var(--ok), 0 0 2px #fff;
@@ -843,7 +891,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .bodge-hi { fill: none; stroke: #f2a36b; stroke-width: .8; opacity: .7; stroke-linecap: round; }
   .blob { fill: #cfd6d3; stroke: #8c918e; stroke-width: 1; }
   .sticker {
-    position: absolute; right: 70px; bottom: 36px; width: 154px;
+    position: absolute; right: 70px; bottom: 36px; width: 172px;
     padding: 10px 12px 9px;
     background: #ece4cf; color: #2a2016; border-radius: 3px;
     transform: rotate(-4.5deg);
@@ -856,7 +904,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
     background: linear-gradient(225deg, var(--pour) 50%, #cfc6ae 50%);
     border-radius: 0 3px 0 0;
   }
-  .sticker__pass { display: block; font-size: 1.125rem; letter-spacing: .02em; color: #2f7a4d; }
+  .sticker__pass { display: block; font-size: var(--fs-body); color: #27683f; }
   .sticker__sign { display: block; margin-top: 4px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
 }
 
@@ -868,13 +916,13 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .copper .etch__pad { fill: var(--via); opacity: .5; }
 .copper .etch__silk { fill: none; stroke: var(--silk); stroke-width: 1; opacity: .12; }
 
-/* Section mask is slightly translucent so the etched copper shows through */
-.part:not(.part--hero) { background: rgba(var(--keep-rgb), .8); }
+/* Section mask lets a trace of the copper through, never enough to compete with the words */
+.part:not(.part--hero) { background: rgba(var(--keep-rgb), .9); }
 
 /* SW1: the theme switch */
 .theme-sw {
   display: inline-flex; align-items: center; gap: 8px;
-  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  background: none; border: 0; padding: 0; min-height: 38px; cursor: pointer;
   color: var(--text); font: inherit; font-size: var(--fs-ui); line-height: 1;
   transition: color .15s;
 }
@@ -937,14 +985,6 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .lens .etch__silk { fill: none; stroke: var(--silk); opacity: .3; }
 }
 
-/* The part under the pointer clears a little there: enough to notice the
-   copper behind it, never enough to compete with the words. */
-.part:not(.part--hero) {
-  background: radial-gradient(240px circle at var(--px, -999px) var(--py, -999px), rgba(var(--keep-rgb), var(--part-near)) 30%, rgba(var(--keep-rgb), var(--part-a)) 100%);
-}
-:root { --part-a: .8; --part-near: .68; }
-:root[data-theme="light"] { --part-a: .88; --part-near: .76; }
-
 /* Menu items: the pin and its label light up on hover, and stay lit once clicked */
 .pins a { transition: color .15s; }
 .pins a.is-current, .pins a.is-routed { color: var(--signal-ink); }
@@ -965,20 +1005,22 @@ html:not(.js) [data-nixie-clock] { display: none; }
   color-scheme: light;
   --bench: #b7c5bc;
   --pour: #cbd6ce;        /* solder mask in daylight */
-  --keep: #e7ece7;
-  --keep-rgb: 231, 236, 231;
+  --keep: #ebf0ea;
+  --keep-rgb: 235, 240, 234;
   --trace: #a3b8aa;
   --fr4: #93a99b;
-  --accent: #1d5c48;      /* lettering that is gold in the dark */
+  --accent: #0f4836;      /* lettering that is gold in the dark */
   --plate: #c39a45;       /* the actual gold plating */
+  --link-line: #94712c;   /* deeper brass: plating is too pale for a thin line */
   --plate-hi: #e6cd8f;    /* plating with power on it */
-  --silk: #17392e;
-  --silk-rgb: 23, 57, 46;
-  --text: #2b4a3f;
-  --muted: #415a4f;
+  --silk: #08231a;
+  --silk-rgb: 8, 35, 26;
+  --text: #14302a;
+  --muted: #2f483d;
+  --dim: #586f64;
   --signal: #007a82;
   --signal-rgb: 0, 122, 130;
-  --signal-ink: #00666d;  /* a shade deeper, so signal text stays readable */
+  --signal-ink: #00575e;  /* a shade deeper, so signal text stays readable */
   --ok: #2f8f63;
   --warn: var(--plate);
   --alert: #b9503f;
@@ -997,10 +1039,10 @@ html:not(.js) [data-nixie-clock] { display: none; }
   --btn-ink: var(--silk);
   /* the same calm, open letterforms as B612, but with the in-between weights
      that dark text on a pale ground needs */
+  --measure: 34em;        /* this face is narrower, so the same letters need less room */
   --f-body: "Atkinson Hyperlegible Next", "B612", "Segoe UI", system-ui, sans-serif;
 }
 :root[data-theme="light"] body { font-weight: 500; -webkit-font-smoothing: auto; }
-:root[data-theme="light"] p, :root[data-theme="light"] li { text-wrap: pretty; }
 :root[data-theme="light"] ::selection { background: var(--plate-hi); color: var(--silk); }
 
 :root[data-theme="light"] .board {
@@ -1013,10 +1055,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 }
 :root[data-theme="light"] .hole { background: var(--bench); box-shadow: 0 0 0 5px var(--plate), 0 0 0 10px rgba(var(--keep-rgb), .7); }
 
-:root[data-theme="light"] .byline { opacity: 1; }
-
 /* Header hardware */
-:root[data-theme="light"] .ref, :root[data-theme="light"] .usb__label { opacity: .85; }
 :root[data-theme="light"] .pin, :root[data-theme="light"] .tp { background: var(--silk); }
 @media (hover: hover) { :root[data-theme="light"] .pins a:hover .pin { box-shadow: 0 0 0 3px rgba(var(--nixie-rgb), .2); } }
 :root[data-theme="light"] .pins a.is-current .pin, :root[data-theme="light"] .pins a.is-routed .pin { border-color: var(--nixie); background: var(--nixie); box-shadow: 0 0 0 3px rgba(var(--nixie-rgb), .2); }
@@ -1062,3 +1101,11 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .sticker__sign { color: var(--muted); }
 :root[data-theme="light"] .bodge { stroke: #ab6b42; }
 :root[data-theme="light"] .bodge-hi { stroke: #d3a27f; }
+
+/* ---------- Laptop windows: the whole header on one line, the introduction clear of the sticker ---------- */
+@media (min-width: 1200px) and (max-width: 1339px) {
+  .pins { gap: 4px 14px; margin-left: 24px; }
+  .pins > .ref { margin-right: -6px; }
+}
+@media (min-width: 1100px) and (max-width: 1339px) { .part--hero .lede { max-width: 33em; } }
+@media (min-width: 1100px) and (max-width: 1239px) { .part--hero .lede { max-width: 29em; } }
