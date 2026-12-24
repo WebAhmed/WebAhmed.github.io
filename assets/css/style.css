@@ -56,6 +56,7 @@
   --fs-body: 1.0625rem;
   --fs-entry: 1.125rem;     /* title of a job, service, project or course */
   --fs-sub: 1.25rem;        /* heading inside a section */
+  --fs-service: clamp(1.25rem, 1.9vw, 1.75rem); /* name of a service */
   --fs-lede: clamp(1.125rem, 1.7vw, 1.3125rem);
   --fs-feature: clamp(1.5rem, 2.6vw, 2rem);
   --fs-title: clamp(2rem, 3.8vw, 2.875rem);
@@ -359,16 +360,38 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 
 /* ---------- U1 What I do ---------- */
 
-.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-entry); }
-.service .entry__title { margin-top: 12px; }
+/* One block per service: its LED and name, then the text */
+.services { display: grid; gap: 56px; }
+.service { display: grid; gap: 12px; }
+.service__name { display: flex; align-items: center; }
+.service__name .led { flex: none; margin-right: 14px; }
+.service__title { font: var(--w-display) var(--fs-service)/1.2 var(--f-display); color: var(--silk); text-wrap: balance; }
+.service__text { max-width: 36em; }
+/* With room and script, the names become a selector: all three stay in view and
+   the chosen one is lit, with its text beside it. The texts share one grid cell,
+   so the section keeps its height when you switch. */
+.service__pick { all: unset; cursor: pointer; transition: color .2s; }
+.service__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
+.services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 26px clamp(40px, 5vw, 80px); padding-top: 8px; }
+.services--pick .service { display: contents; }
+.services--pick .service__name { grid-column: 1; }
+.services--pick .service__title { font-size: var(--fs-feature); }
+.services--pick .service__text { grid-area: 1 / 2 / -1 / 3; visibility: hidden; opacity: 0; }
+.services--pick .is-picked .service__text { visibility: visible; opacity: 1; transition: opacity .3s; }
+.services--pick .service__pick { color: var(--muted); }
+.services--pick .service__pick:hover { color: var(--signal-ink); }
+.services--pick .is-picked .service__pick { color: var(--silk); }
+.part.is-on .services--pick .service:not(.is-picked) .led { background: var(--led-off); box-shadow: none; }
+.part.is-on .services.services--pick .service:nth-child(n) .led { transition-delay: 0s; }
+[data-theme="light"] .services--pick .service:not(.is-picked) .service__pick:not(:hover) { opacity: .75; }
 .led {
   display: inline-block; width: 12px; height: 7px; margin-right: 8px;
   background: var(--led-off); border-radius: 1px; vertical-align: middle;
   transition: background-color .3s, box-shadow .3s;
 }
 .part.is-on .led { background: var(--signal); box-shadow: var(--lit); }
-.part.is-on .service:nth-child(2) .led { transition-delay: .15s; }
-.part.is-on .service:nth-child(3) .led { transition-delay: .3s; }
+.part.is-on .service:nth-child(2) .led { transition-delay: .25s; }
+.part.is-on .service:nth-child(3) .led { transition-delay: .5s; }
 
 /* ---------- U2 Experience: the jobs sit on their own trace ---------- */
 
@@ -498,7 +521,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   [data-part="J3"] { margin-left: clamp(80px, 22vw, 380px); max-width: 940px; }
 
   /* The gadget sits in the corner and the content runs up beside it */
-  .gadget--fan, .gadget--meter, .gadget--scope { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
+  .gadget--meter, .gadget--scope { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
   .contact__text { max-width: min(34em, 100% - 240px); }
 
   /* The lead project takes the full width, its steps under the meter; the rest line up below */
@@ -509,6 +532,12 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .chain__pad { top: 2px; }
   .feature__how .stack { margin-top: 28px; }
   .others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* The fan moves to the corner and the first service runs up beside it */
+@media (min-width: 1340px) {
+  .gadget--fan { position: absolute; top: 52px; right: clamp(22px, 4vw, 60px); }
+  .services .service__text { padding-right: 176px; max-width: calc(36em + 176px); }
 }
 
 /* Wide boards: Experience splits into two columns instead of leaving the right side bare */
@@ -528,7 +557,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 /* ---------- Smaller boards ---------- */
 
 @media (max-width: 900px) {
-  .services { grid-template-columns: 1fr; gap: var(--gap-entry); }
   .leads, .others { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr 1fr; row-gap: 28px; }
@@ -826,14 +854,6 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .sticker__pass { display: block; font-size: 1.125rem; letter-spacing: .02em; color: #2f7a4d; }
   .sticker__sign { display: block; margin-top: 4px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
 }
-
-/* Less symmetry: the three services sit like parts placed by hand */
-@media (min-width: 901px) {
-  .services { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.3fr); align-items: start; }
-  .service:nth-child(2) { margin-top: 36px; }
-  .service:nth-child(3) { margin-top: 12px; }
-}
-@media (min-width: 1100px) { .service:nth-child(3) { margin-top: 96px; } } /* clears the fan */
 
 @media (prefers-reduced-motion: reduce) { .avail__led { animation: none; } }
 

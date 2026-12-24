@@ -773,6 +773,42 @@
     });
   });
 
+  // "What I do": on wide screens the names pick which text shows. Small screens
+  // and pages without script keep all three in full.
+  var services = document.querySelector(".services");
+  if (services && window.matchMedia) {
+    var items = Array.prototype.slice.call(services.querySelectorAll(".service"));
+    var picks = items.map(function (li, i) {
+      var title = li.querySelector(".service__title"), text = li.querySelector(".service__text");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "service__pick";
+      btn.textContent = title.textContent;
+      text.id = "service-" + (i + 1);
+      btn.setAttribute("aria-controls", text.id);
+      btn.addEventListener("click", function () { pick(i); });
+      btn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pick(i); });
+      return { title: title, btn: btn, name: title.textContent };
+    });
+    var pick = function (n) {
+      items.forEach(function (li, i) {
+        li.classList.toggle("is-picked", i === n);
+        picks[i].btn.setAttribute("aria-expanded", String(i === n));
+      });
+    };
+    var roomy = window.matchMedia("(min-width: 1000px)");
+    var arrange = function () {
+      services.classList.toggle("services--pick", roomy.matches);
+      picks.forEach(function (p) {
+        p.title.textContent = "";
+        if (roomy.matches) p.title.appendChild(p.btn); else p.title.textContent = p.name;
+      });
+    };
+    pick(0);
+    arrange();
+    if (roomy.addEventListener) roomy.addEventListener("change", arrange);
+  }
+
   // Email switch on the contact connector. The address is decoded only on the
   // first tap, which shows it and opens an email; after that the switch copies it.
   var sw = document.querySelector("[data-email]");

@@ -41,9 +41,11 @@ layout: default
   <ul class="services">
     {% for s in site.data.services %}
       <li class="service">
-        <span class="led" aria-hidden="true"></span><span class="ref ref--small" aria-hidden="true">D{{ forloop.index }}</span>
-        <h3 class="entry__title">{{ s.title }}</h3>
-        <p class="entry__text">{{ s.text }}</p>
+        <div class="service__name">
+          <span class="led" aria-hidden="true"></span>
+          <h3 class="service__title">{{ s.title }}</h3>
+        </div>
+        <p class="service__text">{{ s.text }}</p>
       </li>
     {% endfor %}
   </ul>
