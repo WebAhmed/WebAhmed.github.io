@@ -375,9 +375,9 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .service__name .led { flex: none; margin-right: 14px; }
 .service__title { font: var(--w-display) var(--fs-sub)/1.2 var(--f-display); color: var(--silk); text-wrap: balance; }
 .service__text { max-width: var(--measure); }
-/* With room and script, the names become a selector: all three stay in view and
-   the chosen one is lit, with its text beside it. The texts share one grid cell,
-   so the section keeps its height when you switch. */
+/* With script, the names become a selector: all three stay in view and the chosen
+   one is lit, with its text beside it, or below on smaller screens. The texts share one grid cell,
+   so on wide screens the section keeps its height when you switch. */
 .service__pick { all: unset; cursor: pointer; transition: color .2s; }
 .service__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
 .services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 16px var(--gap-col); padding-top: 2px; }
@@ -390,6 +390,13 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .services--pick .service__pick { color: var(--dim); padding: 6px 0; text-decoration: underline 2px transparent; text-underline-offset: 7px; transition: color .2s, text-decoration-color .15s; }
 .services--pick .service:not(.is-picked) .service__pick:hover { text-decoration-color: var(--link-line); }
 .services--pick .is-picked .service__pick { color: var(--silk); }
+@media (max-width: 1099px) {
+  .services--pick { grid-template: repeat(4, auto) / minmax(0, 1fr); gap: 0; }
+  .services--pick .service__pick { padding: 9px 0; }
+  .services--pick .service__text { grid-area: 4 / 1; margin-top: 16px; }
+  .services--pick .service:not(.is-picked) .service__text { display: none; }
+}
+@media (max-width: 640px) { .services--pick .service__title { font-size: 1.1875rem; } .services--pick .service__pick { padding: 11px 0; } }
 .part.is-on .services--pick .service:not(.is-picked) .led { background: var(--led-off); box-shadow: none; }
 .part.is-on .services.services--pick .service:nth-child(n) .led { transition-delay: 0s; }
 .led {
@@ -663,7 +670,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .meter__nums text, .meter__nums { font: 600 12px var(--f-display); text-anchor: middle; }
 .meter__unit { font: 600 14px var(--f-display); text-anchor: middle; }
 
-.fan-btn { display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
+.fan-btn { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
 .fan-btn:active svg { transform: scale(.985); }
 /* The air FAN1 moves and the sparks M1 throws: painted on the section, under everything written on it */
 [data-part="U1"], [data-part="U3"] { isolation: isolate; }
@@ -968,22 +975,20 @@ html:not(.js) [data-nixie-clock] { display: none; }
 }
 
 /* X-ray: an inner copper layer shows through around the pointer */
-.lens { display: none; }
-@media (hover: hover) {
-  .lens {
-    display: block; position: absolute; left: 0; top: 0; z-index: 0;
-    width: 480px; height: 480px; overflow: hidden; pointer-events: none;
-    opacity: 0; transition: opacity .35s;
-    -webkit-mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
-    mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
-  }
-  .lens.is-on { opacity: .5; }
-  .lens svg { display: block; overflow: visible; transform-origin: 0 0; }
-  .lens .etch__cu { fill: none; stroke: var(--xray-cu); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-  .lens .etch__pad { fill: var(--xray-pad); }
-  .lens .etch__via { fill: var(--xray-hole); stroke: var(--xray-pad); stroke-width: 2.2; }
-  .lens .etch__silk { fill: none; stroke: var(--silk); opacity: .3; }
+.lens {
+  display: block; position: absolute; left: 0; top: 0; z-index: 0;
+  width: 480px; height: 480px; overflow: hidden; pointer-events: none;
+  opacity: 0; transition: opacity .35s;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(circle closest-side, #000 45%, transparent);
 }
+.lens.is-on { opacity: .5; }
+.lens svg { display: block; overflow: visible; transform-origin: 0 0; }
+.lens .etch__cu { fill: none; stroke: var(--xray-cu); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.lens .etch__pad { fill: var(--xray-pad); }
+.lens .etch__via { fill: var(--xray-hole); stroke: var(--xray-pad); stroke-width: 2.2; }
+.lens .etch__silk { fill: none; stroke: var(--silk); opacity: .3; }
+@media (hover: none) { .lens { width: 300px; height: 300px; } } /* wide enough to show around a fingertip */
 
 /* Menu items: the pin and its label light up on hover, and stay lit once clicked */
 .pins a { transition: color .15s; }

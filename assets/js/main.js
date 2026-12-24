@@ -375,12 +375,12 @@
 
   // An inner copper layer that the pointer reveals like an X-ray. It starts at
   // the first section, so the hero stays clear. It is only seen under a
-  // pointer, so routing it can wait for a quiet moment.
+  // pointer or a finger, so routing it can wait for a quiet moment.
   var lens = board.querySelector("[data-lens]");
   var lensKey = "", lensTimer;
   function innerLayer() {
     clearTimeout(lensTimer);
-    if (lens && window.matchMedia("(hover: hover)").matches) lensTimer = setTimeout(xray, 900);
+    if (lens) lensTimer = setTimeout(xray, 900);
   }
   function xray() {
     var w = board.offsetWidth, h = board.offsetHeight;
@@ -597,6 +597,7 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
   window.addEventListener("load", function () { route(); });
+  doc.addEventListener("boardresize", relayout);
   // Light mode sets its text in another face, so the wiring is measured again.
   doc.addEventListener("themechange", function () {
     relayout();
@@ -654,6 +655,28 @@
     ctx.clearRect(0, 0, w, h);
   }
 
+  // On a touch screen a finger does what the mouse does: touching a gadget is
+  // pointing at it, even at the start of a scroll. There is no hover to give the
+  // effect away there, so each one also plays once when you first get to it.
+  var touchOnly = window.matchMedia("(hover: none)").matches;
+  var demos = [];
+  function onTouch(btn, start, end) {
+    btn.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { start(); wake(); } });
+    ["pointerup", "pointercancel"].forEach(function (type) { btn.addEventListener(type, end); });
+    // holding a finger down is not a request for the browser's own menu
+    btn.addEventListener("contextmenu", function (e) { if (touchOnly) e.preventDefault(); });
+    if (touchOnly && !reduce) demos.push({ el: btn, play: start, seen: 0 });
+  }
+  function runDemos(dt) {
+    demos = demos.filter(function (d) {
+      var r = d.el.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
+      d.seen = mid > window.innerHeight * 0.06 && mid < window.innerHeight * 0.62 ? d.seen + dt : 0;
+      if (d.seen < 0.9) return true; // long enough for the title to be readable first
+      d.play();
+      return false;
+    });
+  }
+
   // FAN1: blows air across the top of its section. A light breeze when idle.
   // Point at it or press it and it runs flat out: air streams from the blades
   // and the letters of the title lean and flutter in the wind. The air keeps to
@@ -666,6 +689,8 @@
     fanBtn.addEventListener("click", function () { power = 2200; wake(); });
     fanBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { held = true; wake(); } });
     fanBtn.addEventListener("pointerleave", function () { held = false; });
+    onTouch(fanBtn, function () { power = 2200; }, function () { held = false; });
+    fanBtn.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") held = true; });
     document.documentElement.addEventListener("themechange", function () { airRgb = ""; });
   }
   function runFan(dt, now) {
@@ -736,9 +761,11 @@
   var steps = Array.prototype.slice.call(document.querySelectorAll(".chain li"));
   var pos = 0, vel = 0, load = 0, feeding = false, pressed = false, blown = -1;
   var bulbs = null, sparks = [], kickAt = 0, kick = 0, pulse = -1, glint = 0, hotRgb = "";
-  var feed = find("[data-feed]"), wire = {};
+  var feed = find("[data-feed]"), wire = {}, restAt = 0; // a touch also ends in a click: it counts once
   if (meterBtn) {
-    meterBtn.addEventListener("click", function () { if (blown < 0) { feeding = pressed = true; wake(); } });
+    var feedAll = function () { if (blown < 0) { feeding = pressed = true; wake(); } };
+    meterBtn.addEventListener("click", function () { if (performance.now() > restAt) feedAll(); });
+    onTouch(meterBtn, function () { restAt = performance.now() + 6000; feedAll(); }, function () {});
     meterBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && blown < 0) { feeding = true; wake(); } });
     meterBtn.addEventListener("pointerleave", function () { if (!pressed) feeding = false; });
     document.documentElement.addEventListener("themechange", function () { hotRgb = ""; });
@@ -943,7 +970,7 @@
   function loop(now) {
     raf = 0;
     var dt = clamp((now - prev) / 1000, 0, 0.05); prev = now;
-    runFan(dt, now); runMeter(dt, now); runBar(dt); runScope(dt); runActivity(now); runPackets(dt);
+    runDemos(dt); runFan(dt, now); runMeter(dt, now); runBar(dt); runScope(dt); runActivity(now); runPackets(dt);
     if (!reduce && !document.hidden) raf = requestAnimationFrame(loop);
   }
   [fanPart, meterPart, barPart, scopePart].forEach(function (p) { if (p) p.addEventListener("poweron", wake); });
@@ -974,29 +1001,56 @@
   var lamp = document.querySelector(".lamp");
   var lens = document.querySelector("[data-lens]");
   var nameEl = document.querySelector(".name");
-  if (board && lamp && window.matchMedia("(hover: hover)").matches) {
-    board.addEventListener("pointermove", function (e) {
+  if (board && lamp) {
+    var moveLamp = function (px, py) {
       var r = board.getBoundingClientRect();
-      var x = e.clientX - r.left, y = e.clientY - r.top;
-      lamp.style.setProperty("--lx", x + "px");
-      lamp.style.setProperty("--ly", y + "px");
-      if (lens) {
-        var half = lens.offsetWidth / 2;
-        lens.style.transform = "translate(" + (x - half) + "px," + (y - half) + "px)";
-        lens.firstElementChild.style.transform = "translate(" + (half - x) + "px," + (half - y) + "px)";
-        lens.classList.add("is-on");
-      }
-      if (nameEl) {
-        var n = nameEl.getBoundingClientRect();
-        nameEl.style.setProperty("--nx", (e.clientX - n.left) + "px");
-        nameEl.style.setProperty("--ny", (e.clientY - n.top) + "px");
-      }
-    });
-    board.addEventListener("pointerleave", function () {
+      lamp.style.setProperty("--lx", px - r.left + "px");
+      lamp.style.setProperty("--ly", py - r.top + "px");
+    };
+    var moveLens = function (px, py) {
+      if (!lens) return;
+      var r = board.getBoundingClientRect(), x = px - r.left, y = py - r.top, half = lens.offsetWidth / 2;
+      lens.style.transform = "translate(" + (x - half) + "px," + (y - half) + "px)";
+      lens.firstElementChild.style.transform = "translate(" + (half - x) + "px," + (half - y) + "px)";
+      lens.classList.add("is-on");
+    };
+    var lightName = function (px, py) {
+      if (!nameEl) return;
+      var n = nameEl.getBoundingClientRect();
+      nameEl.style.setProperty("--nx", (px - n.left) + "px");
+      nameEl.style.setProperty("--ny", (py - n.top) + "px");
+    };
+    var dim = function () {
       lamp.style.setProperty("--lx", "-999px");
       if (lens) lens.classList.remove("is-on");
       if (nameEl) nameEl.style.setProperty("--nx", "-999px");
+    };
+    board.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      moveLamp(e.clientX, e.clientY); moveLens(e.clientX, e.clientY); lightName(e.clientX, e.clientY);
     });
+    board.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") dim(); });
+    // Touch: the name lights under the finger, and resting a finger on the board
+    // brings up the X-ray. A plain scroll does neither, so scrolling stays smooth.
+    var rest = 0, from = null, onName = false, xraying = false;
+    var lift = function () { clearTimeout(rest); from = null; onName = xraying = false; dim(); };
+    board.addEventListener("touchstart", function (e) {
+      var t = e.touches[0];
+      lift();
+      from = { x: t.clientX, y: t.clientY };
+      onName = !!e.target.closest(".name");
+      if (onName) lightName(from.x, from.y);
+      rest = setTimeout(function () { xraying = true; moveLens(from.x, from.y); }, 260);
+    }, { passive: true });
+    board.addEventListener("touchmove", function (e) {
+      var t = e.touches[0];
+      if (!from) return;
+      if (onName) lightName(t.clientX, t.clientY);
+      if (xraying) moveLens(t.clientX, t.clientY);
+      else if (Math.abs(t.clientX - from.x) + Math.abs(t.clientY - from.y) > 8) clearTimeout(rest);
+    }, { passive: true });
+    board.addEventListener("touchend", lift);
+    board.addEventListener("touchcancel", lift);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
   wake();
@@ -1038,10 +1092,10 @@
     });
   });
 
-  // "What I do": on wide screens a click on a name picks which text shows. Small screens
-  // and pages without script keep all three in full.
+  // "What I do": a click on a name picks which text shows. Pages without script
+  // keep all three in full.
   var services = document.querySelector(".services");
-  if (services && window.matchMedia) {
+  if (services) {
     var items = Array.prototype.slice.call(services.querySelectorAll(".service"));
     var picks = items.map(function (li, i) {
       var title = li.querySelector(".service__title"), text = li.querySelector(".service__text");
@@ -1051,8 +1105,13 @@
       btn.textContent = title.textContent;
       text.id = "service-" + (i + 1);
       btn.setAttribute("aria-controls", text.id);
-      btn.addEventListener("click", function () { pick(i); });
-      return { title: title, btn: btn, name: title.textContent };
+      btn.addEventListener("click", function () {
+        var was = services.offsetHeight;
+        pick(i);
+        // stacked, the section fits the chosen text, so the wiring below it moves
+        if (services.offsetHeight !== was) document.documentElement.dispatchEvent(new CustomEvent("boardresize"));
+      });
+      return { title: title, btn: btn };
     });
     var pick = function (n) {
       items.forEach(function (li, i) {
@@ -1060,17 +1119,12 @@
         picks[i].btn.setAttribute("aria-expanded", String(i === n));
       });
     };
-    var roomy = window.matchMedia("(min-width: 1100px)");
-    var arrange = function () {
-      services.classList.toggle("services--pick", roomy.matches);
-      picks.forEach(function (p) {
-        p.title.textContent = "";
-        if (roomy.matches) p.title.appendChild(p.btn); else p.title.textContent = p.name;
-      });
-    };
+    services.classList.add("services--pick");
+    picks.forEach(function (p) {
+      p.title.textContent = "";
+      p.title.appendChild(p.btn);
+    });
     pick(0);
-    arrange();
-    if (roomy.addEventListener) roomy.addEventListener("change", arrange);
   }
 
   // Email switch on the contact connector. The address is decoded only on the
