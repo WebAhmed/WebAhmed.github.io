@@ -541,7 +541,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 
 @media (max-width: 640px) {
-  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: clamp(3.5rem, 21vw, 6rem); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 22px); }
+  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: min(calc((100vw - 82px) / 5.15), 6rem); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 22px); }
   body { padding: 16px 6px 6px; }
   .board { border-radius: 14px; padding-right: 14px; }
   .board::after { inset: 60px 4px 60px 4px; background-size: 8px 20px, 8px 20px; opacity: .8; }
