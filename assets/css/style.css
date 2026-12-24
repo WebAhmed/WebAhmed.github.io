@@ -447,19 +447,24 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   width: 16px; height: 16px; border-radius: 50%;
   border: 4px solid var(--plate); background: var(--keep); z-index: 1;
 }
-/* Each step's pad is an LED of its own colour, lit in turn */
-.chain li { --led: var(--signal); }
+/* Each step's pad is an LED of its own colour. They light one at a time, in order, and loop */
+.chain li { --led: var(--signal); --glow: 0 0 12px var(--led), 0 0 3px #fff; }
 .chain li:nth-child(1) { --led: var(--alert); }
 .chain li:nth-child(2) { --led: var(--warn); }
 .chain li:nth-child(3) { --led: var(--ok); }
-.chain__pad { transition: background-color .25s, border-color .25s, box-shadow .25s; }
-.part.is-on .chain__pad {
-  border-color: var(--led); background: var(--led);
-  box-shadow: 0 0 12px var(--led), 0 0 3px #fff;
+.part.is-on .chain__pad { border-color: var(--led-off); background: var(--led-off); animation: step-led 2s linear infinite; }
+.part.is-on .chain li:nth-child(2) .chain__pad { animation-delay: .5s; }
+.part.is-on .chain li:nth-child(3) .chain__pad { animation-delay: 1s; }
+.part.is-on .chain li:nth-child(4) .chain__pad { animation-delay: 1.5s; }
+@keyframes step-led { /* a quarter of the loop each: stutters on, holds, dips once and hands over */
+  1.5%, 24% { border-color: var(--led); background: var(--led); box-shadow: var(--glow); }
+  1.5%, 7%, 12%, 18%, 22.5%, 24% { opacity: 1; }
+  4%, 5% { opacity: .2; }
+  9%, 10% { opacity: .45; }
+  20%, 21% { opacity: .4; }
+  0%, 26%, 100% { border-color: var(--led-off); background: var(--led-off); box-shadow: none; opacity: 1; }
 }
-.part.is-on .chain li:nth-child(2) .chain__pad { transition-delay: .35s; }
-.part.is-on .chain li:nth-child(3) .chain__pad { transition-delay: .7s; }
-.part.is-on .chain li:nth-child(4) .chain__pad { transition-delay: 1.05s; }
+@media (prefers-reduced-motion: reduce) { .part.is-on .chain__pad { border-color: var(--led); background: var(--led); box-shadow: var(--glow); } }
 
 .others {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1045,7 +1050,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .hbar i.on { box-shadow: none; }
 :root[data-theme="light"] .job:not(:last-child)::after { filter: none; }
 :root[data-theme="light"] .avail__led { box-shadow: 0 0 0 3px rgba(47, 143, 99, .22); }
-:root[data-theme="light"] .part.is-on .chain__pad { box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 20%, transparent); }
+:root[data-theme="light"] .chain li { --glow: 0 0 0 3px color-mix(in srgb, var(--led) 20%, transparent); }
 
 :root[data-theme="light"] .lamp { background: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), rgba(255, 255, 255, .1), transparent 75%); }
 :root[data-theme="light"] { --xray-cu: #b48a3a; --xray-pad: #a0772a; --xray-hole: var(--hole); --name-ink: var(--accent); --name-light: rgba(62, 148, 116, .7); }
