@@ -671,7 +671,24 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .meter__unit { font: 600 14px var(--f-display); text-anchor: middle; }
 
 .fan-btn { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
-.fan-btn:active svg { transform: scale(.985); }
+.fan-btn:active > svg { transform: scale(.985); }
+/* What to do with a gadget, in plain words above it. Part of the button, so pointing at the words works too.
+   It lights up while the gadget runs. With reduced motion the gadgets rest, so there is nothing to offer. */
+.hint {
+  display: flex; align-items: center; justify-content: flex-end; gap: .35em;
+  margin-bottom: 8px; white-space: nowrap;
+  font: 600 var(--fs-small)/1 var(--f-display); letter-spacing: .02em; color: var(--silk);
+  transition: color .2s;
+}
+.hint__icon { flex: none; width: 1em; height: 1em; overflow: visible; }
+.hint__icon path { fill: currentColor; }
+.hint__icon circle { fill: currentColor; }
+.hint__icon circle + circle { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.fan-btn.is-live .hint { color: var(--signal-ink); }
+.hint__finger { display: none; }
+@media (hover: none) { .hint__finger { display: inline; } .hint__mouse { display: none; } }
+:root:not(.js) .hint { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .hint { visibility: hidden; } .fan-btn { cursor: default; } }
 /* The air FAN1 moves and the sparks M1 throws: painted on the section, under everything written on it */
 [data-part="U1"], [data-part="U3"] { isolation: isolate; }
 .air { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
@@ -717,7 +734,8 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .gadget--meter { width: 92px; }
   .gadget--scope { width: 110px; }
   .scope__word { display: none; } /* too small to read */
-  .gadget .ref { margin-bottom: 4px; }
+  .gadget .ref, .hint { margin-bottom: 4px; }
+  .hint { font-size: var(--fs-micro); }
   .hbar { gap: 2px; }
   .hbar i { width: 6px; height: 14px; }
 }

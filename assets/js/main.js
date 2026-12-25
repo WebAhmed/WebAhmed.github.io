@@ -608,7 +608,7 @@
 
 /* Salvaged hardware, each piece with a job of its own:
    FAN1  blows air at the title, full blast when you point at it or press it
-   M1    feeds its title down a copper trace until the fuse blows, when you touch it
+   M1    feeds its title down a copper trace until the fuse blows, when you point at it or press it
    D9    follows how fast you scroll
    OSC1  sends "hi there" in Morse code
    J1    one LED blinks when you press something, the other on its own traffic
@@ -656,25 +656,43 @@
   }
 
   // On a touch screen a finger does what the mouse does: touching a gadget is
-  // pointing at it, even at the start of a scroll. There is no hover to give the
-  // effect away there, so each one also plays once when you first get to it.
+  // pointing at it, even at the start of a scroll. Each effect also shows itself
+  // once when you first get to it: in full on a touch screen, and only halfway
+  // with a mouse, so there is something left to finish by pointing at it.
   var touchOnly = window.matchMedia("(hover: none)").matches;
   var demos = [];
-  function onTouch(btn, start, end) {
+  function onTouch(btn, start, end, tease) {
     btn.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { start(); wake(); } });
     ["pointerup", "pointercancel"].forEach(function (type) { btn.addEventListener(type, end); });
     // holding a finger down is not a request for the browser's own menu
     btn.addEventListener("contextmenu", function (e) { if (touchOnly) e.preventDefault(); });
-    if (touchOnly && !reduce) demos.push({ el: btn, play: start, seen: 0 });
+    if (reduce) return;
+    var demo = { el: btn, play: touchOnly ? start : tease, seen: 0 };
+    demos.push(demo);
+    btn.addEventListener("pointerenter", function () { demo.done = true; }); // found already
   }
   function runDemos(dt) {
     demos = demos.filter(function (d) {
+      if (d.done) return false;
       var r = d.el.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
       d.seen = mid > window.innerHeight * 0.06 && mid < window.innerHeight * 0.62 ? d.seen + dt : 0;
       if (d.seen < 0.9) return true; // long enough for the title to be readable first
       d.play();
       return false;
     });
+  }
+
+  // A gadget stirs as the mouse gets near, before you are on it. 0 is far, 1 is there.
+  var mouse = null;
+  if (!touchOnly && !reduce) {
+    window.addEventListener("pointermove", function (e) { mouse = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { mouse = null; });
+  }
+  function nearness(btn) {
+    if (!mouse) return 0;
+    var r = btn.getBoundingClientRect();
+    var dx = Math.max(r.left - mouse.x, 0, mouse.x - r.right), dy = Math.max(r.top - mouse.y, 0, mouse.y - r.bottom);
+    return clamp(1 - Math.sqrt(dx * dx + dy * dy) / 160, 0, 1);
   }
 
   // FAN1: blows air across the top of its section. A light breeze when idle.
@@ -689,14 +707,14 @@
     fanBtn.addEventListener("click", function () { power = 2200; wake(); });
     fanBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { held = true; wake(); } });
     fanBtn.addEventListener("pointerleave", function () { held = false; });
-    onTouch(fanBtn, function () { power = 2200; }, function () { held = false; });
+    onTouch(fanBtn, function () { power = 2200; }, function () { held = false; }, function () { power = 1700; });
     fanBtn.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") held = true; });
     document.documentElement.addEventListener("themechange", function () { airRgb = ""; });
   }
   function runFan(dt, now) {
     if (!blades || reduce) return;
     power = power > 30 ? power * Math.pow(0.45, dt) : 0;
-    var want = isOn(fanPart) ? Math.max(150, held ? 2200 : 0, power) : 0;
+    var want = isOn(fanPart) ? Math.max(150 + 350 * nearness(fanBtn), held ? 2200 : 0, power) : 0;
     spin += (want - spin) * Math.min(1, dt * (want > spin ? 3.5 : 1.3));
     angle = (angle + spin * dt) % 360;
     blades.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 100 100)");
@@ -704,6 +722,7 @@
     blur.setAttribute("opacity", b.toFixed(3));
     blades.setAttribute("opacity", (1 - b * 0.9).toFixed(3));
     var wind = clamp((spin - 260) / 1500, 0, 1);
+    fanBtn.classList.toggle("is-live", wind > 0.25);
     leanTitle(wind, now);
     if (airCtx) blow(wind, dt);
   }
@@ -759,13 +778,13 @@
   var sparkCtx = sparkBox && sparkBox.getContext && sparkBox.getContext("2d");
   var meterTitle = meterPart && meterPart.querySelector(".part__title a");
   var steps = Array.prototype.slice.call(document.querySelectorAll(".chain li"));
-  var pos = 0, vel = 0, load = 0, feeding = false, pressed = false, blown = -1;
+  var pos = 0, vel = 0, load = 0, feeding = false, teasing = false, pressed = false, blown = -1;
   var bulbs = null, sparks = [], kickAt = 0, kick = 0, pulse = -1, glint = 0, hotRgb = "";
   var feed = find("[data-feed]"), wire = {}, restAt = 0; // a touch also ends in a click: it counts once
   if (meterBtn) {
     var feedAll = function () { if (blown < 0) { feeding = pressed = true; wake(); } };
     meterBtn.addEventListener("click", function () { if (performance.now() > restAt) feedAll(); });
-    onTouch(meterBtn, function () { restAt = performance.now() + 6000; feedAll(); }, function () {});
+    onTouch(meterBtn, function () { restAt = performance.now() + 6000; feedAll(); }, function () {}, function () { teasing = true; });
     meterBtn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && blown < 0) { feeding = true; wake(); } });
     meterBtn.addEventListener("pointerleave", function () { if (!pressed) feeding = false; });
     document.documentElement.addEventListener("themechange", function () { hotRgb = ""; });
@@ -789,7 +808,10 @@
       if (blown > 1 + bulbs.length * 0.09 + 0.4) blown = -1;
     } else if (feeding) {
       load += dt / 1.7;
-      if (load >= 1) { load = 0; blown = 0; feeding = pressed = false; burst(); }
+      if (load >= 1) { load = 0; blown = 0; feeding = pressed = teasing = false; burst(); }
+    } else if (teasing) { // halfway up, then it lets go
+      load += dt / 1.7;
+      if (load >= 0.66) teasing = false;
     } else load = Math.max(0, load - dt / 0.6);
     if (now > kickAt) { // the idle pulse nudges the needle, and the last letter glints when it lands
       if (kickAt && blown < 0 && !load) { kick = 1; pulse = 0; }
@@ -797,6 +819,7 @@
     }
     if (load || blown >= 0) pulse = -1;
     if (pulse >= 0) { pulse += dt / 0.9; if (pulse >= 1) { pulse = -1; glint = 1; } }
+    meterBtn.classList.toggle("is-live", load > 0 || (blown >= 0 && blown < 0.12));
     kick = Math.max(0, kick - dt * 2.6);
     glint = Math.max(0, glint - dt * 2);
     lightTitle();
@@ -804,7 +827,7 @@
     if (feed) runFeed(now);
     if (sparkCtx) drawSparks(dt);
     if (blown >= 0) return blown < 1 ? 0 : 0.3;
-    return 0.3 + 0.74 * load + 0.22 * kick + (Math.random() - 0.5) * (0.02 + 0.1 * load);
+    return 0.3 + 0.16 * nearness(meterBtn) * (1 - load) + 0.74 * load + 0.22 * kick + (Math.random() - 0.5) * (0.02 + 0.1 * load);
   }
   function lightTitle() {
     var n = bulbs.length;

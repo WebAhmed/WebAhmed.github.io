@@ -35,8 +35,7 @@ layout: default
   <div class="part__head">
     <h2 id="do-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">What I do</a></h2>
     <div class="gadget gadget--fan">
-      <span class="ref ref--small" aria-hidden="true">FAN1</span>
-      <button class="fan-btn" type="button" data-fan aria-label="Run the fan at full speed">{% include fan.svg %}</button>
+      <button class="fan-btn" type="button" data-fan>{% include hint.html does="for wind" %}{% include fan.svg %}</button>
     </div>
   </div>
   <ul class="services">
@@ -102,8 +101,7 @@ layout: default
   <div class="part__head">
     <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Custom builds</a></h2>
     <div class="gadget gadget--meter">
-      <span class="ref ref--small" aria-hidden="true">M1</span>
-      <button class="fan-btn" type="button" data-meter aria-label="Send power from the meter to the title">{% include meter.svg %}</button>
+      <button class="fan-btn" type="button" data-meter>{% include hint.html does="to charge" %}{% include meter.svg %}</button>
     </div>
   </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
