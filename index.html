@@ -35,7 +35,7 @@ layout: default
   <div class="part__head">
     <h2 id="do-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">What I do</a></h2>
     <div class="gadget gadget--fan">
-      <button class="fan-btn" type="button" data-fan>{% include hint.html does="for wind" %}{% include fan.svg %}</button>
+      <button class="fan-btn" type="button" data-fan disabled aria-hidden="true">{% include hint.html does="for wind" %}{% include fan.svg %}</button>
     </div>
   </div>
   <ul class="services">
@@ -70,7 +70,7 @@ layout: default
       <li class="job">
         <span class="job__pad" aria-hidden="true"></span>
         <p class="when">{{ job.dates }}</p>
-        <h3 class="entry__title">{{ job.role }}</h3>
+        <h3 class="entry__title">{{ job.role | replace: " / ", "&nbsp;/ " }}</h3>
         <p class="entry__org">{{ job.org }}, {{ job.place }}</p>
         <ul class="job__points">
           {% for point in job.points %}<li>{{ point }}</li>{% endfor %}
@@ -101,7 +101,7 @@ layout: default
   <div class="part__head">
     <h2 id="projects-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Custom builds</a></h2>
     <div class="gadget gadget--meter">
-      <button class="fan-btn" type="button" data-meter>{% include hint.html does="to charge" %}{% include meter.svg %}</button>
+      <button class="fan-btn" type="button" data-meter disabled aria-hidden="true">{% include hint.html does="to charge" %}{% include meter.svg %}</button>
     </div>
   </div>
   {% assign hero_project = site.data.projects | where: "featured", true | first %}
@@ -119,8 +119,25 @@ layout: default
     <p class="stack">Built with {{ hero_project.stack | join: ", " }}</p>
     </div>
   </article>
+  {% assign spot = site.data.projects | where: "spotlight", true | first %}
+  <article class="feature spotlight">
+    <div class="feature__story">
+      <p class="when">{{ spot.year }}</p>
+      <h3 class="spotlight__title">{{ spot.title }} <small class="spotlight__note">{{ spot.note }}</small></h3>
+      <p class="feature__text">{{ spot.text }}</p>
+      {% include project-links.html links=spot.links %}
+    </div>
+    <div class="key">
+      <h4 class="key__title">{{ spot.key_title }}</h4>
+      <ul class="key__list">
+        {% for k in spot.key %}<li><span class="key__part" aria-hidden="true">{% case k.part %}{% when "trace" %}<span class="key__trace"></span>{% when "led" %}<span class="led"></span>{% when "label" %}<span class="ref">U3</span>{% when "tube" %}<span class="nixies"><span class="nixie">7</span></span>{% endcase %}</span>{{ k.text }}</li>
+        {% endfor %}
+      </ul>
+      <p class="stack">Built with {{ spot.stack | join: ", " }}</p>
+    </div>
+  </article>
   <ul class="entries others">
-    {% for p in site.data.projects %}{% unless p.featured %}
+    {% for p in site.data.projects %}{% unless p.featured or p.spotlight %}
       <li>
         {% if p.year %}<p class="when">{{ p.year }}</p>{% endif %}
         <h3 class="entry__title">{{ p.title }}</h3>

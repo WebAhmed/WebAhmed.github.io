@@ -20,6 +20,30 @@
     - Trade on the website
     - Receive a code
     - Collect your items in the game
+- title: Born To Tinker
+  note: This website
+  year: 2026
+  spotlight: true
+  stack: [HTML, CSS, JavaScript, Jekyll]
+  text: >-
+    I’ve always enjoyed working with electronics, so I thought it would be fun to design my website
+    around a circuit board. Each section represents a component, connected by traces that light up
+    as you scroll. I added a few interactive elements, like a cooling fan and a meter that
+    eventually blows a fuse.
+  links:
+    - label: Code
+      name: Born To Tinker on GitHub
+      url: https://github.com/WebAhmed/WebAhmed.github.io
+  key_title: How to read the board
+  key: # what each thing on the page is, in a few words
+    - part: trace
+      text: Traces carry power and signals.
+    - part: led
+      text: Lit LEDs indicate power.
+    - part: label
+      text: Labels like U3 identify components.
+    - part: tube
+      text: Glowing tubes display numbers.
 - title: Explosive kitchen timers, a DayZ mod
   year: 2026
   links:

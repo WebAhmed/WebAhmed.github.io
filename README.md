@@ -11,7 +11,7 @@ Most content lives in data files, so updates don't need HTML:
 | `_config.yml` | Name, encoded email, location, resume path, GitHub username, LinkedIn URL, photo |
 | `_data/services.yml` | The three "what I do" areas  |
 | `_data/experience.yml` | Technical roles and leadership roles |
-| `_data/projects.yml` | Project cards; `featured: true` makes the large card |
+| `_data/projects.yml` | Project cards; `featured: true` makes the large card, `spotlight: true` the one about this site |
 | `_data/skills.yml` | Skill groups |
 | `_data/education.yml` | Certifications and education |
 

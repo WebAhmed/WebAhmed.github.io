@@ -655,6 +655,13 @@
     ctx.clearRect(0, 0, w, h);
   }
 
+  // The page ships the fan and the meter switched off: with reduced motion or no script they are
+  // only pictures, so the keyboard and screen readers pass them by.
+  if (!reduce) document.querySelectorAll(".fan-btn").forEach(function (btn) {
+    btn.disabled = false;
+    btn.removeAttribute("aria-hidden");
+  });
+
   // On a touch screen a finger does what the mouse does: touching a gadget is
   // pointing at it, even at the start of a scroll. Each effect also shows itself
   // once when you first get to it: in full on a touch screen, and only halfway

@@ -1,0 +1,9 @@
+The fonts in this folder are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org
+
+They are the subsets Google Fonts serves, unmodified and renamed.
+
+Tektur: Copyright 2023 The Tektur Project Authors (https://www.github.com/hyvyys/Tektur)
+B612: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
+Atkinson Hyperlegible Next: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Noto Kufi Arabic: Copyright 2019-2022 Google LLC. All Rights Reserved.

@@ -2,6 +2,33 @@
    Colours are the materials of a real PCB: green solder mask over a copper
    pour, gold (ENIG) pads, white silkscreen. The only light is the signal. */
 
+/* Fonts are served from this site, so no visitor is sent to a third party */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; font-weight: 400 800; font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "B612"; font-weight: 400; font-display: swap;
+  src: url("../fonts/b612-regular.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "B612"; font-weight: 700; font-display: swap;
+  src: url("../fonts/b612-bold.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Noto Kufi Arabic"; font-weight: 500; font-display: swap;
+  src: url("../fonts/noto-kufi-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Tektur"; font-weight: 400 800; font-stretch: 75% 100%; font-display: swap;
+  src: url("../fonts/tektur.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --bench: #000;
   --pour: #0a2a1f;      /* mask over copper pour: the board itself */
@@ -109,10 +136,10 @@ p, li, td { text-wrap: pretty; } /* no single word left alone on a last line */
 h3, h4 { text-wrap: balance; }
 
 .skip-link {
-  position: absolute; left: 24px; top: -60px; z-index: 10;
+  position: absolute; left: 24px; top: 0; z-index: 10; transform: translateY(-110%);
   background: var(--signal-ink); color: var(--keep); padding: 8px 14px; font-weight: 700;
 }
-.skip-link:focus { top: 24px; }
+.skip-link:focus { top: 24px; transform: none; }
 
 /* ---------- The board ---------- */
 
@@ -212,7 +239,7 @@ h3, h4 { text-wrap: balance; }
   top: 20px;
   width: 48px;
 }
-.usb .ref { position: absolute; left: 56px; top: 12px; }
+.usb .ref { position: absolute; left: 56px; top: .75rem; }
 .usb__shell {
   display: block; width: 48px; height: 34px;
   border: 2px solid var(--metal);
@@ -221,11 +248,11 @@ h3, h4 { text-wrap: balance; }
   background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(216, 180, 92, .8) 7px 9px) 6px 8px / 36px 14px no-repeat, var(--metal-deep);
 }
 .usb__label {
-  position: absolute; left: 56px; top: 28px; white-space: nowrap;
+  position: absolute; left: 56px; top: 1.75rem; white-space: nowrap;
   font: 400 var(--fs-micro)/1 var(--f-display); color: var(--silk);
 }
 
-.pins { display: flex; align-items: center; gap: 4px clamp(14px, 1.65vw, 22px); flex-wrap: wrap; margin-left: 40px; }
+.pins { display: flex; align-items: center; gap: 4px clamp(14px, 1.65vw, 22px); flex-wrap: wrap; margin-left: 2.5rem; }
 .pins > .ref { margin-right: -10px; }
 .pins a {
   display: inline-flex; align-items: center; gap: 8px;
@@ -484,6 +511,26 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) { .part.is-on .chain__pad { border-color: var(--led); background: var(--led); box-shadow: var(--glow); } }
 
+/* This website: about half the lead project, with a key to the board for
+   anyone who has never seen one. Its swatches are the page's own parts */
+.spotlight { margin-top: 64px; padding-top: 40px; border-top: 1.5px dashed var(--rule); }
+.spotlight__title { font: var(--w-display) var(--fs-sub)/1.3 var(--f-display); color: var(--silk); margin: 4px 0 8px; }
+.spotlight__note { margin-left: 8px; font: 400 var(--fs-micro)/1 var(--f-body); color: var(--muted); white-space: nowrap; }
+.spotlight .key { margin-top: 24px; }
+.key__title { font: 700 var(--fs-ui)/1.35 var(--f-body); color: var(--silk); margin: 0 0 12px; }
+.key__list { display: grid; gap: 8px; }
+.key__list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 24px; font-size: var(--fs-ui); line-height: 1.35; }
+.key__part { display: flex; justify-content: center; }
+.key__part .led { margin: 0; }
+.key__part .nixie { font-size: 13px; }
+.key .stack { margin-top: 12px; }
+@media (min-width: 641px) and (max-width: 900px) { .key__list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 901px) {
+  .spotlight { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); column-gap: var(--gap-col); }
+  .spotlight .key { margin-top: 0; }
+}
+.key__trace { width: 32px; height: 3px; border-radius: 2px; background: var(--signal); box-shadow: var(--lit); }
+
 .others {
   margin-top: 64px; padding-top: 40px;
   border-top: 1.5px dashed var(--rule);
@@ -671,6 +718,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .meter__unit { font: 600 14px var(--f-display); text-anchor: middle; }
 
 .fan-btn { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 20px; }
+.fan-btn:disabled { pointer-events: none; }
 .fan-btn:active > svg { transform: scale(.985); }
 /* What to do with a gadget, in plain words above it. Part of the button, so pointing at the words works too.
    It lights up while the gadget runs. With reduced motion the gadgets rest, so there is nothing to offer. */
@@ -916,7 +964,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .bodge-hi { fill: none; stroke: #f2a36b; stroke-width: .8; opacity: .7; stroke-linecap: round; }
   .blob { fill: #cfd6d3; stroke: #8c918e; stroke-width: 1; }
   .sticker {
-    position: absolute; right: 70px; bottom: 36px; width: 172px;
+    position: absolute; right: 70px; bottom: 36px; width: 10.75rem;
     padding: 10px 12px 9px;
     background: #ece4cf; color: #2a2016; border-radius: 3px;
     transform: rotate(-4.5deg);
@@ -1127,8 +1175,10 @@ html:not(.js) [data-nixie-clock] { display: none; }
 
 /* ---------- Laptop windows: the whole header on one line, the introduction clear of the sticker ---------- */
 @media (min-width: 1200px) and (max-width: 1339px) {
-  .pins { gap: 4px 14px; margin-left: 24px; }
+  .pins { gap: 4px 14px; margin-left: 1.5rem; }
   .pins > .ref { margin-right: -6px; }
 }
-@media (min-width: 1100px) and (max-width: 1339px) { .part--hero .lede { max-width: 33em; } }
-@media (min-width: 1100px) and (max-width: 1239px) { .part--hero .lede { max-width: 29em; } }
+/* With larger browser text the lines stop short of the sticker, however big it gets */
+@media (min-width: 1100px) { .part--hero .lede { max-width: min(var(--measure), 100% - 10.75rem - 98px); } }
+@media (min-width: 1100px) and (max-width: 1339px) { .part--hero .lede { max-width: min(33em, 100% - 10.75rem - 98px); } }
+@media (min-width: 1100px) and (max-width: 1239px) { .part--hero .lede { max-width: min(29em, 100% - 10.75rem - 98px); } }
