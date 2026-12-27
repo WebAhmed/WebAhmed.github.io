@@ -1,4 +1,4 @@
-title: Ahmed Abdelaal
+title: "Born To Tinker \\| Ahmed Abdelaal" # the backslash stops the bar being read as a table
 name: Ahmed Abdelaal
 tagline: IT support, electronics and software development
 description: >-
@@ -43,4 +43,8 @@ defaults:
   - scope:
       path: ""
     values:
-      image: /assets/img/og.png
+      image: # give the picture a new file name when it changes, or apps keep showing the old one
+        path: /assets/img/born-to-tinker.png
+        width: 1200
+        height: 630
+        alt: Born To Tinker, the website of Ahmed Abdelaal
