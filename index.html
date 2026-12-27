@@ -10,7 +10,8 @@ layout: default
   </h1>
   <p class="byline"><span class="byline__ar" lang="ar" dir="rtl">أحمد عبد العال</span><span class="byline__sep" aria-hidden="true">/</span><span>Ahmed Abdelaal</span></p>
   <p class="role"><span>IT support</span> <span>Electronics</span> <span>Software development</span></p>
-  <p class="lede">I’m a technician and tinkerer with about seven years of hands-on tech support experience. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Most of it I taught myself by taking things apart and not giving up when something didn’t work. I speak English and Arabic.</p>
+  {% assign years = site.time | date: '%Y' | minus: 2007 %}
+  <p class="lede">I’m a technician and a tinkerer. I’ve been fixing, building, and learning about technology for almost {{ years }} years. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Most of it I taught myself by taking things apart and not giving up when something didn’t work. I speak English and Arabic.</p>
   <p class="lede avail"><span class="avail__led" aria-hidden="true"></span><span>I’m based in Jacksonville, FL, and currently looking for opportunities in IT, help desk and device repair.</span></p>
   <p class="actions">
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
@@ -58,7 +59,6 @@ layout: default
   <div class="part__head">
     <h2 id="experience-title" class="part__title" data-decode><a class="part__back" href="#top" title="Back to the menu">Service history</a></h2>
     <div class="tenure">
-      {% assign years = site.time | date: '%Y' | minus: 2007 %}
       <p class="tenure__label">My first tech job was in 2007. A lot has changed in the {{ years }} years since, but my interest in technology hasn’t.</p>
       <div class="gadget" aria-hidden="true">
         <span class="ref ref--small">DS1</span>

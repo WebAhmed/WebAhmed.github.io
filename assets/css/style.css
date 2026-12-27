@@ -1257,3 +1257,8 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .part--hero .avail { margin-top: 16px; }
   .part--hero .actions { margin-top: 24px; }
 }
+@media (min-width: 1100px) and (max-height: 680px) {
+  .part--hero .role { margin-bottom: 10px; }
+  .part--hero .avail { margin-top: 10px; }
+  .part--hero .actions { margin-top: 14px; }
+}
