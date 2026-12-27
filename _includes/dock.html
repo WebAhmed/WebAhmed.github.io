@@ -1,0 +1,10 @@
+<nav class="dock" aria-label="Sections" data-dock>
+  <a href="#experience"><span class="dock__led" aria-hidden="true"></span>Experience</a>
+  <a href="#projects"><span class="dock__led" aria-hidden="true"></span>Projects</a>
+  <a href="#skills"><span class="dock__led" aria-hidden="true"></span>Skills</a>
+  <a href="#about"><span class="dock__led" aria-hidden="true"></span>About</a>
+  <a href="#contact"><span class="dock__led" aria-hidden="true"></span>Contact</a>
+  <a class="dock__out" href="{{ site.resume | relative_url }}">Resume</a>
+  <button class="sound" type="button" data-sound aria-pressed="false" title="Sound" hidden>{% include speaker.svg %}<span class="sound__text">Sound</span></button>
+  <a class="dock__top" href="#top" aria-label="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14V3M3 8l5-5 5 5"/></svg><span>Top</span></a>
+</nav>

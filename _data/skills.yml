@@ -7,6 +7,6 @@
 - group: Web development
   items: [Ruby on Rails, Sinatra, JavaScript, TypeScript, React, Next.js, Vue.js, Node.js, HTML, CSS and Sass, REST APIs, PostgreSQL, MySQL]
 - group: AI tools and workflows
-  items: [AI-assisted software development, debugging and troubleshooting, research and technical documentation]
+  items: ["AI-assisted coding, debugging, research and documentation"]
 - group: Languages
-  items: [English, Arabic (Egyptian dialect)]
+  items: [Fluent in English and Arabic (Egyptian dialect)]

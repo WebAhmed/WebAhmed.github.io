@@ -1,6 +1,6 @@
 # borntotinker.com
 
-Personal site of Ahmed Abdelaal. A one-page Jekyll site served by GitHub Pages.
+My personal website, designed as a working circuit board. Each section is a component, and the traces between them light up as you scroll. Built with HTML, CSS, JavaScript and Jekyll, without a front-end framework.
 
 ## Editing content
 
@@ -27,7 +27,7 @@ The address is never written out in this repo or in the page, so spam bots can't
 
 Keep the address out of the resume PDF in `assets/` too.
 
-### Placeholders to fill in
+### Optional settings
 
 - **Photo (optional):** the About section shows no photo until you set one. Add an image (portrait, 5:6, at least 600×720) to `assets/img/` and set `photo: /assets/img/your-file.jpg` in `_config.yml`.
 - **LinkedIn:** set `linkedin_url` in `_config.yml` to your profile URL.

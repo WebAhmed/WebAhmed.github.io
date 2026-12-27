@@ -3,6 +3,7 @@
   {% include head.html %}
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {% if page.url == "/" %}{% include dock.html %}{% endif %}
     <div class="board" id="top" data-board>
       <span class="lamp" aria-hidden="true"></span>
       <div class="lens" data-lens aria-hidden="true"><svg focusable="false"></svg></div>

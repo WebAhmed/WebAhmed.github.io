@@ -9,11 +9,12 @@ layout: default
     <span class="name__line">Born To Tinker</span>
   </h1>
   <p class="byline"><span class="byline__ar" lang="ar" dir="rtl">أحمد عبد العال</span><span class="byline__sep" aria-hidden="true">/</span><span>Ahmed Abdelaal</span></p>
-  <p class="lede">I’m a self-taught technician and tinkerer. A lot of what I know came from taking things apart, asking questions and not giving up when something didn’t work. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Linux is where I feel most at home.</p>
+  <p class="role"><span>IT support</span> <span>Electronics</span> <span>Software development</span></p>
+  <p class="lede">I’m a technician and tinkerer with about seven years of hands-on tech support experience. I repair computers and mobile devices, troubleshoot networks, build electronics with Arduino and Raspberry Pi, and write software. Most of it I taught myself by taking things apart and not giving up when something didn’t work. I speak English and Arabic.</p>
   <p class="lede avail"><span class="avail__led" aria-hidden="true"></span><span>I’m based in Jacksonville, FL, and currently looking for opportunities in IT, help desk and device repair.</span></p>
   <p class="actions">
-    <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
     <a class="testpoint" href="{{ site.resume | relative_url }}"><span class="tp" aria-hidden="true"></span>Download resume (PDF)</a>
+    <a class="testpoint" href="#experience"><span class="tp" aria-hidden="true"></span>See my experience</a>
   </p>
   </div>
   <div class="rework" aria-hidden="true">
@@ -177,9 +178,9 @@ layout: default
   <div class="about">
     <div class="about__story">
       <p>I’ve always enjoyed taking things apart, figuring out how they work and seeing if I can fix them or make them better. I started experimenting with electronics at a young age, and over the years, that interest grew into programming, Linux, networking and home automation.</p>
-      <p>I’m mostly self-taught. A lot of what I’ve learned came from working on personal projects, making mistakes and spending hours figuring things out. I also attended Dev Bootcamp, where I studied full-stack web development. I particularly enjoy backend development and working on projects that involve both hardware and software.</p>
+      <p>I learn best by building things, making mistakes and spending hours figuring them out. I also attended Dev Bootcamp, where I studied full-stack web development. My favorite projects involve both hardware and software.</p>
       <p>For a while, Linux was my daily operating system. I started with Ubuntu, eventually settled on Debian, and even got it running on a 2011 MacBook Air. I love the freedom Linux gives me to customize things and understand how they work under the hood.</p>
-      <p>I currently work at Staples in Jacksonville, Florida. In my free time, I’m usually working on a coding project, tinkering with electronics or doing something related to gaming. I also enjoy cooking and working out.</p>
+      <p>I currently work at Staples in Jacksonville, Florida. In my free time, I’m usually working on a coding project, tinkering with electronics or playing or modding games. I also enjoy cooking and working out.</p>
       <p>One of my favorite things about technology is that there’s no shortage of things to learn. Even after all these years, I still get excited when I discover something new or finally solve a problem that’s been driving me crazy.</p>
     </div>
     <div class="about__side part__side">
@@ -211,14 +212,14 @@ layout: default
       {% include scope.svg %}
     </div>
   </div>
-  <p class="contact__text">I’d love to hear from you. I’m looking for opportunities in technical support, IT and help desk, and I’m also open to working on IoT and web development projects. If you think I could help with something, or you just want to talk about a project, feel free to send me an email. Email is the best way to reach me.</p>
+  <p class="contact__text">I’d love to hear from you. I’m looking for opportunities in IT, help desk and device repair, and I’m also open to IoT and web development projects. If you think I could help, or you just want to talk about a project, email is the best way to reach me.</p>
   <div class="tx">
-    <button class="toggle" type="button" data-email="{{ site.email_code }}" aria-pressed="false">
+    <button class="toggle" type="button" data-email="{{ site.email_code }}" aria-expanded="false" aria-controls="email-slot">
       <span class="toggle__body" aria-hidden="true"><span class="toggle__lever"></span></span>
       <span class="toggle__lamp" aria-hidden="true"></span>
-      <span class="toggle__text" data-email-label>Email me</span>
+      <span class="toggle__text" data-email-label>Show my email</span>
     </button>
-    <span class="email-slot" role="status" data-email-slot></span>
+    <span class="email-slot" id="email-slot" role="status" data-email-slot></span>
     <noscript>Turn on JavaScript to see my email address.</noscript>
   </div>
   <p class="actions">

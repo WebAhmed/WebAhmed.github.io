@@ -8,14 +8,13 @@
 - title: Networks and IoT
   text: >-
     I set up and secure Wi-Fi networks for homes and small businesses. In my spare time, I like
-    experimenting with Arduino, ESP32 and Raspberry Pi, especially when I can use them to solve a
-    problem around the house.
+    experimenting with connected devices (IoT), using Arduino, ESP32 and Raspberry Pi, especially
+    when I can solve a problem around the house.
   node: iot
 - title: Web development
   text: >-
     I build full-stack web applications using Ruby on Rails, React and PostgreSQL. I particularly
-    enjoy backend development, working with APIs and connecting different systems. I’ve also been
-    incorporating AI tools into my development workflow to explore ideas, troubleshoot problems
-    and learn new technologies. I still make an effort to understand the code I work with and how
-    everything fits together.
+    enjoy backend development, working with APIs and connecting different systems. I also use AI tools
+    to explore ideas, troubleshoot problems and learn new technologies, and I make sure I understand
+    the code before I use it.
   node: web

@@ -18,8 +18,8 @@
   src: url("../fonts/b612-bold.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: "Noto Kufi Arabic"; font-weight: 500; font-display: swap;
+@font-face { /* cut down to the letters of his name; get a new file from Google Fonts for any other Arabic */
+  font-family: "Noto Kufi Arabic"; font-weight: 500 700; font-display: swap;
   src: url("../fonts/noto-kufi-arabic.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
 }
@@ -42,7 +42,8 @@
   --silk: #f8faf5;
   --text: #e6efe9;
   --muted: #b7cdc1;
-  --dim: #7d9a8b;       /* a name in a selector that is not chosen */
+  --dim: #7d9a8b;       /* the noise over a title not decoded yet */
+  --idle: #b7cdc1;      /* a name in a selector that is not chosen */
   --signal: #8cf7ff;
   --signal-rgb: 140, 247, 255;
   --signal-ink: var(--signal);  /* the signal colour when it is text */
@@ -77,6 +78,7 @@
   --f-body: "B612", "Segoe UI", system-ui, sans-serif;
   --f-arabic: "Noto Kufi Arabic", sans-serif;
   --w-display: 600;     /* every Tektur heading */
+  --w-label: 500;       /* Tektur in menus, the role line and the footer note */
 
   /* Type scale */
   --fs-micro: .8125rem;       /* part labels, sticker */
@@ -89,7 +91,10 @@
   --fs-feature: clamp(1.625rem, 2.6vw, 2rem);
   --fs-title: clamp(2rem, 3.8vw, 2.875rem);
   --fs-email: clamp(1rem, min(6vw, 8vw - 8px), 3.75rem);
-  --fs-name: clamp(4.25rem, 13.5vw, 13rem);
+  --fs-name: clamp(4.25rem, max(min(13.5vw, 6rem), min(10.4vw, 17vh)), 11rem);  /* shorter windows get a smaller title, so the buttons stay in view */
+
+  --fs-byline: calc(var(--fs-name) * .24);  /* his name keeps its size against the title at every screen size */
+  --fs-role: max(var(--fs-body), calc(var(--fs-name) * .16));
 
   --measure: 38em;      /* longest line of reading text, about 70 letters */
 
@@ -105,7 +110,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 56px; /* clear of the slim menu */ -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -256,7 +261,7 @@ h3, h4 { text-wrap: balance; }
 .pins > .ref { margin-right: -10px; }
 .pins a {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: var(--fs-ui); text-decoration: none; color: var(--text);
+  font: var(--w-label) var(--fs-ui)/1.6 var(--f-display); text-decoration: none; color: var(--text);
   padding: 6px 0;
 }
 .pin {
@@ -274,7 +279,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part {
   position: relative;
   max-width: 1320px;
-  scroll-margin-top: 32px;  /* a menu link stops with the label and some board in view */
+  scroll-margin-top: 24px;  /* a menu link stops with the label and some board in view */
   margin: 0 0 var(--gap-part);
   padding: var(--pad-y) var(--pad-x);
   background: var(--keep);
@@ -320,7 +325,10 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part__back:hover, .part__back:focus-visible { color: var(--signal-ink); }
 .part__back:hover::after, .part__back:focus-visible::after { opacity: 1; transform: none; }
 /* Touch: the note stays on, above the title, where no gadget can cover it */
-@media (hover: none) { .part__back::after { opacity: .8; transform: none; content: "\2191\a0 Menu"; left: 0; bottom: calc(100% + 1px); } }
+@media (hover: none) {
+  .part__back::after { opacity: .8; transform: none; content: "\2191\a0 Menu"; left: 0; bottom: calc(100% - 3px); }
+  .part__back { padding-block: 4px; }  /* tall enough for a thumb */
+}
 .part__note { margin: calc(16px - var(--gap-head)) 0 var(--gap-head); color: var(--muted); }
 
 .sub-title {
@@ -353,13 +361,19 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 .name__line { display: block; white-space: nowrap; }
 
-/* His name in both scripts, side by side under the title */
+/* His name in both scripts, side by side under the title, then what he does */
 .byline {
   display: flex; align-items: baseline; gap: .5em; white-space: nowrap;
-  margin: 24px 0 clamp(40px, 5vw, 64px);
-  font: 500 clamp(.875rem, 4.5vw, 1.5rem)/1.4 var(--f-display); /* stays on one line on phones */
+  margin: 16px 0 0;
+  font: var(--w-display) var(--fs-byline)/1.35 var(--f-display); /* stays on one line on phones */
   color: var(--silk);
 }
+.role {
+  display: flex; flex-wrap: wrap; gap: 0 .5em;
+  margin: 4px 0 clamp(24px, 4vh, 48px);
+  font: var(--w-label) var(--fs-role)/1.5 var(--f-display); color: var(--muted);
+}
+.role span:not(:last-child)::after { content: "/"; content: "/" / ""; margin-left: .5em; color: var(--accent); }
 .byline__ar { font-family: var(--f-arabic); }
 .byline__sep { color: var(--accent); }
 
@@ -407,23 +421,23 @@ main { position: relative; z-index: 1; padding-top: 72px; }
    so on wide screens the section keeps its height when you switch. */
 .service__pick { all: unset; cursor: pointer; transition: color .2s; }
 .service__pick:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
-.services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 16px var(--gap-col); padding-top: 2px; }
+.services--pick { grid-template: auto auto auto 1fr / max-content minmax(0, 1fr); gap: 16px clamp(36px, 5vw, 64px); padding-top: 2px; }
 .services--pick .service { display: contents; }
 .services--pick .service__name { grid-column: 1; }
 .services--pick .service__title { font-size: var(--fs-feature); }
 .services--pick .service__text { grid-area: 1 / 2 / -1 / 3; visibility: hidden; opacity: 0; }
 .services--pick .is-picked .service__text { visibility: visible; opacity: 1; transition: opacity .3s; }
-/* Nothing changes until you click: hovering only underlines the name */
-.services--pick .service__pick { color: var(--dim); padding: 6px 0; text-decoration: underline 2px transparent; text-underline-offset: 7px; transition: color .2s, text-decoration-color .15s; }
-.services--pick .service:not(.is-picked) .service__pick:hover { text-decoration-color: var(--link-line); }
-.services--pick .is-picked .service__pick { color: var(--silk); }
-@media (max-width: 1099px) {
+/* Unpicked names are underlined like every link, so they read as something to press */
+.services--pick .service__pick { color: var(--idle); padding: 6px 0; text-decoration: underline 2px var(--link-line); text-underline-offset: 7px; transition: color .2s, text-decoration-color .15s; }
+.services--pick .service:not(.is-picked) .service__pick:hover { color: var(--signal-ink); text-decoration-color: currentColor; }
+.services--pick .is-picked .service__pick { color: var(--silk); text-decoration-color: transparent; }
+@media (max-width: 999px) { /* too narrow for two columns: the same names, with the text below them */
   .services--pick { grid-template: repeat(4, auto) / minmax(0, 1fr); gap: 0; }
-  .services--pick .service__pick { padding: 9px 0; }
+  .services--pick .service__pick { padding: 8px 0; }
   .services--pick .service__text { grid-area: 4 / 1; margin-top: 16px; }
   .services--pick .service:not(.is-picked) .service__text { display: none; }
 }
-@media (max-width: 640px) { .services--pick .service__title { font-size: 1.1875rem; } .services--pick .service__pick { padding: 11px 0; } }
+@media (max-width: 640px) { .services--pick .service__title { font-size: var(--fs-entry); } .services--pick .service__pick { padding: 12px 0; } }
 .part.is-on .services--pick .service:not(.is-picked) .led { background: var(--led-off); box-shadow: none; }
 .part.is-on .services.services--pick .service:nth-child(n) .led { transition-delay: 0s; }
 .led {
@@ -588,7 +602,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   padding: 24px 0 72px; max-width: 760px;
   display: grid; gap: 10px;
 }
-.fab { font: 500 var(--fs-small)/1.4 var(--f-display); color: var(--silk); }
+.fab { font: var(--w-label) var(--fs-small)/1.4 var(--f-display); color: var(--silk); }
 .colophon { font-size: var(--fs-small); color: var(--muted); max-width: var(--measure); }
 
 .not-found { padding: 48px 0 var(--gap-part); }
@@ -615,12 +629,6 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   .chain li { padding: 0 0 0 32px; }
   .chain__pad { top: 2px; }
   .feature__how .stack { margin-top: 24px; }
-}
-
-/* The fan moves to the corner and the first service runs up beside it */
-@media (min-width: 1340px) {
-  [data-part="U1"] .gadget--fan { position: absolute; top: var(--pad-y); right: var(--pad-x); }
-  .services .service__text { padding-right: 176px; max-width: calc(var(--measure) + 176px); }
 }
 
 /* Wide boards: Experience splits into two columns instead of leaving the right side bare */
@@ -654,7 +662,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 }
 
 @media (max-width: 640px) {
-  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: min(calc((100vw - 82px) / 5.15), 6rem); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 16px); --pad-y: 40px; --pad-x: 16px; }
+  :root { --gap-part: 72px; --gap-head: 32px; --fs-name: min(calc((100vw - 82px) / 5.15), 6rem); --fs-byline: calc(var(--fs-name) * .31); --lane-x: 10px; --bus-w: 20px; --sig: 18px; --content-x: calc(var(--lane-x) + var(--bus-w) + 16px); --pad-y: 40px; --pad-x: 16px; }
   body { padding: 16px 6px 6px; }
   .board { border-radius: 14px; padding-right: 14px; }
   .board::after { inset: 60px 4px 60px 4px; background-size: 8px 20px, 8px 20px; opacity: .8; }
@@ -669,14 +677,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   /* the hand-finished sticker comes along on phones */
   .rework { display: block; position: relative; margin-top: 32px; }
   .rework svg { display: none; }
-  .sticker {
-    display: inline-block; width: 164px; padding: 9px 11px 8px; margin: 0 0 0 8px;
-    background: #ece4cf; color: #2a2016; border-radius: 3px; transform: rotate(-3deg);
-    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7);
-    font: 600 var(--fs-micro)/1.35 var(--f-display); position: relative;
-  }
-  .sticker__pass { display: block; font-size: var(--fs-body); color: #27683f; }
-  .sticker__sign { display: block; margin-top: 3px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
+  .sticker { display: inline-block; position: relative; margin-left: 8px; }
   .bus {
     background: linear-gradient(90deg,
       var(--trace) 0 4px, transparent 4px 8px,
@@ -757,8 +758,7 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .part__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 24px 32px; margin-bottom: var(--gap-head); }
 .part__head .part__title { margin-bottom: 0; }
 .gadget .ref { display: block; margin-bottom: 8px; }
-/* Every picture gadget is the same height, about 130px */
-.gadget--fan { width: 130px; }
+/* The meter and the scope are the same height, about 130px. The fan is smaller: it follows the title */
 .gadget--meter { width: 164px; }
 .hbar { display: flex; gap: 3px; }
 .hbar i { width: 11px; height: 18px; border-radius: 1px; background: var(--led-off); }
@@ -766,14 +766,14 @@ main { position: relative; z-index: 1; padding-top: 72px; }
 .scope { display: block; width: 100%; height: auto; }
 .scope__lamp.on { fill: var(--nixie); }
 .scope__word { font: 700 14px var(--f-display); letter-spacing: 3px; text-anchor: middle; fill: #24160a; }
-/* It never pushes the content down: with less room it is smaller and sits level with the title */
-.gadget--fan { position: absolute; }
+/* Gadgets never push the content down: with less room they are smaller and sit level with the title */
 @media (min-width: 641px) and (max-width: 1099px) {
   .gadget--meter, .gadget--scope { position: absolute; top: calc(var(--pad-y) - 22px); right: var(--pad-x); }
   .gadget--meter { width: 112px; }
   .gadget--scope { width: 116px; }
 }
-@media (max-width: 1339px) { .gadget--fan { width: 80px; top: calc(var(--pad-y) - 22px); right: var(--pad-x); } }
+/* It scales with the title, so the section looks the same at every window size */
+.gadget--fan { position: absolute; width: calc(var(--fs-title) * 1.1 + 36px); top: calc(var(--pad-y) - 22px); right: var(--pad-x); }
 @media (max-width: 640px) {
   .part__head { flex-wrap: nowrap; gap: 12px; }
   .part__head .part__title { min-width: 0; }
@@ -859,16 +859,16 @@ main { position: relative; z-index: 1; padding-top: 72px; }
   border-radius: 3px; background: linear-gradient(90deg, #8f9592, #f0f2ef 45%, #7b817e);
   transform-origin: 50% 100%; transform: rotate(-30deg); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1);
 }
-.toggle[aria-pressed="true"] .toggle__lever { transform: rotate(30deg); }
+.toggle[aria-expanded="true"] .toggle__lever { transform: rotate(30deg); }
 .toggle__lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--lamp-off); transition: background-color .1s, box-shadow .1s; }
-.toggle[aria-pressed="true"] .toggle__lamp { background: var(--nixie); box-shadow: 0 0 10px var(--nixie), 0 0 2px #fff; }
+.toggle[aria-expanded="true"] .toggle__lamp { background: var(--nixie); box-shadow: 0 0 10px var(--nixie), 0 0 2px #fff; }
 
 @media (max-width: 640px) {
   .rtc { display: flex; }
   .rtc .ref, .rtc__where { display: none; }
   .site-header { position: relative; }
-  .email { padding: 12px 0; }
-  .email-slot { margin-block: -12px; }
+  .email { padding: 16px 0; }
+  .email-slot { margin-block: -16px; }
   .rtc { position: absolute; right: 36px; top: 22px; }
   .hazard { width: 50%; }
 }
@@ -955,6 +955,20 @@ html:not(.js) [data-nixie-clock] { display: none; }
 @keyframes breathe { 50% { opacity: .45; box-shadow: 0 0 3px var(--ok); } }
 
 /* A bodge wire and an inspection sticker: rework done by hand after the board came back */
+.sticker {
+  width: 10.75rem; padding: 10px 12px 9px;
+  background: #ece4cf; color: #2a2016; border-radius: 3px;
+  transform: rotate(-4.5deg);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .06);
+  font: 600 var(--fs-micro)/1.35 var(--f-display);
+}
+.sticker::before { /* a corner peeling up */
+  content: ""; position: absolute; right: 0; top: 0; width: 14px; height: 14px;
+  background: linear-gradient(225deg, var(--pour) 50%, #cfc6ae 50%);
+  border-radius: 0 3px 0 0;
+}
+.sticker__pass { display: block; font-size: var(--fs-body); color: #27683f; }
+.sticker__sign { display: block; margin-top: 4px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
 @media (min-width: 641px) and (max-width: 1099px) { .rework { display: none; } }
 @media (min-width: 1100px) {
   .part--hero { position: relative; }
@@ -963,25 +977,44 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .bodge { fill: none; stroke: #c4652c; stroke-width: 2.2; stroke-linecap: round; }
   .bodge-hi { fill: none; stroke: #f2a36b; stroke-width: .8; opacity: .7; stroke-linecap: round; }
   .blob { fill: #cfd6d3; stroke: #8c918e; stroke-width: 1; }
-  .sticker {
-    position: absolute; right: 70px; bottom: 36px; width: 10.75rem;
-    padding: 10px 12px 9px;
-    background: #ece4cf; color: #2a2016; border-radius: 3px;
-    transform: rotate(-4.5deg);
-    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .06);
-    font: 600 var(--fs-micro)/1.35 var(--f-display);
-    pointer-events: auto;
-  }
-  .sticker::before { /* a corner peeling up */
-    content: ""; position: absolute; right: 0; top: 0; width: 14px; height: 14px;
-    background: linear-gradient(225deg, var(--pour) 50%, #cfc6ae 50%);
-    border-radius: 0 3px 0 0;
-  }
-  .sticker__pass { display: block; font-size: var(--fs-body); color: #27683f; }
-  .sticker__sign { display: block; margin-top: 4px; font: 400 var(--fs-micro)/1.3 var(--f-body); color: #5a4a36; }
+  .sticker { position: absolute; right: 70px; bottom: 36px; pointer-events: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) { .avail__led { animation: none; } }
+
+/* ---------- The slim menu: follows you down the page, an LED per section ---------- */
+
+.dock {
+  position: fixed; z-index: 5; top: 0; left: 14px; right: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 0 12px;
+  padding: 0 clamp(16px, 3vw, 56px); background: var(--keep);
+  border: solid var(--fr4); border-width: 0 2px 2px; border-radius: 0 0 14px 14px;
+  box-shadow: 0 10px 24px -12px var(--shadow);
+  visibility: hidden; transform: translateY(-110%); transition: transform .25s, visibility 0s .25s;
+}
+.dock.is-out { visibility: visible; transform: none; transition: transform .25s; }
+.dock a, .dock .sound {
+  flex: 1 1 auto; justify-content: center;  /* the row is shared out across the whole bar */
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px;
+  font: var(--w-label) var(--fs-ui)/1 var(--f-display); color: var(--text); text-decoration: none; transition: color .15s;
+}
+.dock a:focus-visible { outline-offset: -3px; }
+.dock__led { width: 12px; height: 7px; border-radius: 1px; background: var(--led-off); transition: background-color .2s, box-shadow .2s; }
+.dock a[aria-current] { color: var(--signal-ink); }
+.dock a[aria-current] .dock__led { background: var(--signal); box-shadow: var(--lit); }
+@media (hover: hover) { .dock a:hover { color: var(--signal-ink); } }
+.dock__top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+@media (max-width: 900px) { .dock__top span { display: none; } }
+@media (max-width: 640px) { /* the LED sits over its label, like on an equipment panel */
+  .dock { left: 6px; right: 6px; padding: 0 8px; gap: 0; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .dock::-webkit-scrollbar { display: none; }
+  .dock a, .dock .sound { flex: none; flex-direction: column; justify-content: center; gap: 7px; padding: 0 4px; min-width: 40px; font-size: var(--fs-small); font-variation-settings: "wdth" 75; }
+  .dock__out { padding-top: 14px !important; }
+  .dock .sound { display: none; }
+  .dock .sound[aria-pressed="true"] { display: inline-flex; flex: none; }  /* the mute button takes the place of Top */
+  .dock .sound[aria-pressed="true"] + .dock__top { display: none; }
+}
+@media print { .dock { display: none; } }
 
 /* Copper etched all over the board, seen through the mask */
 .copper .etch__cu { fill: none; stroke: var(--etch); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
@@ -996,7 +1029,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
 .theme-sw {
   display: inline-flex; align-items: center; gap: 8px;
   background: none; border: 0; padding: 0; min-height: 38px; cursor: pointer;
-  color: var(--text); font: inherit; font-size: var(--fs-ui); line-height: 1;
+  color: var(--text); font: var(--w-label) var(--fs-ui)/1 var(--f-display);
   transition: color .15s;
 }
 .theme-sw__track {
@@ -1014,6 +1047,34 @@ html:not(.js) [data-nixie-clock] { display: none; }
   .theme-sw { position: absolute; left: 0; top: 16px; min-height: 44px; }
   .theme-sw .ref { display: none; }
 }
+
+/* The sound switch: silent until someone turns it on */
+.sound {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 38px; min-height: 38px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--text); font: var(--w-label) var(--fs-ui)/1 var(--f-display); transition: color .15s;
+}
+.sound .ref { display: none; }
+@media (min-width: 1600px) { .sound .ref { display: inline; } }  /* where the other part labels show too */
+.sound[hidden] { display: none !important; }
+.speaker { width: 24px; height: 19px; flex: none; }
+.speaker path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.speaker .speaker__cone { fill: currentColor; }
+.sound .speaker__wave, .sound[aria-pressed="true"] .speaker__cut { display: none; }
+.sound[aria-pressed="true"] .speaker__wave { display: block; }
+.sound[aria-pressed="true"] { color: var(--signal-ink); }
+@media (hover: hover) { .sound:hover { color: var(--signal-ink); } }
+@media (max-width: 1599px) { .site-header .sound__text { display: none; } }
+@media (min-width: 641px) and (max-width: 1199px) { /* always two rows: the menu, then the switches and the clock */
+  .site-header { row-gap: 8px; }
+  .pins { flex: 1 0 calc(100% - 2.5rem); }
+}
+@media (min-width: 641px) and (max-width: 900px) { .pins { column-gap: 12px; margin-left: 1.5rem; flex-basis: calc(100% - 1.5rem); } .pins > .ref { display: none; } }
+@media (max-width: 900px) { .dock .sound__text { display: none; } }
+@media (max-width: 640px) { .site-header .sound { position: absolute; left: 138px; top: 16px; width: 44px; height: 44px; } }
+
+@media (hover: none) { .pins a, .theme-sw, .site-header .sound { min-height: 44px; } }
+
+@media (min-width: 641px) and (max-width: 767px) { .rtc__where { display: none; } .pins { column-gap: 8px; } .pins a { gap: 6px; font-variation-settings: "wdth" 75; } }
 
 /* Nav traces: the net from a menu pin down to its section */
 .copper .navtrace { fill: none; stroke: var(--nixie); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; transition: stroke-dashoffset .75s cubic-bezier(.5, 0, .2, 1); }
@@ -1089,6 +1150,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   --text: #14302a;
   --muted: #2f483d;
   --dim: #586f64;
+  --idle: #3d584c;
   --signal: #007a82;
   --signal-rgb: 0, 122, 130;
   --signal-ink: #00575e;  /* a shade deeper, so signal text stays readable */
@@ -1105,6 +1167,7 @@ html:not(.js) [data-nixie-clock] { display: none; }
   --nixie: #bf6a35;
   --nixie-rgb: 191, 106, 53;
   --w-display: 700;
+  --w-label: 600;
   --btn-line: #94712c;     /* brass outline that fills with plating, never a dark fill */
   --btn-fill: #e0c583;
   --btn-ink: var(--silk);
@@ -1174,11 +1237,23 @@ html:not(.js) [data-nixie-clock] { display: none; }
 :root[data-theme="light"] .bodge-hi { stroke: #d3a27f; }
 
 /* ---------- Laptop windows: the whole header on one line, the introduction clear of the sticker ---------- */
-@media (min-width: 1200px) and (max-width: 1339px) {
-  .pins { gap: 4px 14px; margin-left: 1.5rem; }
-  .pins > .ref { margin-right: -6px; }
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .pins { gap: 4px 12px; margin-left: 1.5rem; }
+  .pins > .ref, .theme-sw > .ref, .rtc > .ref { display: none; }
+  .site-header { column-gap: 16px; }
 }
+@media (min-width: 1200px) and (max-width: 1339px) { .pins a, .theme-sw { font-variation-settings: "wdth" 85; } } /* the narrower cut keeps it on that line */
 /* With larger browser text the lines stop short of the sticker, however big it gets */
 @media (min-width: 1100px) { .part--hero .lede { max-width: min(var(--measure), 100% - 10.75rem - 98px); } }
 @media (min-width: 1100px) and (max-width: 1339px) { .part--hero .lede { max-width: min(33em, 100% - 10.75rem - 98px); } }
 @media (min-width: 1100px) and (max-width: 1239px) { .part--hero .lede { max-width: min(29em, 100% - 10.75rem - 98px); } }
+/* Short laptop windows: the hero closes up, so both buttons show without scrolling */
+@media (min-width: 1100px) and (max-height: 820px) {
+  main { padding-top: 20px; }
+  .part--hero { padding-top: 12px; }
+  .part--hero .byline { margin-top: 12px; }
+  .part--hero .role { margin-bottom: 16px; }
+  .part--hero .lede { font-size: var(--fs-body); line-height: 1.5; max-width: min(var(--measure), 100% - 10.75rem - 98px); }
+  .part--hero .avail { margin-top: 16px; }
+  .part--hero .actions { margin-top: 24px; }
+}

@@ -4,13 +4,15 @@
   stack: [Next.js, React, TypeScript, Tailwind CSS, Prisma, PostgreSQL]
   text:
     - >-
-      I play DayZ, and one of the things I enjoy about the game is what people build around it.
+      I play DayZ, an online survival game, and one of the things I enjoy about it is what people
+      build around it.
       I joined a <a href="https://neo-farmers.com/">community</a> project to help the owner improve a live trading website that connects
       to a DayZ server. Players can buy and sell items with one another or with the in-game
       trader and collect them inside the game.
     - >-
-      I’ve redesigned the website, addressed security issues and built two mini-games for it: a
-      slot machine and a scratch-off lottery ticket.
+      I redesigned the website, fixed security issues and built two mini-games for it: a
+      slot machine and a scratch-off lottery ticket. Both use Dog Dollars, a pretend currency that
+      only exists on the website.
   links:
     - label: Website
       name: Josh Dog’s Last Light
@@ -37,7 +39,7 @@
   key_title: How to read the board
   key: # what each thing on the page is, in a few words
     - part: trace
-      text: Traces carry power and signals.
+      text: Traces are the copper lines that carry power and signals.
     - part: led
       text: Lit LEDs indicate power.
     - part: label
@@ -71,5 +73,6 @@
   year: 2015
   stack: [Sinatra, Twilio API]
   text: >-
-    One of my earlier web projects was an SMS alert app. I built the front end and back end myself
-    and used the Twilio API to send text messages.
+    One of my earlier web projects was an app that sent random text messages. It wasn’t meant to be
+    useful. I wanted to learn how to build an app around an API like Twilio, and I built the front
+    end and back end myself.

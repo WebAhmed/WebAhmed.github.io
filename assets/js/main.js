@@ -606,6 +606,130 @@
   });
 })();
 
+/* Sound, made on the spot by the browser, so there are no files to load. It is
+   off until someone turns it on. The hardware below calls these as it runs:
+   level sounds (fan, meter, morse) are told how loud to be on every frame. */
+var boardSound = (function () {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-sound]"));
+  var ctx, master, hiss, on = false, levels = {};
+  var none = function () {};
+  if (!Ctx || !buttons.length) return { on: function () { return false; }, fan: none, meter: none, morse: none, pop: none, relay: none, power: none, dial: none, done: none };
+
+  function start() {
+    ctx = new Ctx();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    var soft = ctx.createDynamicsCompressor(); // no sudden peaks
+    master.connect(soft); soft.connect(ctx.destination);
+    hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    var d = hiss.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    levels.fan = makeFan(); levels.meter = makeMeter(); levels.morse = makeMorse();
+  }
+  function node(type, freq, q) {
+    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f;
+  }
+  function gain(v, to) { var g = ctx.createGain(); g.gain.value = v; g.connect(to || master); return g; }
+  function osc(type, freq, to) { var o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; o.connect(to); o.start(); return o; }
+  function noise(to) { var n = ctx.createBufferSource(); n.buffer = hiss; n.loop = true; n.connect(to); n.start(); return n; }
+  function glide(param, v, t) { param.setTargetAtTime(v, ctx.currentTime, t || 0.05); }
+
+  // Air through the blades, and the motor under it
+  function makeFan() {
+    var out = gain(0), tone = node("lowpass", 300), motor = gain(0.16, out), air = gain(0.6, out);
+    tone.connect(air); noise(tone);
+    var hum = osc("triangle", 60, motor);
+    return function (v) { glide(out.gain, v * 0.12, 0.2); glide(tone.frequency, 220 + v * 430, 0.2); glide(hum.frequency, 50 + v * 45, 0.2); }; // a soft breeze, not a hair dryer
+  }
+  // Mains hum that climbs with the needle
+  function makeMeter() {
+    var out = gain(0), tone = node("lowpass", 500, 3);
+    tone.connect(out);
+    var a = osc("sawtooth", 100, tone), b = osc("sawtooth", 100.7, tone);
+    return function (v) {
+      glide(out.gain, v * 0.07); glide(tone.frequency, 300 + v * 1500);
+      glide(a.frequency, 100 + v * 180); glide(b.frequency, 100.7 + v * 182);
+    };
+  }
+  function makeMorse() {
+    var out = gain(0);
+    osc("sine", 620, out);
+    return function (v) { glide(out.gain, v * 0.06, 0.006); };
+  }
+  // One short burst of noise: the body of every click
+  function tap(freq, loud, long, wait) {
+    var t = ctx.currentTime + (wait || 0), n = ctx.createBufferSource(), f = node("bandpass", freq, 1.4), g = gain(0);
+    n.buffer = hiss; n.connect(f); f.connect(g);
+    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+    n.start(t, Math.random()); n.stop(t + long);
+  }
+  function thump(from, to, loud, long) {
+    var t = ctx.currentTime, g = gain(0), o = ctx.createOscillator();
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + long);
+    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+    o.connect(g); o.start(t); o.stop(t + long);
+  }
+  // A plain computer beep, rounded off a little
+  function beep(freq, loud, long, wait) {
+    var t = ctx.currentTime + (wait || 0), o = ctx.createOscillator(), f = node("lowpass", freq * 2.5), g = gain(0);
+    o.type = "square"; o.frequency.value = freq; o.connect(f); f.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.004);
+    g.gain.setValueAtTime(loud, t + long - 0.015); g.gain.linearRampToValueAtTime(0, t + long);
+    o.start(t); o.stop(t + long);
+  }
+  // Mains power coming up, or running down
+  function surge(up) {
+    var t = ctx.currentTime + 0.05, long = up ? 0.55 : 0.7, f = node("lowpass", 700), g = gain(0);
+    f.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + (up ? 0.3 : 0.04)); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+    [1, 1.007].forEach(function (off) { // two a hair apart, so it throbs
+      var o = ctx.createOscillator();
+      o.type = "sawtooth"; o.connect(f);
+      o.frequency.setValueAtTime((up ? 55 : 170) * off, t); o.frequency.exponentialRampToValueAtTime((up ? 170 : 40) * off, t + long);
+      o.start(t); o.stop(t + long);
+    });
+  }
+  function live(fn) { return function (v) { if (on && ctx.state === "running") fn(v); }; }
+  var clunk = live(function () { tap(900, 0.5, 0.05); tap(2100, 0.35, 0.04, 0.045); });
+
+  function set(next) {
+    on = next;
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(on)); });
+    if (on && !ctx) start();
+    if (!ctx) return;
+    clearTimeout(set.rest);
+    if (on) { ctx.resume().then(live(function () { beep(1000, 0.1, 0.16); }), none); glide(master.gain, 0.8, 0.02); }
+    else { glide(master.gain, 0, 0.03); set.rest = setTimeout(function () { ctx.suspend(); }, 250); }
+  }
+  buttons.forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", function () { set(!on); });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!ctx || !on) return;
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
+  // Buttons and links tick, and the email switch clunks. The theme switch and the
+  // "What I do" names have sounds of their own, played where they are handled.
+  document.addEventListener("click", function (e) {
+    var hit = e.target.closest && e.target.closest("a, button");
+    if (!hit || hit.matches("[data-sound], .fan-btn, .theme-sw, .service__pick")) return;
+    if (hit.matches(".toggle")) clunk(); else live(function () { tap(2600, 0.3, 0.03); })();
+  });
+  return {
+    on: function () { return on; },
+    fan: live(function (v) { levels.fan(v); }),
+    meter: live(function (v) { levels.meter(v); }),
+    morse: live(function (v) { levels.morse(v); }),
+    pop: live(function () { thump(170, 38, 0.4, 0.28); tap(1800, 0.5, 0.16); tap(3600, 0.4, 0.05, 0.12); tap(3000, 0.3, 0.04, 0.21); }),
+    relay: live(function () { tap(1300, 0.45, 0.035); tap(700, 0.3, 0.05, 0.02); }),
+    power: live(function (up) { thump(120, 55, 0.4, 0.09); tap(750, 0.7, 0.06); tap(1900, 0.4, 0.04, 0.05); surge(up); }), // the big switch: light is up, dark is down
+    dial: live(function (n) { thump(210 + n * 35, 120, 0.25, 0.035); tap(1500 + n * 250, 0.6, 0.02); tap(2400 + n * 250, 0.35, 0.02, 0.055); }), // a notch per name
+    done: live(function () { beep(880, 0.08, 0.07, 0.05); beep(1320, 0.08, 0.1, 0.15); })
+  };
+})();
+
 /* Salvaged hardware, each piece with a job of its own:
    FAN1  blows air at the title, full blast when you point at it or press it
    M1    feeds its title down a copper trace until the fuse blows, when you point at it or press it
@@ -618,6 +742,7 @@
   function find(sel) { return document.querySelector(sel); }
   function isOn(part) { return !!part && part.classList.contains("is-on"); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function inView(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }
   var fanPart = find('[data-part="U1"]'), meterPart = find('[data-part="U3"]');
   var barPart = find('[data-part="U5"]'), scopePart = find('[data-part="J3"]');
 
@@ -731,6 +856,7 @@
     var wind = clamp((spin - 260) / 1500, 0, 1);
     fanBtn.classList.toggle("is-live", wind > 0.25);
     leanTitle(wind, now);
+    boardSound.fan(inView(fanBtn) ? wind : 0);
     if (airCtx) blow(wind, dt);
   }
   function leanTitle(wind, now) {
@@ -815,7 +941,7 @@
       if (blown > 1 + bulbs.length * 0.09 + 0.4) blown = -1;
     } else if (feeding) {
       load += dt / 1.7;
-      if (load >= 1) { load = 0; blown = 0; feeding = pressed = teasing = false; burst(); }
+      if (load >= 1) { load = 0; blown = 0; feeding = pressed = teasing = false; burst(); if (inView(meterBtn)) boardSound.pop(); }
     } else if (teasing) { // halfway up, then it lets go
       load += dt / 1.7;
       if (load >= 0.66) teasing = false;
@@ -831,6 +957,7 @@
     glint = Math.max(0, glint - dt * 2);
     lightTitle();
     lightSteps();
+    boardSound.meter(inView(meterBtn) ? load : 0);
     if (feed) runFeed(now);
     if (sparkCtx) drawSparks(dt);
     if (blown >= 0) return blown < 1 ? 0 : 0.3;
@@ -953,6 +1080,7 @@
   });
   for (var gap = 0; gap < 14; gap++) tape.push(0);
   var clock = reduce ? sent[sent.length - 1] : 0;
+  var heard = -1; // how much of the message has been heard, in units
   function level(u) { return u < 0 ? 0 : tape[Math.floor(u) % tape.length]; }
   function runScope(dt) {
     if (!trace) return;
@@ -967,6 +1095,12 @@
     trace.setAttribute("d", d);
     traceGlow.setAttribute("d", d);
     scopeLamp.classList.toggle("on", !!level(clock));
+    // With sound on, the message is heard once each time you arrive, from its first letter
+    var here = boardSound.on() && inView(trace);
+    if (here && heard < 0) heard = clock = 0;
+    if (!here) heard = -1;
+    else if (heard < tape.length) heard += dt * 6;
+    boardSound.morse(here && heard < tape.length ? level(clock) : 0);
     var at = clock % tape.length;
     var word = WORD.slice(0, sent.filter(function (end) { return at >= end; }).length);
     if (scopeWord.textContent !== word) scopeWord.textContent = word;
@@ -1004,6 +1138,7 @@
     if (!reduce && !document.hidden) raf = requestAnimationFrame(loop);
   }
   [fanPart, meterPart, barPart, scopePart].forEach(function (p) { if (p) p.addEventListener("poweron", wake); });
+  document.querySelectorAll("[data-part]").forEach(function (p) { p.addEventListener("poweron", boardSound.relay); });
 
   // Experience: each entry's LED lights when you reach it, and the bar to the
   // next one charges with scroll, draining again if you scroll back up.
@@ -1138,6 +1273,7 @@
       btn.addEventListener("click", function () {
         var was = services.offsetHeight;
         pick(i);
+        boardSound.dial(i);
         // stacked, the section fits the chosen text, so the wiring below it moves
         if (services.offsetHeight !== was) document.documentElement.dispatchEvent(new CustomEvent("boardresize"));
       });
@@ -1157,36 +1293,73 @@
     pick(0);
   }
 
-  // Email switch on the contact connector. The address is decoded only on the
-  // first tap, which shows it and opens an email; after that the switch copies it.
+  // Email switch on the contact connector. The address is decoded only when the
+  // switch is first flipped. It shows the address and a copy button, or hides them.
   var sw = document.querySelector("[data-email]");
   if (sw) {
     var label = sw.querySelector("[data-email-label]");
     var slot = document.querySelector("[data-email-slot]");
+    var copy = document.createElement("button"), said = copy.appendChild(document.createElement("span"));
+    copy.type = "button";
+    copy.className = "testpoint";
+    copy.insertAdjacentHTML("afterbegin", '<span class="tp" aria-hidden="true"></span>');
+    said.textContent = "Copy email";
     var address = "", timer;
-    var done = function (msg) {
-      label.textContent = msg;
+    var say = function (msg) {
+      said.textContent = msg;
       clearTimeout(timer);
-      timer = setTimeout(function () { sw.setAttribute("aria-pressed", "false"); label.textContent = "Copy email"; }, 2200);
+      timer = setTimeout(function () { said.textContent = "Copy email"; }, 2200);
     };
+    copy.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(address).then(function () { say("Copied!"); boardSound.done(); }, function () { say("Couldn’t copy"); });
+      } else { say("Couldn’t copy"); }
+    });
     sw.addEventListener("click", function () {
-      sw.setAttribute("aria-pressed", "true");
-      if (!address) {
-        address = sw.getAttribute("data-email").split(" ").map(function (n, i) { return String.fromCharCode(n - i - 3); }).join("");
+      var show = sw.getAttribute("aria-expanded") !== "true";
+      sw.setAttribute("aria-expanded", String(show));
+      label.textContent = show ? "Hide my email" : "Show my email";
+      if (!show) { slot.textContent = ""; copy.remove(); }
+      else {
+        address = address || sw.getAttribute("data-email").split(" ").map(function (n, i) { return String.fromCharCode(n - i - 3); }).join("");
         var link = document.createElement("a");
         link.className = "email";
         link.href = "mailto:" + address;
         link.textContent = address;
         slot.appendChild(link);
-        done("Opening email");
-        link.click();
-        return;
+        slot.after(copy);
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(address).then(function () { done("Copied!"); }, function () { done("Couldn’t copy"); });
-      } else { done("Couldn’t copy"); }
+      document.documentElement.dispatchEvent(new CustomEvent("boardresize"));
     });
   }
+})();
+
+/* The slim menu: slides in once the header has scrolled away, and lights the
+   LED of the section you are in. While it is away it can't be tabbed to. */
+(function () {
+  var dock = document.querySelector("[data-dock]"), header = document.querySelector(".site-header");
+  if (!dock || !header) return;
+  var links = Array.prototype.slice.call(dock.querySelectorAll('a[href^="#"]:not(.dock__top)'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var now = -1, queued = false;
+  function update() {
+    queued = false;
+    var h = window.innerHeight, page = document.documentElement;
+    dock.classList.toggle("is-out", header.getBoundingClientRect().bottom < 0);
+    var at = -1;
+    sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= h * 0.4) at = i; });
+    if (window.scrollY > 0 && window.scrollY + h >= page.scrollHeight - 4) at = sections.length - 1;
+    if (at === now) return;
+    now = at;
+    links.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    // on the narrowest phones the row scrolls sideways: keep the lit one in view
+    if (at >= 0 && dock.scrollWidth > dock.clientWidth) dock.scrollLeft = links[at].offsetLeft - dock.clientWidth / 2 + links[at].offsetWidth / 2;
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  document.documentElement.addEventListener("boardresize", queue);
+  update();
 })();
 
 /* SW1: switch between the dark board and the daylight board, and remember it.
@@ -1214,6 +1387,7 @@
   }, { once: true });
   sw.addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    boardSound.power(next === "light");
     if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(next); return; }
     var r = sw.querySelector(".theme-sw__track").getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
