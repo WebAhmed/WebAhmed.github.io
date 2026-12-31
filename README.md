@@ -19,13 +19,13 @@ The About text and contact blurb are in `index.html`.
 
 ### Changing the email address
 
-The address is never written out in this repo or in the page, so spam bots can't collect it. To change it, run this in a browser console and paste the result into `email_code` in `_config.yml`:
+The address is never written out in the page or its source, so spam bots can't collect it. To change it, run this in a browser console and paste the result into `email_code` in `_config.yml`:
 
 ```js
 [..."you@example.com"].map((c, i) => c.charCodeAt(0) + i + 3).join(" ")
 ```
 
-Keep the address out of the resume PDF in `assets/` too.
+The resume PDF in `assets/` does show the address, so replace that file too when it changes.
 
 ### Optional settings
 
