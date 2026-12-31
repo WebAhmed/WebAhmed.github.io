@@ -17,6 +17,9 @@
     - label: Website
       name: Josh Dog’s Last Light
       url: https://joshdogslastlight.com/
+    - label: Video
+      name: Josh Dog’s Last Light on YouTube
+      url: https://youtu.be/KObDF7cZyww
   steps:
     - Sign in with Steam
     - Trade on the website
